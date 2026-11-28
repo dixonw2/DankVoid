@@ -28,6 +28,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     private final Map<ItemStack, ItemMode> placementModes = new LinkedHashMap<>();
     private int selected = -1;
     private boolean needsInitialNBT = true;
+    private NBTTagCompound syncState;
 
     public DankNullReplicaHandler(final DankNullTier tier, final ItemStack dank) {
         super(tier.getNumSlots());
@@ -285,6 +286,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
     @Override
     public void deserializeNBT(final NBTTagCompound nbt) {
+        this.syncState = null;
         this.setSize(this.tier.getNumSlots());
 
         readSlots(nbt.getTagList(Tags.DANK_NULL_INVENTORY, Constants.NBT.TAG_COMPOUND), this.stacks);
@@ -306,11 +308,90 @@ public class DankNullReplicaHandler extends ItemStackHandler {
             final int slot = item.getInteger("Slot");
 
             if (slot >= 0 && slot < slots.size()) {
-                final ItemStack stack = new ItemStack(item);
-                stack.setCount(item.getInteger("Count"));
-                slots.set(slot, stack);
+                if (item.hasKey("id", Constants.NBT.TAG_STRING)) {
+                    final ItemStack stack = new ItemStack(item);
+                    stack.setCount(item.getInteger("Count"));
+                    slots.set(slot, stack);
+                } else {
+                    slots.set(slot, ItemStack.EMPTY);
+                }
             }
         }
+    }
+
+    // Treat this snapshot as read-only. The container keeps the last one it sent.
+    public NBTTagCompound getSyncState() {
+        if (this.syncState == null) {
+            this.syncState = this.serializeNBT();
+        }
+        return this.syncState;
+    }
+
+    public static NBTTagCompound getSyncChanges(final NBTTagCompound previous, final NBTTagCompound current) {
+        final NBTTagCompound changes = new NBTTagCompound();
+        writeSlotChanges(changes, Tags.DANK_NULL_INVENTORY, previous, current);
+        writeSlotChanges(changes, Tags.GHOST_ITEMS, previous, current);
+        writeModeChanges(changes, Tags.EXTRACTION_MODES, previous, current);
+        writeModeChanges(changes, Tags.PLACEMENT_MODES, previous, current);
+        if (previous.getInteger(Tags.SELECTED_INDEX) != current.getInteger(Tags.SELECTED_INDEX)) {
+            changes.setInteger(Tags.SELECTED_INDEX, current.getInteger(Tags.SELECTED_INDEX));
+        }
+        return changes;
+    }
+
+    private static void writeSlotChanges(final NBTTagCompound changes, final String key,
+            final NBTTagCompound previous, final NBTTagCompound current) {
+        final Map<Integer, NBTTagCompound> previousSlots = new LinkedHashMap<>();
+        final NBTTagList before = previous.getTagList(key, Constants.NBT.TAG_COMPOUND);
+        for (int index = 0; index < before.tagCount(); index++) {
+            final NBTTagCompound item = before.getCompoundTagAt(index);
+            previousSlots.put(item.getInteger("Slot"), item);
+        }
+
+        final NBTTagList changed = new NBTTagList();
+        final NBTTagList after = current.getTagList(key, Constants.NBT.TAG_COMPOUND);
+        for (int index = 0; index < after.tagCount(); index++) {
+            final NBTTagCompound item = after.getCompoundTagAt(index);
+            if (!item.equals(previousSlots.remove(item.getInteger("Slot")))) {
+                changed.appendTag(item);
+            }
+        }
+        for (final int slot : previousSlots.keySet()) {
+            // An entry with only a slot index clears that slot.
+            final NBTTagCompound cleared = new NBTTagCompound();
+            cleared.setInteger("Slot", slot);
+            changed.appendTag(cleared);
+        }
+        if (!changed.isEmpty()) {
+            changes.setTag(key, changed);
+        }
+    }
+
+    private static void writeModeChanges(final NBTTagCompound changes, final String key,
+            final NBTTagCompound previous, final NBTTagCompound current) {
+        final NBTTagList modes = current.getTagList(key, Constants.NBT.TAG_COMPOUND);
+        if (!modes.equals(previous.getTagList(key, Constants.NBT.TAG_COMPOUND))) {
+            changes.setTag(key, modes);
+        }
+    }
+
+    public void applySync(final NBTTagCompound update, final boolean full) {
+        if (full) {
+            this.deserializeNBT(update);
+        } else {
+            readSlots(update.getTagList(Tags.DANK_NULL_INVENTORY, Constants.NBT.TAG_COMPOUND), this.stacks);
+            readSlots(update.getTagList(Tags.GHOST_ITEMS, Constants.NBT.TAG_COMPOUND), this.ghosts);
+            if (update.hasKey(Tags.SELECTED_INDEX, Constants.NBT.TAG_INT)) {
+                this.selected = update.getInteger(Tags.SELECTED_INDEX);
+            }
+            if (update.hasKey(Tags.EXTRACTION_MODES, Constants.NBT.TAG_LIST)) {
+                readModes(update, Tags.EXTRACTION_MODES, this.extractionModes);
+            }
+            if (update.hasKey(Tags.PLACEMENT_MODES, Constants.NBT.TAG_LIST)) {
+                readModes(update, Tags.PLACEMENT_MODES, this.placementModes);
+            }
+        }
+        this.saveData();
     }
 
     private static void writeModes(final NBTTagCompound nbt, final String key, final Map<ItemStack, ItemMode> modes) {
@@ -390,7 +471,8 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         data.removeTag(Tags.GHOST_ITEMS);
         data.removeTag(Tags.EXTRACTION_MODES);
         data.removeTag(Tags.PLACEMENT_MODES);
-        data.merge(this.serializeNBT());
+        this.syncState = this.serializeNBT();
+        data.merge(this.syncState);
 
         root.setTag(Tags.DATA_TAG, data);
     }

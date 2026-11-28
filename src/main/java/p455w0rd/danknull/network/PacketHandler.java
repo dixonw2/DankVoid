@@ -19,6 +19,8 @@ public final class PacketHandler {
                 PacketUpdateSlotReplica.class, id++, Side.CLIENT);
         CHANNEL.registerMessage(PacketDankSlotActionReplica.Handler.class,
                 PacketDankSlotActionReplica.class, id++, Side.SERVER);
+        CHANNEL.registerMessage(PacketDankUpdateReplica.Handler.class,
+                PacketDankUpdateReplica.class, id++, Side.CLIENT);
     }
 
     public static void sendTo(final EntityPlayerMP player, final IMessage message) {

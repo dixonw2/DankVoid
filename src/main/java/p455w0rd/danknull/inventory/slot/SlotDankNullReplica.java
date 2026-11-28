@@ -1,25 +1,19 @@
 package p455w0rd.danknull.inventory.slot;
 
-import java.util.function.Supplier;
-
-import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.items.SlotItemHandler;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 
 public class SlotDankNullReplica extends SlotItemHandler {
 
-    private final Supplier<DankNullReplicaHandler> handler;
-
-    public SlotDankNullReplica(final Supplier<DankNullReplicaHandler> handler,
+    public SlotDankNullReplica(final DankNullReplicaHandler handler,
             final int index, final int x, final int y) {
-        super(handler.get(), index, x, y);
-        this.handler = handler;
+        super(handler, index, x, y);
     }
 
     @Override
     public DankNullReplicaHandler getItemHandler() {
-        return this.handler.get();
+        return (DankNullReplicaHandler) super.getItemHandler();
     }
 
     @Override
@@ -28,19 +22,8 @@ public class SlotDankNullReplica extends SlotItemHandler {
     }
 
     @Override
-    public int getSlotStackLimit() {
-        return this.getItemHandler().getSlotLimit(this.getSlotIndex());
-    }
-
-    @Override
     public int getItemStackLimit(final ItemStack stack) {
         return this.isItemValid(stack) ? Math.min(this.getSlotStackLimit(), stack.getMaxStackSize()) : 0;
-    }
-
-    @Override
-    public boolean isSameInventory(final Slot other) {
-        return other instanceof SlotItemHandler
-                && ((SlotItemHandler) other).getItemHandler() == this.getItemHandler();
     }
 
     @Override

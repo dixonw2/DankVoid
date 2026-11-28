@@ -85,6 +85,15 @@ public class GuiDankNullReplica extends GuiContainer
     }
 
     @Override
+    public void updateScreen() {
+        if (this.inventorySlots.canInteractWith(this.mc.player)) {
+            super.updateScreen();
+        } else {
+            this.mc.player.closeScreen();
+        }
+    }
+
+    @Override
     public void onGuiClosed() {
         if (this.ghostIcon != null) {
             final int previousFramebuffer = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);

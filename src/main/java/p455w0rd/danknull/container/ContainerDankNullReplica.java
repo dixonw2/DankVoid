@@ -10,7 +10,9 @@ import net.minecraft.inventory.Container;
 import net.minecraft.inventory.IContainerListener;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.play.server.SPacketSetSlot;
+import net.minecraft.util.NonNullList;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
@@ -19,6 +21,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
 import p455w0rd.danknull.inventory.slot.SlotLocked;
+import p455w0rd.danknull.network.PacketDankUpdateReplica;
 import p455w0rd.danknull.network.PacketHandler;
 import p455w0rd.danknull.network.PacketUpdateSlotReplica;
 
@@ -45,14 +48,20 @@ public class ContainerDankNullReplica extends Container {
     private final EntityPlayer player;
     private final int inventorySlot;
     private final ItemStack dank;
-    private ItemStack lastSentDank = ItemStack.EMPTY;
+    private final DankNullReplicaHandler handler;
+    private NBTTagCompound lastSentDank;
 
     public ContainerDankNullReplica(final EntityPlayer player, final int inventorySlot) {
         this.player = player;
         this.inventorySlot = inventorySlot;
         this.dank = player.inventory.getStackInSlot(inventorySlot);
 
-        final int rows = this.getHandler().getSlots() / SLOTS_PER_ROW;
+        final IItemHandler itemHandler = this.dank.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, null);
+        if (!(itemHandler instanceof DankNullReplicaHandler)) {
+            throw new IllegalStateException("The open Dank must provide a DankNullReplicaHandler");
+        }
+        this.handler = (DankNullReplicaHandler) itemHandler;
+        final int rows = this.handler.getSlots() / SLOTS_PER_ROW;
 
         // create dank slots
         for (int row = 0; row < rows; row++) {
@@ -60,7 +69,7 @@ public class ContainerDankNullReplica extends Container {
                 final int index = row * SLOTS_PER_ROW + column;
 
                 this.addSlotToContainer(new SlotDankNullReplica(
-                        this::getHandler,
+                        this.handler,
                         index,
                         SLOTS_START_X + column * SLOT_SPACING,
                         DANK_SLOTS_START_Y + row * SLOT_SPACING));
@@ -92,13 +101,7 @@ public class ContainerDankNullReplica extends Container {
     }
 
     public DankNullReplicaHandler getHandler() {
-        final ItemStack current = this.player.inventory.getStackInSlot(this.inventorySlot);
-        final IItemHandler handler = current.getCapability(
-                CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, null);
-        if (!(handler instanceof DankNullReplicaHandler)) {
-            throw new IllegalStateException("The open Dank no longer provides a DankNullReplicaHandler");
-        }
-        return (DankNullReplicaHandler) handler;
+        return this.handler;
     }
 
     public void bulkExtractToPlayer(EntityPlayer player, int clickedSlot) {
@@ -108,20 +111,19 @@ public class ContainerDankNullReplica extends Container {
             return;
         }
 
-        final DankNullReplicaHandler inventory = this.getHandler();
-        if (clickedSlot >= inventory.getSlots()) {
+        if (clickedSlot >= this.handler.getSlots()) {
             return;
         }
 
-        ItemStack matching = inventory.getStackInSlot(clickedSlot).copy();
+        ItemStack matching = this.handler.getStackInSlot(clickedSlot).copy();
         if (matching.isEmpty()) {
             return;
         }
 
         // Emptying a slot moves later stacks forward.
-        for (int index = inventory.getSlots() - 1; index >= 0; index--) {
+        for (int index = this.handler.getSlots() - 1; index >= 0; index--) {
             while (true) {
-                ItemStack stored = inventory.getStackInSlot(index);
+                ItemStack stored = this.handler.getStackInSlot(index);
 
                 if (stored.isEmpty()
                         || !ItemStack.areItemsEqual(stored, matching)
@@ -156,18 +158,57 @@ public class ContainerDankNullReplica extends Container {
     }
 
     @Override
+    public void addListener(final IContainerListener listener) {
+        if (listener != this.player || !(listener instanceof EntityPlayerMP)) {
+            super.addListener(listener);
+            return;
+        }
+        if (this.listeners.contains(listener)) {
+            throw new IllegalArgumentException("Listener already listening");
+        }
+
+        this.listeners.add(listener);
+        final NonNullList<ItemStack> stacks = this.getInventory();
+        // The Dank has its own sync, including counts that do not fit in a vanilla slot.
+        for (int index = 0; index < stacks.size(); index++) {
+            final Slot slot = this.getSlot(index);
+            if (slot instanceof SlotDankNullReplica || slot instanceof SlotLocked) {
+                stacks.set(index, ItemStack.EMPTY);
+            }
+        }
+        listener.sendAllContents(this, stacks);
+        this.detectAndSendChanges();
+    }
+
+    @Override
+    public void onContainerClosed(final EntityPlayer player) {
+        super.onContainerClosed(player);
+        if (player instanceof EntityPlayerMP && this.canInteractWith(player)) {
+            // A client that closed the screen may have ignored the last window update.
+            this.setPlayerInventoryDankSnapshot(ItemStack.EMPTY);
+        }
+    }
+
+    @SideOnly(Side.CLIENT)
+    public void applyDankUpdate(final NBTTagCompound update, final boolean full) {
+        if (this.canInteractWith(this.player)) {
+            this.handler.applySync(update, full);
+        }
+    }
+
+    @Override
     public void setCanCraft(final EntityPlayer player, final boolean canCraft) {
         super.setCanCraft(player, canCraft);
         if (player == this.player && !canCraft) {
-            // A rejected click can leave the client with predicted contents.
-            this.lastSentDank = ItemStack.EMPTY;
+            // The vanilla correction only updates the player slots.
+            this.lastSentDank = null;
         }
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void setAll(final List<ItemStack> stacks) {
-        // The backing Dank's NBT supplies its slots and selection together.
+        // The Dank's slots and selection are applied together by its own packet.
         for (int index = 0; index < stacks.size(); index++) {
             final Slot slot = this.getSlot(index);
             if (!(slot instanceof SlotDankNullReplica) && !(slot instanceof SlotLocked)) {
@@ -184,12 +225,8 @@ public class ContainerDankNullReplica extends Container {
             this.player.closeScreen();
             return;
         }
-        if (this.player instanceof EntityPlayerMP
-                && !ItemStack.areItemStacksEqual(this.lastSentDank, this.dank)) {
-            this.lastSentDank = this.dank.copy();
-            ((EntityPlayerMP) this.player).connection.sendPacket(
-                    // TODO: Look further into this
-                    new SPacketSetSlot(-2, this.inventorySlot, this.lastSentDank));
+        if (this.player instanceof EntityPlayerMP) {
+            this.sendDankChanges((EntityPlayerMP) this.player);
         }
 
         for (int index = 0; index < this.inventorySlots.size(); index++) {
@@ -221,6 +258,30 @@ public class ContainerDankNullReplica extends Container {
             // EMPTY acknowledgements do not verify the client's predicted cursor contents.
             ((EntityPlayerMP) this.player).connection.sendPacket(new SPacketSetSlot(
                     -1, -1, this.player.inventory.getItemStack()));
+        }
+    }
+
+    private void sendDankChanges(final EntityPlayerMP player) {
+        final NBTTagCompound current = this.handler.getSyncState();
+        if (current == this.lastSentDank) {
+            return;
+        }
+
+        final boolean full = this.lastSentDank == null;
+        final NBTTagCompound update = full ? current : DankNullReplicaHandler.getSyncChanges(this.lastSentDank, current);
+        if (full || !update.isEmpty()) {
+            PacketHandler.sendTo(player, new PacketDankUpdateReplica(this.windowId, update, full));
+        }
+        // The open window has synced this state. Keep vanilla's player-inventory snapshot in step.
+        this.setPlayerInventoryDankSnapshot(this.dank.copy());
+        this.lastSentDank = current;
+    }
+
+    private void setPlayerInventoryDankSnapshot(final ItemStack snapshot) {
+        final Container inventory = this.player.inventoryContainer;
+        final Slot slot = inventory.getSlotFromInventory(this.player.inventory, this.inventorySlot);
+        if (slot != null) {
+            inventory.inventoryItemStacks.set(slot.slotNumber, snapshot);
         }
     }
 
@@ -256,26 +317,31 @@ public class ContainerDankNullReplica extends Container {
     @Override
     public ItemStack slotClick(final int slotId, final int button,
             final ClickType clickType, final EntityPlayer player) {
-        if ((!player.world.isRemote && !this.canInteractWith(player) || slotId >= this.inventorySlots.size())) {
+        if (!this.canInteractWith(player) || slotId >= this.inventorySlots.size()) {
             return ItemStack.EMPTY;
         }
-        final DankNullReplicaHandler inventory = this.getHandler();
-        final int slots = inventory.getSlots();
+        final int slots = this.handler.getSlots();
         final boolean dankSlot = slotId >= 0 && slotId < slots;
+
+        // Dank transfers use authoritative updates for both the Dank and the cursor.
+        if (player.world.isRemote && (clickType == ClickType.QUICK_MOVE || clickType == ClickType.PICKUP_ALL
+                || dankSlot && (clickType == ClickType.PICKUP || clickType == ClickType.THROW))) {
+            return ItemStack.EMPTY;
+        }
 
         if (clickType == ClickType.PICKUP && dankSlot) {
             final ItemStack cursor = player.inventory.getItemStack();
 
             if (cursor.isEmpty()) {
-                if (!inventory.getGhostStack(slotId).isEmpty()) {
+                if (!this.handler.getGhostStack(slotId).isEmpty()) {
                     if (button == MOUSE_RIGHT_CLICK) {
-                        inventory.forgetGhost(slotId);
+                        this.handler.forgetGhost(slotId);
                     }
 
                     return ItemStack.EMPTY;
                 }
 
-                final ItemStack stored = inventory.getStackInSlot(slotId);
+                final ItemStack stored = this.handler.getStackInSlot(slotId);
                 final int available = Math.min(
                         stored.getCount(), stored.getMaxStackSize());
                 // if right click, half stack
@@ -284,7 +350,7 @@ public class ContainerDankNullReplica extends Container {
                         : available;
 
                 player.inventory.setItemStack(
-                        inventory.extractItem(slotId, amount, false));
+                        this.handler.extractItem(slotId, amount, false));
 
                 return ItemStack.EMPTY;
             }
@@ -295,14 +361,12 @@ public class ContainerDankNullReplica extends Container {
                 offered.setCount(1);
             }
 
-            final ItemStack remainder = inventory.insertAndVoidOverflow(offered);
+            final ItemStack remainder = this.handler.insertAndVoidOverflow(offered);
             final int consumed = offered.getCount() - remainder.getCount();
             cursor.shrink(consumed);
             player.inventory.setItemStack(
                     cursor.isEmpty() ? ItemStack.EMPTY : cursor);
 
-            // Both sides acknowledge custom pickups without serializing the oversized
-            // stored count.
             return ItemStack.EMPTY;
         } else if (clickType == ClickType.PICKUP_ALL) {
             final ItemStack cursor = player.inventory.getItemStack();
@@ -325,22 +389,27 @@ public class ContainerDankNullReplica extends Container {
             // Fill any remaining cursor space from the Dank
             for (int i = slots - 1; i >= 0
                     && cursor.getCount() < cursor.getMaxStackSize(); i--) {
-                final ItemStack stored = inventory.getStackInSlot(i);
+                final ItemStack stored = this.handler.getStackInSlot(i);
 
                 if (!ItemHandlerHelper.canItemStacksStack(cursor, stored)) {
                     continue;
                 }
 
-                final ItemStack extracted = inventory.extractItem(
+                final ItemStack extracted = this.handler.extractItem(
                         i, cursor.getMaxStackSize() - cursor.getCount(), false);
 
                 cursor.grow(extracted.getCount());
             }
 
             return ItemStack.EMPTY;
-        } else if (clickType == ClickType.QUICK_MOVE && dankSlot) {
-            // only extract up to one normal stack
-            return this.transferStackInSlot(player, slotId);
+        } else if (clickType == ClickType.QUICK_MOVE) {
+            if (dankSlot) {
+                // Only extract up to one normal stack.
+                this.transferStackInSlot(player, slotId);
+            } else {
+                super.slotClick(slotId, button, clickType, player);
+            }
+            return ItemStack.EMPTY;
         } else if (clickType == ClickType.SWAP && (dankSlot || button == this.inventorySlot)) {
             return ItemStack.EMPTY;
         }
@@ -350,6 +419,9 @@ public class ContainerDankNullReplica extends Container {
 
     @Override
     public ItemStack transferStackInSlot(final EntityPlayer player, final int index) {
+        if (!this.canInteractWith(player)) {
+            return ItemStack.EMPTY;
+        }
         final Slot slot = this.inventorySlots.get(index);
 
         // if slot doesn't have an ItemStack or can't take ItemStack out of slot
@@ -358,13 +430,12 @@ public class ContainerDankNullReplica extends Container {
         }
 
         final ItemStack stack = slot.getStack();
-        final DankNullReplicaHandler inventory = this.getHandler();
-        final int numDankSlots = inventory.getSlots();
+        final int numDankSlots = this.handler.getSlots();
 
         if (index < numDankSlots) {
             // Dank -> player inv/hotbar
             // A simulated full extraction can return the live stack.
-            final ItemStack offered = inventory.extractItem(
+            final ItemStack offered = this.handler.extractItem(
                     index, stack.getMaxStackSize(), true).copy();
             final int offeredCount = offered.getCount();
 
@@ -374,11 +445,11 @@ public class ContainerDankNullReplica extends Container {
             }
 
             final int moved = offeredCount - offered.getCount();
-            return inventory.extractItem(index, moved, false);
+            return this.handler.extractItem(index, moved, false);
         }
 
         // player inv/hotbar -> Dank
-        final ItemStack remainder = inventory.insertAndVoidOverflow(stack.copy());
+        final ItemStack remainder = this.handler.insertAndVoidOverflow(stack.copy());
         if (remainder.getCount() == stack.getCount()) {
             return ItemStack.EMPTY;
         }
