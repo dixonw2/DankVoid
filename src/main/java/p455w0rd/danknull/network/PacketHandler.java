@@ -17,8 +17,8 @@ public final class PacketHandler {
     public static void init() {
         CHANNEL.registerMessage(PacketUpdateSlotReplica.Handler.class,
                 PacketUpdateSlotReplica.class, id++, Side.CLIENT);
-        CHANNEL.registerMessage(PacketDankSlotActionReplica.Handler.class,
-                PacketDankSlotActionReplica.class, id++, Side.SERVER);
+        CHANNEL.registerMessage(PacketDankActionReplica.Handler.class,
+                PacketDankActionReplica.class, id++, Side.SERVER);
         CHANNEL.registerMessage(PacketDankUpdateReplica.Handler.class,
                 PacketDankUpdateReplica.class, id++, Side.CLIENT);
     }

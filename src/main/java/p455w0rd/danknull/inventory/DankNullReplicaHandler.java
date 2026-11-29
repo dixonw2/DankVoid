@@ -26,7 +26,11 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     // because they're logically both extracting?
     private final Map<ItemStack, ItemMode> extractionModes = new LinkedHashMap<>();
     private final Map<ItemStack, ItemMode> placementModes = new LinkedHashMap<>();
+
+    private boolean autoSort = true;
     private int selected = -1;
+    private SortMode sortMode = SortMode.MANUAL;
+
     private boolean needsInitialNBT = true;
     private NBTTagCompound syncState;
 
@@ -71,6 +75,28 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         }
     }
 
+    public boolean getAutoSort() {
+        return this.autoSort;
+    }
+
+    public void setAutoSort(boolean value) {
+        if (this.autoSort != value) {
+            this.autoSort = value;
+            this.saveData();
+        }
+    }
+
+    public SortMode getSortMode() {
+        return this.sortMode;
+    }
+
+    public void setSortMode(final SortMode value) {
+        if (value != null && this.sortMode != value) {
+            this.sortMode = value;
+            this.saveData();
+        }
+    }
+
     public ItemMode getExtractionMode(final ItemStack stack) {
         return getMode(this.extractionModes, stack);
     }
@@ -85,6 +111,10 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
     public void cyclePlacementMode(final ItemStack stack, final boolean forward) {
         this.cycleMode(this.placementModes, stack, forward);
+    }
+
+    public void cycleSortMode(final boolean forward) {
+        this.setSortMode(this.sortMode.cycle(forward));
     }
 
     private void cycleMode(final Map<ItemStack, ItemMode> modes, final ItemStack stack, final boolean forward) {
@@ -281,6 +311,8 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         writeModes(nbt, Tags.EXTRACTION_MODES, this.extractionModes);
         writeModes(nbt, Tags.PLACEMENT_MODES, this.placementModes);
         nbt.setInteger(Tags.SELECTED_INDEX, this.selected);
+        nbt.setBoolean(Tags.AUTO_SORT, this.autoSort);
+        nbt.setString(Tags.SORT_MODE, this.sortMode.name());
         return nbt;
     }
 
@@ -295,6 +327,8 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         this.selected = nbt.hasKey(Tags.SELECTED_INDEX, Constants.NBT.TAG_INT)
                 ? nbt.getInteger(Tags.SELECTED_INDEX)
                 : -1;
+        this.autoSort = nbt.getBoolean(Tags.AUTO_SORT);
+        this.sortMode = SortMode.fromName(nbt.getString(Tags.SORT_MODE));
 
         readModes(nbt, Tags.EXTRACTION_MODES, this.extractionModes);
         readModes(nbt, Tags.PLACEMENT_MODES, this.placementModes);
@@ -336,6 +370,16 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         if (previous.getInteger(Tags.SELECTED_INDEX) != current.getInteger(Tags.SELECTED_INDEX)) {
             changes.setInteger(Tags.SELECTED_INDEX, current.getInteger(Tags.SELECTED_INDEX));
         }
+        final String sortMode = current.getString(Tags.SORT_MODE);
+        if (!sortMode.equals(previous.getString(Tags.SORT_MODE))) {
+            changes.setString(Tags.SORT_MODE, sortMode);
+        }
+
+        final boolean autoSort = current.getBoolean(Tags.AUTO_SORT);
+        if (autoSort != previous.getBoolean(Tags.AUTO_SORT)) {
+            changes.setBoolean(Tags.AUTO_SORT, autoSort);
+        }
+
         return changes;
     }
 
@@ -384,11 +428,17 @@ public class DankNullReplicaHandler extends ItemStackHandler {
             if (update.hasKey(Tags.SELECTED_INDEX, Constants.NBT.TAG_INT)) {
                 this.selected = update.getInteger(Tags.SELECTED_INDEX);
             }
+            if (update.hasKey(Tags.SORT_MODE, Constants.NBT.TAG_STRING)) {
+                this.sortMode = SortMode.fromName(update.getString(Tags.SORT_MODE));
+            }
             if (update.hasKey(Tags.EXTRACTION_MODES, Constants.NBT.TAG_LIST)) {
                 readModes(update, Tags.EXTRACTION_MODES, this.extractionModes);
             }
             if (update.hasKey(Tags.PLACEMENT_MODES, Constants.NBT.TAG_LIST)) {
                 readModes(update, Tags.PLACEMENT_MODES, this.placementModes);
+            }
+            if (update.hasKey(Tags.AUTO_SORT, Constants.NBT.TAG_BYTE)) {
+                this.autoSort = update.getBoolean(Tags.AUTO_SORT);
             }
         }
         this.saveData();
@@ -510,6 +560,38 @@ public class DankNullReplicaHandler extends ItemStackHandler {
                 }
             }
             return ALL;
+        }
+    }
+
+    public enum SortMode {
+
+        MANUAL("tooltip.dankVoid.mode.manual"),
+        MOD("tooltip.dankVoid.mode.mod"),
+        NAME("tooltip.dankVoid.mode.name"),
+        QUANTITY("tooltip.dankVoid.mode.quantity");
+
+        private static final SortMode[] VALUES = values();
+        private final String translationKey;
+
+        SortMode(final String translationKey) {
+            this.translationKey = translationKey;
+        }
+
+        private SortMode cycle(final boolean forward) {
+            return VALUES[Math.floorMod(this.ordinal() + (forward ? 1 : -1), VALUES.length)];
+        }
+
+        public String getTranslationKey() {
+            return this.translationKey;
+        }
+
+        private static SortMode fromName(final String name) {
+            for (final SortMode mode : VALUES) {
+                if (mode.name().equals(name)) {
+                    return mode;
+                }
+            }
+            return MANUAL;
         }
     }
 }

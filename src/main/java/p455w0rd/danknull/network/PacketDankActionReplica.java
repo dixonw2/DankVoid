@@ -10,14 +10,24 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import p455w0rd.danknull.container.ContainerDankNullReplica;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 
-public class PacketDankSlotActionReplica implements IMessage {
+public class PacketDankActionReplica implements IMessage {
 
     public enum Action {
-        TOGGLE_SELECTION,
-        CYCLE_EXTRACTION_MODE,
-        CYCLE_PLACEMENT_MODE;
+        TOGGLE_AUTO_SORT(false, false),
+        TOGGLE_SELECTION(true, false),
+        CYCLE_EXTRACTION_MODE(true, true),
+        CYCLE_PLACEMENT_MODE(true, true),
+        CYCLE_SORT_MODE(false, true);
 
         private static final Action[] VALUES = values();
+
+        private final boolean usesSlot;
+        private final boolean usesDirection;
+
+        Action(final boolean usesSlot, final boolean usesDirection) {
+            this.usesSlot = usesSlot;
+            this.usesDirection = usesDirection;
+        }
     }
 
     private int windowId;
@@ -25,10 +35,14 @@ public class PacketDankSlotActionReplica implements IMessage {
     private Action action;
     private boolean forward;
 
-    public PacketDankSlotActionReplica() {
+    public PacketDankActionReplica() {
     }
 
-    public PacketDankSlotActionReplica(final int windowId, final int slot, final Action action, final boolean forward) {
+    public PacketDankActionReplica(final int windowId, final Action action, final boolean forward) {
+        this(windowId, action, -1, forward);
+    }
+
+    public PacketDankActionReplica(final int windowId, final Action action, final int slot, final boolean forward) {
         this.windowId = windowId;
         this.slot = slot;
         this.action = action;
@@ -38,24 +52,31 @@ public class PacketDankSlotActionReplica implements IMessage {
     @Override
     public void fromBytes(final ByteBuf buf) {
         this.windowId = buf.readInt();
-        this.slot = buf.readInt();
         final int actionId = buf.readUnsignedByte();
         this.action = actionId < Action.VALUES.length ? Action.VALUES[actionId] : null;
-        this.forward = buf.readBoolean();
+        if (this.action == null) {
+            return;
+        }
+        this.slot = this.action.usesSlot ? buf.readInt() : -1;
+        this.forward = this.action.usesDirection && buf.readBoolean();
     }
 
     @Override
     public void toBytes(final ByteBuf buf) {
         buf.writeInt(this.windowId);
-        buf.writeInt(this.slot);
         buf.writeByte(this.action.ordinal());
-        buf.writeBoolean(this.forward);
+        if (this.action.usesSlot) {
+            buf.writeInt(this.slot);
+        }
+        if (this.action.usesDirection) {
+            buf.writeBoolean(this.forward);
+        }
     }
 
-    public static class Handler implements IMessageHandler<PacketDankSlotActionReplica, IMessage> {
+    public static class Handler implements IMessageHandler<PacketDankActionReplica, IMessage> {
 
         @Override
-        public IMessage onMessage(final PacketDankSlotActionReplica message, final MessageContext ctx) {
+        public IMessage onMessage(final PacketDankActionReplica message, final MessageContext ctx) {
             if (message.action == null) {
                 return null;
             }
@@ -70,12 +91,15 @@ public class PacketDankSlotActionReplica implements IMessage {
                 }
 
                 final DankNullReplicaHandler handler = ((ContainerDankNullReplica) container).getHandler();
-                if (message.slot < 0 || message.slot >= handler.getSlots()) {
-                    return;
-                }
-                final ItemStack stack = handler.getSlotItem(message.slot);
-                if (stack.isEmpty()) {
-                    return;
+                ItemStack stack = ItemStack.EMPTY;
+                if (message.action.usesSlot) {
+                    if (message.slot < 0 || message.slot >= handler.getSlots()) {
+                        return;
+                    }
+                    stack = handler.getSlotItem(message.slot);
+                    if (stack.isEmpty()) {
+                        return;
+                    }
                 }
 
                 switch (message.action) {
@@ -87,6 +111,12 @@ public class PacketDankSlotActionReplica implements IMessage {
                         break;
                     case CYCLE_PLACEMENT_MODE:
                         handler.cyclePlacementMode(stack, message.forward);
+                        break;
+                    case CYCLE_SORT_MODE:
+                        handler.cycleSortMode(message.forward);
+                        break;
+                    case TOGGLE_AUTO_SORT:
+                        handler.setAutoSort(!handler.getAutoSort());
                         break;
                 }
             });

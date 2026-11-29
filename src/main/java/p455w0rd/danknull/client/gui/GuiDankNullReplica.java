@@ -42,8 +42,8 @@ import p455w0rd.danknull.inventory.DankNullReplicaHandler.ItemMode;
 import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
 import p455w0rd.danknull.items.DankNullTier;
 import p455w0rd.danknull.network.BulkExtractionNetworking;
-import p455w0rd.danknull.network.PacketDankSlotActionReplica;
-import p455w0rd.danknull.network.PacketDankSlotActionReplica.Action;
+import p455w0rd.danknull.network.PacketDankActionReplica;
+import p455w0rd.danknull.network.PacketDankActionReplica.Action;
 import p455w0rd.danknull.network.PacketHandler;
 import yalter.mousetweaks.api.IMTModGuiContainer2;
 
@@ -315,34 +315,60 @@ public class GuiDankNullReplica extends GuiContainer
                 : null;
     }
 
+    private boolean handleAutoSortShortcut(final int keyCode, final boolean repeated) {
+        if (!KeyBindingsReplica.isSorttActionHeld()
+                || !KeyBindingsReplica.SORT.isActiveAndMatches(keyCode)
+                || !this.mc.player.inventory.getItemStack().isEmpty()) {
+            return false;
+        }
+
+        if (!repeated) {
+            PacketHandler.sendToServer(new PacketDankActionReplica(
+                    this.inventorySlots.windowId, Action.TOGGLE_AUTO_SORT, false));
+        }
+        return true;
+    }
+
     @Override
     protected void keyTyped(final char typedChar, final int keyCode) throws IOException {
-        super.keyTyped(typedChar, keyCode);
+        if (!this.handleAutoSortShortcut(keyCode, Keyboard.isRepeatEvent())) {
+            super.keyTyped(typedChar, keyCode);
+        }
     }
 
     @Override
     protected void mouseClicked(final int mouseX, final int mouseY, final int mouseButton) throws IOException {
+        if (this.handleAutoSortShortcut(mouseButton - 100, false)) {
+            this.consumedMouseButtons.add(mouseButton);
+            this.doubleClick = false;
+            return;
+        }
+
         final boolean leftClick = mouseButton == MOUSE_LEFT_CLICK;
         if ((leftClick || mouseButton == MOUSE_RIGHT_CLICK) && this.mc.player.inventory.getItemStack().isEmpty()) {
             final Slot slot = super.getSlotAtPosition(mouseX, mouseY);
-            if (slot instanceof SlotDankNullReplica
-                    && !((SlotDankNullReplica) slot).getItemHandler().getSlotItem(slot.getSlotIndex()).isEmpty()) {
-                final boolean selection = leftClick && KeyBindingsReplica.isSelectionHeld();
-                final boolean extraction = KeyBindingsReplica.isExtractionHeld();
-                final boolean placement = KeyBindingsReplica.isPlacementHeld();
-                final boolean sortMode = leftClick && KeyBindingsReplica.isSorttActionHeld();
+            if (slot instanceof SlotDankNullReplica) {
+                final boolean hasItem = !((SlotDankNullReplica) slot).getItemHandler()
+                        .getSlotItem(slot.getSlotIndex()).isEmpty();
+                final boolean selection = hasItem && leftClick && KeyBindingsReplica.isSelectionHeld();
+                final boolean extraction = hasItem && KeyBindingsReplica.isExtractionHeld();
+                final boolean placement = hasItem && KeyBindingsReplica.isPlacementHeld();
+                final boolean sortMode = KeyBindingsReplica.isSorttActionHeld();
                 final int actions = (selection ? 1 : 0)
                         + (extraction ? 1 : 0) + (placement ? 1 : 0) + (sortMode ? 1 : 0);
 
-                if (actions > 1 || selection || extraction || placement) {
+                if (actions > 0) {
                     this.consumedMouseButtons.add(mouseButton);
                     this.doubleClick = false;
 
-                    if (actions == 1) {
+                    if (actions == 1 && sortMode) {
+                        PacketHandler.sendToServer(new PacketDankActionReplica(
+                                this.inventorySlots.windowId, Action.CYCLE_SORT_MODE, leftClick));
+                    } else if (actions == 1) {
                         final Action action = selection ? Action.TOGGLE_SELECTION
                                 : extraction ? Action.CYCLE_EXTRACTION_MODE : Action.CYCLE_PLACEMENT_MODE;
-                        PacketHandler.sendToServer(new PacketDankSlotActionReplica(
-                                this.inventorySlots.windowId, slot.getSlotIndex(), action, leftClick));
+                        PacketHandler.sendToServer(new PacketDankActionReplica(
+                                this.inventorySlots.windowId, action, slot.getSlotIndex(), leftClick));
                     }
                     return;
                 }
@@ -511,8 +537,12 @@ public class GuiDankNullReplica extends GuiContainer
 
     private List<String> getSortToolTips(final TextFormatting headerColor,
             final TextFormatting hintColor, final TextFormatting varColor) {
-        final String sortMode = I18n.format("sorting.dankVoid.mode.manual");
-        final boolean autoSort = false;
+
+        final ContainerDankNullReplica container = (ContainerDankNullReplica) this.inventorySlots;
+        final DankNullReplicaHandler handler = container.getHandler();
+
+        final String sortMode = I18n.format(handler.getSortMode().getTranslationKey());
+        final boolean autoSort = handler.getAutoSort();
         final boolean sectionKeyHeld = KeyBindingsReplica.isSorttActionHeld();
         final KeyBinding sort = KeyBindingsReplica.SORT;
         final KeyBinding sortAction = KeyBindingsReplica.SORT_ACTION;

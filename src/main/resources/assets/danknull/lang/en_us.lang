@@ -161,32 +161,12 @@ key.dankVoid.selectAction=Select Action
 key.dankVoid.sort=Sort Dank
 key.dankVoid.sortAction=Sort Action
 
-# Sorting
-
-sorting.dankVoid.autoSort=Auto Sort (Unnecessary)
-sorting.dankVoid.mode=Sort Mode (Unnecessary)
-sorting.dankVoid.mode.manual=Manual
-sorting.dankVoid.mode.mod=Mod
-sorting.dankVoid.mode.name=Name
-sorting.dankVoid.mode.quantity=Quantity
-
-# Blocks
-# tile.danknull_dock.name=/dank/null Docking Station [Deprecated]
-
-# JEI INTEGRATION
-# jei.danknull.desc=The /dank/null is a spiritual successor and upgraded version of the OpenBlocks /dev/null/. [Deprecated]
-# jei.danknull_dock.desc=-Right-click with /dank/null in-hand to place /dank/null in docking station\n-Items can only be extracted from the /dank/null, not inserted-from bottom.\n-Speed is determined by block that is pulling from the dock. [Deprecated]
-
-# KeyBindings
-# key.categories.danknull=/dank/void [Deprecated]
-# key.next_item.desc=Cycle to next item in /dank/null [Deprecated]
-# key.previous_item.desc=Cycle to previous item in /dank/null [Deprecated]
-# key.open_danknull.desc=Open nearest /dank/null [Deprecated]
-# key.togglehud.desc=Toggle HUD visibility [Deprecated]
-# key.sort.desc=Sort items in the /dank/null [Deprecated]
-# key.toggle_sneak_clicking_gui.desc=Toggle sneak + clicking to open a /dank/null [Deprecated]
-
 # Tooltips
+
+tooltip.dankVoid.mode.manual=Manual
+tooltip.dankVoid.mode.mod=Mod
+tooltip.dankVoid.mode.name=Name
+tooltip.dankVoid.mode.quantity=Quantity
 
 tooltip.dankVoid.value.infinite=∞
 tooltip.dankVoid.value.enabled=On
@@ -221,54 +201,6 @@ tooltip.dankVoid.extract=Extract: %s
 tooltip.dankVoid.place=Place: %s
 
 tooltip.dankVoid.chisel.variant=Variant: %s
-
-# Misc
-# dn.selected_item.desc=Selected Item [Deprecated]
-# dn.count.desc=Count [Deprecated]
-# dn.extract.desc=Extract [Deprecated]
-# dn.place.desc=Place [Deprecated]
-# dn.extract_mode.desc=Extraction Mode [Deprecated]
-# dn.placement_mode.desc=Placement Mode [Deprecated]
-# dn.infinite.desc=Infinite [Deprecated]
-# dn.no_open_keybind.desc=No open keybind set [Deprecated]
-# dn.open_with.desc=Open with [Deprecated]
-# dn.ore_dictionary.desc=Ore Dictionary [Deprecated]
-# dn.enabled.desc=Enabled [Deprecated]
-# dn.disabled.desc=Disabled [Deprecated]
-# dankVoid.sneakClickingGui.status=Sneak + Click Opening: %s [Deprecated]
-# dn.not_oredicted.desc=Item not OreDicted [Deprecated]
-# dn.ctrl_click_change.desc=Ctrl+Click to change extraction mode [Deprecated]
-# dn.o_click_toggle.desc=O+Click to toggle OreDict mode [Deprecated]
-# dn.p_click_toggle.desc=P+Click to toggle Placement mode [Deprecated]
-# dn.alt_click_set.desc=Alt+Click to set as selected item [Deprecated]
-# dn.selected.desc=Selected [Deprecated]
-# dn.will.desc=Will [Deprecated]
-# dn.from_slot.desc=from this slot [Deprecated]
-# dn.do.desc=Do [Deprecated]
-# dn.not_extract.desc=not extract [Deprecated]
-# dn.extract_all_but.desc=extract all but [Deprecated]
-# dn.extract_all.desc=extract all [Deprecated]
-# dn.not_place.desc=not place [Deprecated]
-# dn.place_all_but.desc=place all but [Deprecated]
-# dn.place_all.desc=place all [Deprecated]
-# dn.right_click_with.desc=Right-click with [Deprecated]
-# dn.empty_hand_open.desc=empty hand to open GUI [Deprecated]
-# dn.docked.desc=Docked [Deprecated]
-# dn.chisel_varient.desc=Variant [Deprecated]
-# dn.lock.desc=Lock [Deprecated]
-# dn.unlock.desc=Unlock [Deprecated]
-# dn.items_per_slot.desc=items per slot [Deprecated]
-# dn.number_of_slots.desc=Number of slots [Deprecated]
-
-// HUD Editing
-# dankVoid.hudEditor.entry=Reposition HUD [Deprecated]
-# dankVoid.hudEditor.entry.tooltip=Drag the HUD around to reposition it. [Deprecated]
-# dankVoid.hudEditor.title=HUD Position [Deprecated]
-# dankVoid.hudEditor.help=Drag the HUD around to reposition it. [Deprecated]
-# dankVoid.hudEditor.legacy=Layout: /dank/null [Deprecated]
-# dankVoid.hudEditor.modern=Layout: /dank/void [Deprecated]
-# dankVoid.hudEditor.reset=Reset Position [Deprecated]
-
 
 # DEPRECATED LISTINGS
 
