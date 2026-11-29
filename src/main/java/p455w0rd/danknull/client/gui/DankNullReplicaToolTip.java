@@ -151,7 +151,7 @@ public final class DankNullReplicaToolTip {
         final TextFormatting valueColor = configuredValueColor == null ? tierColor : configuredValueColor;
         final String hintFormat = hintColor + Config.ToolTips.Formatting.Count.hintStyle;
         final String value = valueColor + Config.ToolTips.Formatting.Count.valueStyle + count + hintFormat;
-        return hintFormat + I18n.format("tooltip.dankVoid.count", value);
+        return hintFormat + I18n.format("tooltip.dankVoid.misc.count", value);
     }
 
     public static boolean displayToolTip(String tip) {

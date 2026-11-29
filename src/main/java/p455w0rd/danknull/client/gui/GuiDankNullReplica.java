@@ -437,7 +437,7 @@ public class GuiDankNullReplica extends GuiContainer
                     tooltip.remove(i);
                     final String value = DankNullReplicaToolTip.formatHintValue(variant, valColor, hintColor);
                     tooltip.add(tooltipIndex++, DankNullReplicaToolTip.formatHintText(
-                            I18n.format("tooltip.dankVoid.chisel.variant", value), hintColor));
+                            I18n.format("tooltip.dankVoid.misc.chisel.variant", value), hintColor));
                     break;
                 }
             }
@@ -459,7 +459,8 @@ public class GuiDankNullReplica extends GuiContainer
             if (DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Ghost.delete)) {
                 final TextFormatting color = Config.ToolTips.Formatting.Ghost.deleteColor;
                 tooltip.add(tooltipIndex++, (color == null ? tierColor : color)
-                        + Config.ToolTips.Formatting.Ghost.deleteStyle + I18n.format("tooltip.dankVoid.ghost.delete"));
+                        + Config.ToolTips.Formatting.Ghost.deleteStyle
+                        + I18n.format("tooltip.dankVoid.misc.ghost.delete"));
             }
         }
 
@@ -502,11 +503,11 @@ public class GuiDankNullReplica extends GuiContainer
         if (DankNullReplicaToolTip.displayToolTip(headerVisibility, sectionKeyHeld)) {
             final String amountText;
             if (mode == ItemMode.ALL) {
-                amountText = I18n.format("tooltip.dankVoid.value.all");
+                amountText = I18n.format("tooltip.dankVoid.mode.all");
             } else if (mode == ItemMode.NONE) {
-                amountText = I18n.format("tooltip.dankVoid.value.none");
+                amountText = I18n.format("tooltip.dankVoid.mode.none");
             } else {
-                amountText = I18n.format("tooltip.dankVoid.value.partial", mode.getKeepCount());
+                amountText = I18n.format("tooltip.dankVoid.mode.partial", mode.getKeepCount());
             }
             tips.add(DankNullReplicaToolTip.formatHeader(I18n.format(headerKey, amountText), headerColor));
         }
@@ -521,7 +522,7 @@ public class GuiDankNullReplica extends GuiContainer
 
     private List<String> getExtractionToolTips(final ItemMode mode, final TextFormatting headerColor,
             final TextFormatting hintColor, final TextFormatting varColor) {
-        return this.getModeToolTips("tooltip.dankVoid.extract", "tooltip.dankVoid.hint.changeMode.extraction",
+        return this.getModeToolTips("tooltip.dankVoid.header.extract", "tooltip.dankVoid.hint.changeMode.extraction",
                 Config.ToolTips.Visibility.Extraction.header, Config.ToolTips.Visibility.Extraction.changeMode,
                 mode, KeyBindingsReplica.EXTRACTION, KeyBindingsReplica.isExtractionHeld(),
                 headerColor, hintColor, varColor);
@@ -529,7 +530,7 @@ public class GuiDankNullReplica extends GuiContainer
 
     private List<String> getPlacementToolTips(final ItemMode mode, final TextFormatting headerColor,
             final TextFormatting hintColor, final TextFormatting varColor) {
-        return this.getModeToolTips("tooltip.dankVoid.place", "tooltip.dankVoid.hint.changeMode.placement",
+        return this.getModeToolTips("tooltip.dankVoid.header.place", "tooltip.dankVoid.hint.changeMode.placement",
                 Config.ToolTips.Visibility.Placement.header, Config.ToolTips.Visibility.Placement.changeMode,
                 mode, KeyBindingsReplica.PLACEMENT, KeyBindingsReplica.isPlacementHeld(),
                 headerColor, hintColor, varColor);
@@ -551,7 +552,7 @@ public class GuiDankNullReplica extends GuiContainer
         final List<String> tips = new ArrayList<>();
         if (DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Sort.header, sectionKeyHeld)) {
             tips.add(DankNullReplicaToolTip.formatHeader(
-                    I18n.format("tooltip.dankVoid.sortMode", sortMode),
+                    I18n.format("tooltip.dankVoid.header.sortMode", sortMode),
                     headerColor));
         }
 
@@ -573,7 +574,7 @@ public class GuiDankNullReplica extends GuiContainer
                     : I18n.format(UNBOUND_LOCALE_KEY);
             final String toggleAutoSort = DankNullReplicaToolTip.formatHintValue(shortcut, varColor, hintColor);
             tips.add(DankNullReplicaToolTip.formatHint(
-                    I18n.format("tooltip.dankVoid.autoSort", autoSortState, toggleAutoSort),
+                    I18n.format("tooltip.dankVoid.hint.autoSort", autoSortState, toggleAutoSort),
                     hintColor));
         }
 
@@ -593,8 +594,8 @@ public class GuiDankNullReplica extends GuiContainer
         final List<String> tips = new ArrayList<>();
         final boolean sectionKeyHeld = KeyBindingsReplica.isSelectionHeld();
         if (DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Selection.header, sectionKeyHeld)) {
-            final String selectedString = selected ? I18n.format("tooltip.dankVoid.value.selected")
-                    : I18n.format("tooltip.dankVoid.value.notSelected");
+            final String selectedString = selected ? I18n.format("tooltip.dankVoid.header.selected")
+                    : I18n.format("tooltip.dankVoid.header.notSelected");
             tips.add(DankNullReplicaToolTip.formatHeader(selectedString, headerColor));
         }
 
