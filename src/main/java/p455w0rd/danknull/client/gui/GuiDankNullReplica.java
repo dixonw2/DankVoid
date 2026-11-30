@@ -13,6 +13,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL30;
 
+import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.gui.inventory.GuiContainer;
@@ -24,6 +25,7 @@ import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.client.shader.Framebuffer;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
@@ -317,6 +319,12 @@ public class GuiDankNullReplica extends GuiContainer
                 : null;
     }
 
+    private void sendDankAction(final PacketDankActionReplica packet) {
+        PacketHandler.sendToServer(packet);
+        this.mc.getSoundHandler().playSound(
+                PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+    }
+
     private boolean handleAutoSortShortcut(final int keyCode, final boolean repeated) {
         if (!KeyBindingsReplica.isSorttActionHeld()
                 || !KeyBindingsReplica.SORT.isActiveAndMatches(keyCode)
@@ -325,7 +333,7 @@ public class GuiDankNullReplica extends GuiContainer
         }
 
         if (!repeated) {
-            PacketHandler.sendToServer(new PacketDankActionReplica(
+            this.sendDankAction(new PacketDankActionReplica(
                     this.inventorySlots.windowId, Action.TOGGLE_AUTO_SORT, false));
         }
         return true;
@@ -365,12 +373,12 @@ public class GuiDankNullReplica extends GuiContainer
                     this.doubleClick = false;
 
                     if (actions == 1 && sortMode) {
-                        PacketHandler.sendToServer(new PacketDankActionReplica(
+                        this.sendDankAction(new PacketDankActionReplica(
                                 this.inventorySlots.windowId, Action.CYCLE_SORT_MODE, leftClick));
                     } else if (actions == 1 && (!placement || DankNullReplicaHandler.supportsPlacement(slotItem))) {
                         final Action action = selection ? Action.TOGGLE_SELECTION
                                 : extraction ? Action.CYCLE_EXTRACTION_MODE : Action.CYCLE_PLACEMENT_MODE;
-                        PacketHandler.sendToServer(new PacketDankActionReplica(
+                        this.sendDankAction(new PacketDankActionReplica(
                                 this.inventorySlots.windowId, action, slot.getSlotIndex(), leftClick));
                     }
                     return;
@@ -457,7 +465,8 @@ public class GuiDankNullReplica extends GuiContainer
         if (!ghost) {
             if (legacy && count >= 10000) {
                 final String value = this.tier.isCreative()
-                        ? I18n.format("tooltip.dankVoid.value.infinite") : Integer.toString(count);
+                        ? I18n.format("tooltip.dankVoid.value.infinite")
+                        : Integer.toString(count);
                 tooltip.add(1, TextFormatting.GRAY.toString() + TextFormatting.ITALIC
                         + I18n.format("tooltip.dankVoid.misc.count", value));
                 tooltipIndex++;
@@ -514,7 +523,8 @@ public class GuiDankNullReplica extends GuiContainer
             tips.add(getLegacyModeText("tooltip.dankVoid.legacy.placement", handler.getPlacementMode(stack)));
         }
         tips.add(getLegacyModeText("tooltip.dankVoid.legacy.extraction", handler.getExtractionMode(stack)));
-        tips.add(I18n.format("tooltip.dankVoid.header.sortMode", I18n.format(handler.getSortMode().getTranslationKey())));
+        tips.add(I18n.format("tooltip.dankVoid.header.sortMode",
+                I18n.format(handler.getSortMode().getTranslationKey())));
         tips.add(I18n.format("tooltip.dankVoid.legacy.autoSort", getAutoSortState(handler.getAutoSort())));
         if (placeable) {
             tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.placement", KeyBindingsReplica.PLACEMENT));
