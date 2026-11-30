@@ -23,9 +23,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.client.gui.DankNullReplicaToolTip;
 import p455w0rd.danknull.core.CreativeTab;
-import p455w0rd.danknull.core.GuiHandler;
 import p455w0rd.danknull.core.config.Config;
-import p455w0rd.danknull.init.ModConfig.Options;
 import p455w0rd.danknull.inventory.cap.DankNullReplicaCapabilityProvider;
 
 public class ItemDankNullReplica extends Item {
@@ -39,11 +37,6 @@ public class ItemDankNullReplica extends Item {
         this.setTranslationKey(this.tier.getUnlocalizedNameForDankVoid());
         this.setMaxStackSize(1);
     }
-
-    // public static boolean isDankNull(final ItemStack stack) {
-    // return !stack.isEmpty() &&
-    // stack.hasCapability(CapabilityDankNull.DANK_NULL_CAPABILITY, null);
-    // }
 
     public static boolean isItemDankNull(final ItemStack stack) {
         return stack.getItem() instanceof ItemDankNull;
@@ -128,7 +121,7 @@ public class ItemDankNullReplica extends Item {
 
     @Override
     public String getItemStackDisplayName(final ItemStack stack) {
-        return Options.formatDisplayName(super.getItemStackDisplayName(stack));
+        return Config.Legacy.formatDisplayName(super.getItemStackDisplayName(stack));
     }
 
     @Override

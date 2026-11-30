@@ -114,7 +114,7 @@ public class GuiDankNullReplica extends GuiContainer
 
         final int rows = this.tier.getNumRows();
         final int inventoryLabelY = rows * 20 + 18 + rows - 1;
-        final String title = I18n.format("gui.dankVoid.title");
+        final String title = Config.Legacy.formatDisplayName(I18n.format("gui.dankVoid.title"));
         final String invTitle = I18n.format("container.inventory");
 
         this.mc.fontRenderer.drawString(title, 7, 6, this.tier.getHexColor(true), true);

@@ -4,7 +4,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.IRarity;
 import p455w0rd.danknull.core.CreativeTab;
-import p455w0rd.danknull.init.ModConfig.Options;
+import p455w0rd.danknull.core.config.Config;
 
 public class ItemDankNullPanelReplica extends Item {
     public final DankNullTier tier;
@@ -23,6 +23,6 @@ public class ItemDankNullPanelReplica extends Item {
 
     @Override
     public String getItemStackDisplayName(final ItemStack stack) {
-        return Options.formatDisplayName(super.getItemStackDisplayName(stack));
+        return Config.Legacy.formatDisplayName(super.getItemStackDisplayName(stack));
     }
 }

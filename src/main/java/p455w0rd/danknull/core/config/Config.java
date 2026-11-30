@@ -5,22 +5,31 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Property;
 
 public final class Config {
 
         public static final class Legacy {
                 public static final String CATEGORY = Configuration.CATEGORY_CLIENT
                                 + Configuration.CATEGORY_SPLITTER + "legacy";
+                private static final String DEFAULT_DISPLAY_NAME = "/dank/null";
+                private static final String[] DISPLAY_NAMES = { DEFAULT_DISPLAY_NAME, "/dev/null", "/dank/void" };
 
+                private static String displayName = DEFAULT_DISPLAY_NAME;
                 public static boolean toolTips;
                 public static boolean itemGlint;
                 public static boolean itemGlintSlow;
+
+                public static String formatDisplayName(final String localizedName) {
+                        return localizedName.replace(DEFAULT_DISPLAY_NAME, displayName);
+                }
         }
 
         public static final class ToolTips {
@@ -236,6 +245,19 @@ public final class Config {
                 // #region Client
 
                 // #region Legacy
+                // final Property displayName = config.get(Legacy.CATEGORY, "displayName",
+                // Legacy.DEFAULT_DISPLAY_NAME,
+                // "Choose the display name for Dank items and the Dank GUI");
+                // displayName.setValidValues(Legacy.DISPLAY_NAMES);
+                // displayName.setLanguageKey("config.dankVoid.legacy.displayName");
+                // if (!Arrays.asList(Legacy.DISPLAY_NAMES).contains(displayName.getString())) {
+                // displayName.set(Legacy.DEFAULT_DISPLAY_NAME);
+                // }
+                // Legacy.displayName = displayName.getString();
+                Legacy.displayName = config.getString("displayName", Legacy.CATEGORY,
+                                Legacy.DEFAULT_DISPLAY_NAME,
+                                "Choose the display name for Dank items",
+                                Legacy.DISPLAY_NAMES, "config.dankVoid.legacy.displayName");
                 Legacy.toolTips = config.getBoolean("tooltips", Legacy.CATEGORY, false,
                                 "Use the old /dank/null-style tooltips",
                                 "config.dankVoid.legacy.tooltips");
