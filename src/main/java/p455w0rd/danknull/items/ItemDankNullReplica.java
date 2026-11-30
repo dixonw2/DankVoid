@@ -4,7 +4,6 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
-import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.EntityPlayer;
@@ -62,7 +61,7 @@ public class ItemDankNullReplica extends Item {
         if (DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Misc.itemsPerSlot)) {
             final String maxQuantity = this.tier.isCreative()
                     ? I18n.format("tooltip.dankVoid.value.infinite")
-                    : Integer.toString(this.tier.getEffectiveMaxStackSize());
+                    : Integer.toString(Config.Client.getCapacity(this.tier));
             final String value = DankNullReplicaToolTip.formatHintValue(
                     maxQuantity, valueColor, hintColor);
             tooltip.add(DankNullReplicaToolTip.formatHintText(

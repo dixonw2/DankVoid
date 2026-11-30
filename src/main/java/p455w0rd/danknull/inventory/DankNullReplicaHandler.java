@@ -14,6 +14,7 @@ import net.minecraft.util.NonNullList;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
+import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.items.DankNullTier;
 import p455w0rd.danknull.items.ItemDankNull;
 import p455w0rd.danknull.items.ItemDankNullReplica;
@@ -206,7 +207,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
     @Override
     public int getSlotLimit(final int slot) {
-        return this.tier.getEffectiveMaxStackSize();
+        return Config.General.Capacity.getMax(this.tier);
     }
 
     @Override
