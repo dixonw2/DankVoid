@@ -35,7 +35,8 @@ public class GuiDankVoidConfig extends GuiConfig {
             }
         }
         final List<IConfigElement> elements = new ArrayList<>();
-        elements.add(new ConfigElement(config.getCategory(Config.CATEGORY_TOOLTIPS)));
+        elements.add(new ConfigElement(config.getCategory(Config.Legacy.CATEGORY)));
+        elements.add(new ConfigElement(config.getCategory(Config.ToolTips.CATEGORY)));
         // TODO: Update localization
         // elements.add(new DummyConfigElement.DummyCategoryElement("hudPosition",
         // "dankVoid.hudEditor.entry", HudPositionEntry.class));
@@ -65,7 +66,8 @@ public class GuiDankVoidConfig extends GuiConfig {
 
         @Override
         public void mouseClicked(final int x, final int y, final int mouseButton) {
-            // Forge forwards right-clicks to every entry, including rows outside the visible list.
+            // Forge forwards right-clicks to every entry, including rows outside the
+            // visible list.
             if (mouseButton != 1 || !this.enabled() || !this.owningEntryList.isMouseYWithinSlotBounds(y)) {
                 return;
             }

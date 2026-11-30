@@ -49,6 +49,14 @@ public final class DankNullReplicaToolTip {
     // Invisible formatting identifies the space reserved for the preview
     private static final String PREVIEW_MARKER = "\u00a7r\u00a7r";
 
+    @SubscribeEvent
+    public static void onToolTipColor(final RenderTooltipEvent.Color event) {
+        final GuiScreen screen = Minecraft.getMinecraft().currentScreen;
+        if (screen instanceof GuiDankNullReplica) {
+            ((GuiDankNullReplica) screen).applyTierTooltipBorder(event);
+        }
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onPreRenderToolTip(final RenderTooltipEvent.Pre event) {
         if (event.getLines().isEmpty() || findPreviewLine(event.getLines()) >= 0) {

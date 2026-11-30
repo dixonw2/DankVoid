@@ -6,9 +6,17 @@ The rewrite
 
 ### General
 
+- Change stack sizes for each tier
+  - Redstone: 128 -> 512
+  - Lapis: 512 -> 4,096
+  - Iron: 1,152 -> 32,768
+  - Gold: 2,048 -> 262,144
+  - Diamond: 3,200 -> 2,097,152
+  - Emerald: 2,147,483,647 (Unchanged)
+  - [WIP] Configurable
 - Slots can remember items
   - Default Extraction/Placement Mode is therefore All by default
-  - To remove the ghost item, right-click the empty slot
+    - Previous extraction/placement modes will need to be reapplied if All isn't preferred
 
 ### Client
 

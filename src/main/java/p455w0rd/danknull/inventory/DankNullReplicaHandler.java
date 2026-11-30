@@ -5,6 +5,8 @@ import java.util.Map;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.block.Block;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -105,12 +107,18 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         return getMode(this.placementModes, stack);
     }
 
+    public static boolean supportsPlacement(final ItemStack stack) {
+        return Block.getBlockFromItem(stack.getItem()) != Blocks.AIR;
+    }
+
     public void cycleExtractionMode(final ItemStack stack, final boolean forward) {
         this.cycleMode(this.extractionModes, stack, forward);
     }
 
     public void cyclePlacementMode(final ItemStack stack, final boolean forward) {
-        this.cycleMode(this.placementModes, stack, forward);
+        if (supportsPlacement(stack)) {
+            this.cycleMode(this.placementModes, stack, forward);
+        }
     }
 
     public void cycleSortMode(final boolean forward) {
@@ -453,7 +461,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         for (final Map.Entry<ItemStack, ItemMode> mode : modes.entrySet()) {
             final NBTTagCompound entry = new NBTTagCompound();
             entry.setTag(Tags.STACK, mode.getKey().serializeNBT());
-            entry.setInteger(Tags.MODE, mode.getValue().savedId);
+            entry.setString(Tags.MODE, mode.getValue().name());
             entries.appendTag(entry);
         }
         nbt.setTag(key, entries);
@@ -461,15 +469,17 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
     private static void readModes(final NBTTagCompound nbt, final String key, final Map<ItemStack, ItemMode> modes) {
         modes.clear();
+        final boolean placement = Tags.PLACEMENT_MODES.equals(key);
         final NBTTagList entries = nbt.getTagList(key, Constants.NBT.TAG_COMPOUND);
         for (int index = 0; index < entries.tagCount(); index++) {
             final NBTTagCompound entry = entries.getCompoundTagAt(index);
             final ItemStack stack = new ItemStack(entry.getCompoundTag(Tags.STACK));
-            if (stack.isEmpty() || !entry.hasKey(Tags.MODE, Constants.NBT.TAG_INT)) {
+            if (stack.isEmpty() || (placement && !supportsPlacement(stack))
+                    || !entry.hasKey(Tags.MODE, Constants.NBT.TAG_STRING)) {
                 continue;
             }
 
-            final ItemMode mode = ItemMode.fromSavedId(entry.getInteger(Tags.MODE));
+            final ItemMode mode = ItemMode.fromName(entry.getString(Tags.MODE));
             final Map.Entry<ItemStack, ItemMode> existing = findMode(modes, stack);
             if (existing == null) {
                 modes.put(ItemHandlerHelper.copyStackWithSize(stack, 1), mode);
@@ -528,20 +538,17 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     }
 
     public enum ItemMode {
-        ALL(4, 0),
-        ALL_BUT_1(1, 1),
-        ALL_BUT_16(2, 16),
-        ALL_BUT_64(3, 64),
-        NONE(0, Integer.MAX_VALUE);
+        ALL(0),
+        ALL_BUT_1(1),
+        ALL_BUT_16(16),
+        ALL_BUT_64(64),
+        NONE(Integer.MAX_VALUE);
 
         private static final ItemMode[] VALUES = values();
 
-        // Saved IDs match the legacy KEEP_* enum ordinals.
-        private final int savedId;
         private final int keepCount;
 
-        ItemMode(final int savedId, final int keepCount) {
-            this.savedId = savedId;
+        ItemMode(final int keepCount) {
             this.keepCount = keepCount;
         }
 
@@ -553,9 +560,9 @@ public class DankNullReplicaHandler extends ItemStackHandler {
             return VALUES[Math.floorMod(this.ordinal() + (forward ? 1 : -1), VALUES.length)];
         }
 
-        private static ItemMode fromSavedId(final int id) {
+        private static ItemMode fromName(final String name) {
             for (final ItemMode mode : VALUES) {
-                if (mode.savedId == id) {
+                if (mode.name().equals(name)) {
                     return mode;
                 }
             }

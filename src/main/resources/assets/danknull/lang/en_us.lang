@@ -3,6 +3,10 @@
 ##### Config #####
 
 # Categories
+
+config.dankVoid.legacy=Legacy
+config.dankVoid.legacy.tooltip=Toggle settings related to the original mod
+
 config.dankVoid.tooltips=ToolTips
 config.dankVoid.tooltips.tooltip=Customize tooltips
 config.dankVoid.tooltips.formatting=Formatting
@@ -25,6 +29,7 @@ config.dankVoid.tooltips.formatting.ghost.name=Item Name
 config.dankVoid.tooltips.formatting.ghost.name.tooltip=Customize the ghost item's name
 config.dankVoid.tooltips.formatting.ghost.delete=Hint
 config.dankVoid.tooltips.formatting.ghost.delete.tooltip=Customize the Delete hint
+
 config.dankVoid.tooltips.visibility=Visibility
 config.dankVoid.tooltips.visibility.tooltip=Customize the visibility of tooltips
 config.dankVoid.tooltips.visibility.misc=Misc
@@ -40,12 +45,19 @@ config.dankVoid.tooltips.visibility.selection.tooltip=Customize Selection toolti
 config.dankVoid.tooltips.visibility.ghost=Ghost Items
 config.dankVoid.tooltips.visibility.ghost.tooltip=Customize Ghost Item tooltips
 
-config.dankVoid.tooltips.formatting.header.color=Color
-config.dankVoid.tooltips.formatting.header.color.tooltip=The color of the tooltip section headers
-config.dankVoid.tooltips.formatting.hint.color=Color
-config.dankVoid.tooltips.formatting.hint.color.tooltip=The color of the hints
-config.dankVoid.tooltips.formatting.hintValue.color=Color
-config.dankVoid.tooltips.formatting.hintValue.color.tooltip=The color of the hint values/shortcuts
+# Legacy
+
+config.dankVoid.legacy.tooltips=Enable Legacy ToolTips
+config.dankVoid.legacy.tooltips.tooltip=Use the old /dank/null-style tooltips
+
+# ToolTips
+config.dankVoid.tooltips.formatting.bold=Bold
+config.dankVoid.tooltips.formatting.bold.tooltip=Make the text bold
+config.dankVoid.tooltips.formatting.italic=Italic
+config.dankVoid.tooltips.formatting.italic.tooltip=Italicize the text
+config.dankVoid.tooltips.formatting.underline=Underline
+config.dankVoid.tooltips.formatting.underline.tooltip=Underline the text
+
 config.dankVoid.tooltips.formatting.count.hint.color=Color
 config.dankVoid.tooltips.formatting.count.hint.color.tooltip=The color of the Count tooltip
 config.dankVoid.tooltips.formatting.count.hintValue.color=Color
@@ -54,12 +66,12 @@ config.dankVoid.tooltips.formatting.ghost.name.color=Color
 config.dankVoid.tooltips.formatting.ghost.name.color.tooltip=The color of the ghost item's name
 config.dankVoid.tooltips.formatting.ghost.delete.color=Color
 config.dankVoid.tooltips.formatting.ghost.delete.color.tooltip=The color of the Right Click to Delete hint
-config.dankVoid.tooltips.formatting.bold=Bold
-config.dankVoid.tooltips.formatting.bold.tooltip=Make the text bold
-config.dankVoid.tooltips.formatting.italic=Italic
-config.dankVoid.tooltips.formatting.italic.tooltip=Italicize the text
-config.dankVoid.tooltips.formatting.underline=Underline
-config.dankVoid.tooltips.formatting.underline.tooltip=Underline the text
+config.dankVoid.tooltips.formatting.header.color=Color
+config.dankVoid.tooltips.formatting.header.color.tooltip=The color of the tooltip section headers
+config.dankVoid.tooltips.formatting.hint.color=Color
+config.dankVoid.tooltips.formatting.hint.color.tooltip=The color of the hints
+config.dankVoid.tooltips.formatting.hintValue.color=Color
+config.dankVoid.tooltips.formatting.hintValue.color.tooltip=The color of the hint values/shortcuts
 config.dankVoid.tooltips.formatting.color.tier=Dank Tier
 config.dankVoid.tooltips.formatting.color.white=White
 config.dankVoid.tooltips.formatting.color.black=Black
@@ -97,8 +109,6 @@ config.dankVoid.tooltips.visibility.misc.preview.tooltip=When the Contents Previ
 config.dankVoid.tooltips.visibility.misc.showHiddenToolTipsOnSectionDisplay=Section Display Shows Hidden
 config.dankVoid.tooltips.visibility.misc.showHiddenToolTipsOnSectionDisplay.tooltip=Show hidden tooltips when a key is held for a specific section
 
-config.dankVoid.tooltips.visibility.ghost.name=Item Name
-config.dankVoid.tooltips.visibility.ghost.name.tooltip=When the ghost item's name is displayed
 config.dankVoid.tooltips.visibility.ghost.delete=Delete Hint
 config.dankVoid.tooltips.visibility.ghost.delete.tooltip=When the Click to Delete hint is displayed
 
@@ -195,6 +205,21 @@ tooltip.dankVoid.misc.ghost.delete=Right Click to Delete
 tooltip.dankVoid.mode.all=All
 tooltip.dankVoid.mode.none=None
 tooltip.dankVoid.mode.partial=All but %s
+
+tooltip.dankVoid.legacy.placement.all=Placement Mode: Place all
+tooltip.dankVoid.legacy.placement.partial=Placement Mode: Place all but %s
+tooltip.dankVoid.legacy.placement.none=Placement Mode: Place none
+tooltip.dankVoid.legacy.extraction.all=Extraction Mode: Extract all
+tooltip.dankVoid.legacy.extraction.partial=Extraction Mode: Extract all but %s
+tooltip.dankVoid.legacy.extraction.none=Extraction Mode: Extract none
+tooltip.dankVoid.legacy.autoSort=Auto Sort: %s
+tooltip.dankVoid.legacy.hint.placement=%s to toggle Placement mode
+tooltip.dankVoid.legacy.hint.select=%s to set as selected item
+tooltip.dankVoid.legacy.hint.extraction=%s to change extraction mode
+tooltip.dankVoid.legacy.hint.sortMode=%s to change sort mode
+tooltip.dankVoid.legacy.hint.autoSort=%s to toggle auto sort
+tooltip.dankVoid.legacy.hint.plusClick=%s+Click
+tooltip.dankVoid.legacy.hint.plusKeys=%s+%s
 
 tooltip.dankVoid.mode.manual=Manual
 tooltip.dankVoid.mode.mod=Mod

@@ -28,6 +28,7 @@ import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.text.TextFormatting;
+import net.minecraftforge.client.event.RenderTooltipEvent;
 import net.minecraftforge.fml.client.config.GuiUtils;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.relauncher.Side;
@@ -62,6 +63,7 @@ public class GuiDankNullReplica extends GuiContainer
 
     private final DankNullTier tier;
     private final Set<Integer> consumedMouseButtons = new HashSet<>();
+    private ItemStack dankTooltipStack = ItemStack.EMPTY;
     private Framebuffer ghostIcon;
     private int ghostIconSize;
 
@@ -348,8 +350,9 @@ public class GuiDankNullReplica extends GuiContainer
         if ((leftClick || mouseButton == MOUSE_RIGHT_CLICK) && this.mc.player.inventory.getItemStack().isEmpty()) {
             final Slot slot = super.getSlotAtPosition(mouseX, mouseY);
             if (slot instanceof SlotDankNullReplica) {
-                final boolean hasItem = !((SlotDankNullReplica) slot).getItemHandler()
-                        .getSlotItem(slot.getSlotIndex()).isEmpty();
+                final ItemStack slotItem = ((SlotDankNullReplica) slot).getItemHandler()
+                        .getSlotItem(slot.getSlotIndex());
+                final boolean hasItem = !slotItem.isEmpty();
                 final boolean selection = hasItem && leftClick && KeyBindingsReplica.isSelectionHeld();
                 final boolean extraction = hasItem && KeyBindingsReplica.isExtractionHeld();
                 final boolean placement = hasItem && KeyBindingsReplica.isPlacementHeld();
@@ -364,7 +367,7 @@ public class GuiDankNullReplica extends GuiContainer
                     if (actions == 1 && sortMode) {
                         PacketHandler.sendToServer(new PacketDankActionReplica(
                                 this.inventorySlots.windowId, Action.CYCLE_SORT_MODE, leftClick));
-                    } else if (actions == 1) {
+                    } else if (actions == 1 && (!placement || DankNullReplicaHandler.supportsPlacement(slotItem))) {
                         final Action action = selection ? Action.TOGGLE_SELECTION
                                 : extraction ? Action.CYCLE_EXTRACTION_MODE : Action.CYCLE_PLACEMENT_MODE;
                         PacketHandler.sendToServer(new PacketDankActionReplica(
@@ -421,6 +424,7 @@ public class GuiDankNullReplica extends GuiContainer
 
         int tooltipIndex = 1;
         final List<String> tooltip = this.getItemToolTip(stack);
+        final boolean legacy = Config.Legacy.toolTips;
 
         final TextFormatting tierColor = this.tier.getColor();
         final TextFormatting configuredHeaderColor = Config.ToolTips.Formatting.headerColor;
@@ -435,9 +439,14 @@ public class GuiDankNullReplica extends GuiContainer
             for (int i = tooltipIndex; !variant.isEmpty() && i < tooltip.size(); i++) {
                 if (variant.equals(TextFormatting.getTextWithoutFormattingCodes(tooltip.get(i)))) {
                     tooltip.remove(i);
-                    final String value = DankNullReplicaToolTip.formatHintValue(variant, valColor, hintColor);
-                    tooltip.add(tooltipIndex++, DankNullReplicaToolTip.formatHintText(
-                            I18n.format("tooltip.dankVoid.misc.chisel.variant", value), hintColor));
+                    if (legacy) {
+                        tooltip.add(tooltipIndex++, I18n.format("tooltip.dankVoid.misc.chisel.variant",
+                                TextFormatting.GRAY.toString() + TextFormatting.ITALIC + variant));
+                    } else {
+                        final String value = DankNullReplicaToolTip.formatHintValue(variant, valColor, hintColor);
+                        tooltip.add(tooltipIndex++, DankNullReplicaToolTip.formatHintText(
+                                I18n.format("tooltip.dankVoid.misc.chisel.variant", value), hintColor));
+                    }
                     break;
                 }
             }
@@ -445,9 +454,17 @@ public class GuiDankNullReplica extends GuiContainer
 
         final int count = stack.getCount();
         final boolean ghost = !slot.getHasStack();
-        if (!ghost && count >= Config.ToolTips.Visibility.Misc.countThreshold
-                && DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Misc.count)) {
-            tooltip.add(tooltipIndex++, DankNullReplicaToolTip.formatCount(count, tierColor));
+        if (!ghost) {
+            if (legacy && count >= 10000) {
+                final String value = this.tier.isCreative()
+                        ? I18n.format("tooltip.dankVoid.value.infinite") : Integer.toString(count);
+                tooltip.add(1, TextFormatting.GRAY.toString() + TextFormatting.ITALIC
+                        + I18n.format("tooltip.dankVoid.misc.count", value));
+                tooltipIndex++;
+            } else if (!legacy && count >= Config.ToolTips.Visibility.Misc.countThreshold
+                    && DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Misc.count)) {
+                tooltip.add(tooltipIndex++, DankNullReplicaToolTip.formatCount(count, tierColor));
+            }
         }
 
         if (ghost) {
@@ -464,13 +481,73 @@ public class GuiDankNullReplica extends GuiContainer
             }
         }
 
-        tooltip.addAll(tooltipIndex,
-                this.getDetailedToolTips(stack, slot.getSlotIndex(), headerColor, hintColor, valColor));
+        if (legacy) {
+            tooltip.addAll(tooltipIndex, this.getLegacyToolTips(stack, (SlotDankNullReplica) slot));
+        } else {
+            tooltip.addAll(tooltipIndex,
+                    this.getDetailedToolTips(stack, slot.getSlotIndex(), headerColor, hintColor, valColor));
+        }
 
         final FontRenderer font = stack.getItem().getFontRenderer(stack);
-        GuiUtils.drawHoveringText(stack, tooltip, mouseX, mouseY, this.width, this.height, -1,
-                font == null ? this.fontRenderer : font);
+        this.dankTooltipStack = stack;
+        try {
+            GuiUtils.drawHoveringText(stack, tooltip, mouseX, mouseY, this.width, this.height, -1,
+                    font == null ? this.fontRenderer : font);
+        } finally {
+            this.dankTooltipStack = ItemStack.EMPTY;
+        }
+    }
 
+    void applyTierTooltipBorder(final RenderTooltipEvent.Color event) {
+        if (!this.dankTooltipStack.isEmpty() && event.getStack() == this.dankTooltipStack) {
+            event.setBorderStart(this.tier.getHexColor(true));
+            event.setBorderEnd(this.tier.getHexColor(false));
+        }
+    }
+
+    private List<String> getLegacyToolTips(final ItemStack stack, final SlotDankNullReplica slot) {
+        final DankNullReplicaHandler handler = slot.getItemHandler();
+        final boolean placeable = DankNullReplicaHandler.supportsPlacement(stack);
+        final KeyBinding sortAction = KeyBindingsReplica.SORT_ACTION;
+        final List<String> tips = new ArrayList<>();
+        if (placeable) {
+            tips.add(getLegacyModeText("tooltip.dankVoid.legacy.placement", handler.getPlacementMode(stack)));
+        }
+        tips.add(getLegacyModeText("tooltip.dankVoid.legacy.extraction", handler.getExtractionMode(stack)));
+        tips.add(I18n.format("tooltip.dankVoid.header.sortMode", I18n.format(handler.getSortMode().getTranslationKey())));
+        tips.add(I18n.format("tooltip.dankVoid.legacy.autoSort", getAutoSortState(handler.getAutoSort())));
+        if (placeable) {
+            tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.placement", KeyBindingsReplica.PLACEMENT));
+        }
+        if (handler.getSelected() != slot.getSlotIndex()) {
+            tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.select", KeyBindingsReplica.SELECTION));
+        }
+        tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.extraction", KeyBindingsReplica.EXTRACTION));
+        tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.sortMode", sortAction));
+        tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.autoSort",
+                getAutoSortShortcut(sortAction, KeyBindingsReplica.SORT, "tooltip.dankVoid.legacy.hint.plusKeys")));
+        return tips;
+    }
+
+    private static String getLegacyModeText(final String key, final ItemMode mode) {
+        if (mode == ItemMode.ALL) {
+            return I18n.format(key + ".all");
+        }
+        if (mode == ItemMode.NONE) {
+            return I18n.format(key + ".none");
+        }
+        return I18n.format(key + ".partial", mode.getKeepCount());
+    }
+
+    private static String getLegacyHint(final String key, final KeyBinding binding) {
+        final String shortcut = isBound(binding)
+                ? I18n.format("tooltip.dankVoid.legacy.hint.plusClick", binding.getDisplayName())
+                : I18n.format(UNBOUND_LOCALE_KEY);
+        return getLegacyHint(key, shortcut);
+    }
+
+    private static String getLegacyHint(final String key, final String shortcut) {
+        return TextFormatting.GRAY.toString() + TextFormatting.ITALIC + "  " + I18n.format(key, shortcut);
     }
 
     private List<String> getDetailedToolTips(final ItemStack stack, final int slotIndex,
@@ -479,8 +556,9 @@ public class GuiDankNullReplica extends GuiContainer
         final List<String> tips = new ArrayList<>();
         tips.addAll(this.getSortToolTips(headerColor, hintColor, varColor));
         tips.addAll(this.getExtractionToolTips(handler.getExtractionMode(stack), headerColor, hintColor, varColor));
-        // TODO: Only shows for blocks that can be placed
-        tips.addAll(this.getPlacementToolTips(handler.getPlacementMode(stack), headerColor, hintColor, varColor));
+        if (DankNullReplicaHandler.supportsPlacement(stack)) {
+            tips.addAll(this.getPlacementToolTips(handler.getPlacementMode(stack), headerColor, hintColor, varColor));
+        }
         tips.addAll(this.getSelectionToolTips(handler.getSelected() == slotIndex, headerColor, hintColor, varColor));
         return tips;
     }
@@ -492,6 +570,17 @@ public class GuiDankNullReplica extends GuiContainer
     private static String getClickShortcut(final KeyBinding binding) {
         return isBound(binding)
                 ? I18n.format("tooltip.dankVoid.hint.changeMode.plusClick", binding.getDisplayName())
+                : I18n.format(UNBOUND_LOCALE_KEY);
+    }
+
+    private static String getAutoSortState(final boolean enabled) {
+        return I18n.format(enabled ? "tooltip.dankVoid.value.enabled" : "tooltip.dankVoid.value.disabled");
+    }
+
+    private static String getAutoSortShortcut(final KeyBinding sortAction, final KeyBinding sort,
+            final String shortcutKey) {
+        return isBound(sortAction) && isBound(sort)
+                ? I18n.format(shortcutKey, sortAction.getDisplayName(), sort.getDisplayName())
                 : I18n.format(UNBOUND_LOCALE_KEY);
     }
 
@@ -566,12 +655,8 @@ public class GuiDankNullReplica extends GuiContainer
 
         if (DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Sort.autoSort, sectionKeyHeld)) {
             final String autoSortState = DankNullReplicaToolTip.formatHintValue(
-                    I18n.format(autoSort ? "tooltip.dankVoid.value.enabled" : "tooltip.dankVoid.value.disabled"),
-                    varColor, hintColor);
-            final String shortcut = sortBound && isBound(sortAction)
-                    ? I18n.format("tooltip.dankVoid.hint.changeMode.plusKeys",
-                            sortAction.getDisplayName(), sort.getDisplayName())
-                    : I18n.format(UNBOUND_LOCALE_KEY);
+                    getAutoSortState(autoSort), varColor, hintColor);
+            final String shortcut = getAutoSortShortcut(sortAction, sort, "tooltip.dankVoid.hint.changeMode.plusKeys");
             final String toggleAutoSort = DankNullReplicaToolTip.formatHintValue(shortcut, varColor, hintColor);
             tips.add(DankNullReplicaToolTip.formatHint(
                     I18n.format("tooltip.dankVoid.hint.autoSort", autoSortState, toggleAutoSort),
