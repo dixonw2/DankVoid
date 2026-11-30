@@ -17,9 +17,10 @@ public final class Config {
         public static final class Legacy {
                 public static final String CATEGORY = Configuration.CATEGORY_CLIENT
                                 + Configuration.CATEGORY_SPLITTER + "legacy";
-                private static final String TOOLTIPS_PROPERTY = "legacyToolTips";
 
                 public static boolean toolTips;
+                public static boolean itemGlint;
+                public static boolean itemGlintSlow;
         }
 
         public static final class ToolTips {
@@ -238,6 +239,12 @@ public final class Config {
                 Legacy.toolTips = config.getBoolean("tooltips", Legacy.CATEGORY, false,
                                 "Use the old /dank/null-style tooltips",
                                 "config.dankVoid.legacy.tooltips");
+                Legacy.itemGlint = config.getBoolean("glint", Legacy.CATEGORY, false,
+                                "Show the enchantment glint on Dank items",
+                                "config.dankVoid.legacy.glint");
+                Legacy.itemGlintSlow = config.getBoolean("glintSlow", Legacy.CATEGORY, false,
+                                "Slow the enchantment glint",
+                                "config.dankVoid.legacy.glint.slow");
                 // #endregion
 
                 // #region ToolTips
