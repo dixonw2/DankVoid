@@ -131,10 +131,13 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
     private void cycleMode(final Map<ItemStack, ItemMode> modes, final ItemStack stack, final boolean forward) {
         final Map.Entry<ItemStack, ItemMode> entry = findMode(modes, stack);
+        final ItemMode nextMode = (entry == null ? ItemMode.ALL : entry.getValue()).cycle(forward);
         if (entry == null) {
-            modes.put(ItemHandlerHelper.copyStackWithSize(stack, 1), ItemMode.ALL.cycle(forward));
+            modes.put(ItemHandlerHelper.copyStackWithSize(stack, 1), nextMode);
+        } else if (nextMode == ItemMode.ALL) {
+            modes.remove(entry.getKey());
         } else {
-            entry.setValue(entry.getValue().cycle(forward));
+            entry.setValue(nextMode);
         }
         this.saveData();
     }
@@ -413,7 +416,9 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         }
         nbt.setInteger(Tags.SELECTED_INDEX, this.selected);
         nbt.setBoolean(Tags.AUTO_SORT, this.autoSort);
-        nbt.setString(Tags.SORT_MODE, this.sortMode.name());
+        if (this.sortMode != SortMode.MANUAL) {
+            nbt.setString(Tags.SORT_MODE, this.sortMode.name());
+        }
         return nbt;
     }
 
@@ -475,6 +480,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         }
         final String sortMode = current.getString(Tags.SORT_MODE);
         if (!sortMode.equals(previous.getString(Tags.SORT_MODE))) {
+            // An empty string resets the client's sort mode to MANUAL.
             changes.setString(Tags.SORT_MODE, sortMode);
         }
 
@@ -579,7 +585,11 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
             final ItemMode mode = ItemMode.fromName(entry.getString(Tags.MODE));
             final Map.Entry<ItemStack, ItemMode> existing = findMode(modes, stack);
-            if (existing == null) {
+            if (mode == ItemMode.ALL) {
+                if (existing != null) {
+                    modes.remove(existing.getKey());
+                }
+            } else if (existing == null) {
                 modes.put(ItemHandlerHelper.copyStackWithSize(stack, 1), mode);
             } else {
                 existing.setValue(mode);
@@ -640,6 +650,8 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         data.removeTag(Tags.GHOST_ITEMS);
         data.removeTag(Tags.EXTRACTION_MODES);
         data.removeTag(Tags.PLACEMENT_MODES);
+        data.removeTag(Tags.ORE_DICT_ENABLED_ITEMS);
+        data.removeTag(Tags.SORT_MODE);
         this.syncState = this.serializeNBT();
         data.merge(this.syncState);
 
