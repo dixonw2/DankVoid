@@ -34,6 +34,10 @@ config.dankVoid.tooltips.visibility=Visibility
 config.dankVoid.tooltips.visibility.tooltip=Customize the visibility of tooltips
 config.dankVoid.tooltips.visibility.misc=Misc
 config.dankVoid.tooltips.visibility.misc.tooltip=Miscellaneous tooltip visibility settings
+config.dankVoid.tooltips.visibility.count=Count
+config.dankVoid.tooltips.visibility.count.tooltip=Customize the Count tooltip visibility
+config.dankVoid.tooltips.visibility.oreDict=Ore Dictionary
+config.dankVoid.tooltips.visibility.oreDict.tooltip=Customize Ore Dictionary tooltips
 config.dankVoid.tooltips.visibility.extraction=Extraction
 config.dankVoid.tooltips.visibility.extraction.tooltip=Customize Extraction tooltips
 config.dankVoid.tooltips.visibility.placement=Placement
@@ -102,10 +106,6 @@ config.dankVoid.tooltips.visibility.hide=Hide
 
 config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips=Always Display ToolTips
 config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips.tooltip=Always display tooltips regardless of Shift being held
-config.dankVoid.tooltips.visibility.misc.count=Count
-config.dankVoid.tooltips.visibility.misc.count.tooltip=When the Count tooltip is displayed once the threshold is met
-config.dankVoid.tooltips.visibility.misc.countThreshold=Count Threshold
-config.dankVoid.tooltips.visibility.misc.countThreshold.tooltip=The minimum value for the Count tooltip to display
 config.dankVoid.tooltips.visibility.misc.itemsPerSlot=Items Per Slot
 config.dankVoid.tooltips.visibility.misc.itemsPerSlot.tooltip=When the Items Per Slot tooltip is displayed
 config.dankVoid.tooltips.visibility.misc.numberOfSlots=Number of Slots
@@ -114,6 +114,18 @@ config.dankVoid.tooltips.visibility.misc.preview=Dank Contents Preview
 config.dankVoid.tooltips.visibility.misc.preview.tooltip=When the Contents Preview is displayed
 config.dankVoid.tooltips.visibility.misc.showHiddenToolTipsOnSectionDisplay=Section Display Shows Hidden
 config.dankVoid.tooltips.visibility.misc.showHiddenToolTipsOnSectionDisplay.tooltip=Show hidden tooltips when a key is held for a specific section
+
+config.dankVoid.tooltips.visibility.count.display=Show Count
+config.dankVoid.tooltips.visibility.count.display.tooltip=When the Count tooltip is displayed once the threshold is met
+config.dankVoid.tooltips.visibility.count.threshold=Count Threshold
+config.dankVoid.tooltips.visibility.count.threshold.tooltip=The minimum value for the Count tooltip to display
+
+config.dankVoid.tooltips.visibility.oreDict.header=Ore Dictionary Mode
+config.dankVoid.tooltips.visibility.oreDict.header.tooltip=When the Ore Dictionary mode is displayed
+config.dankVoid.tooltips.visibility.oreDict.conversions=Conversions
+config.dankVoid.tooltips.visibility.oreDict.conversions.tooltip=When the list of Ore Dictionary conversions is displayed
+config.dankVoid.tooltips.visibility.oreDict.keybind=Ore Dictionary Keybind
+config.dankVoid.tooltips.visibility.oreDict.keybind.tooltip=When the Ore Dictionary shortcut is displayed
 
 config.dankVoid.tooltips.visibility.ghost.delete=Delete Hint
 config.dankVoid.tooltips.visibility.ghost.delete.tooltip=When the Click to Delete hint is displayed
@@ -174,6 +186,7 @@ item.dankVoid.panelEmerald.name=Emerald /dank/null/ Panel
 key.categories.dankVoid=/dank/void
 key.dankVoid.extractAction=Extract Action
 key.dankVoid.placeAction=Place Action
+key.dankVoid.oreDictAction=Ore Dictionary Action
 key.dankVoid.selectAction=Select Action
 key.dankVoid.sort=Sort Dank
 key.dankVoid.sortAction=Sort Action
@@ -187,6 +200,7 @@ tooltip.dankVoid.numberOfSlots=Slots: %s
 # in dank
 
 tooltip.dankVoid.header.extract=Extract: %s
+tooltip.dankVoid.header.oreDict=Ore Dictionary: %s
 tooltip.dankVoid.header.place=Place: %s
 tooltip.dankVoid.header.selected=Selected
 tooltip.dankVoid.header.notSelected=Not Selected
@@ -196,6 +210,7 @@ tooltip.dankVoid.header.sortMode=Sort Mode: %s
 # %2$s is the sort function keybind + sort keybind (i.e. "S + Middle Click")
 tooltip.dankVoid.hint.autoSort=Auto Sort: %1$s (%2$s)
 tooltip.dankVoid.hint.changeMode.extraction=Change Extraction Mode: %s
+tooltip.dankVoid.hint.changeMode.oreDict=Toggle Ore Dictionary Mode: %s
 tooltip.dankVoid.hint.changeMode.placement=Change Placement Mode: %s
 tooltip.dankVoid.hint.changeMode.sort=Change Sort Mode: %s
 tooltip.dankVoid.hint.changeMode.plusClick=%s + Click
@@ -212,13 +227,14 @@ tooltip.dankVoid.mode.all=All
 tooltip.dankVoid.mode.none=None
 tooltip.dankVoid.mode.partial=All but %s
 
-tooltip.dankVoid.legacy.placement.all=Placement Mode: Place all
-tooltip.dankVoid.legacy.placement.partial=Placement Mode: Place all but %s
-tooltip.dankVoid.legacy.placement.none=Placement Mode: Place none
+tooltip.dankVoid.legacy.autoSort=Auto Sort: %s
 tooltip.dankVoid.legacy.extraction.all=Extraction Mode: Extract all
 tooltip.dankVoid.legacy.extraction.partial=Extraction Mode: Extract all but %s
 tooltip.dankVoid.legacy.extraction.none=Extraction Mode: Extract none
-tooltip.dankVoid.legacy.autoSort=Auto Sort: %s
+tooltip.dankVoid.legacy.placement.all=Placement Mode: Place all
+tooltip.dankVoid.legacy.placement.partial=Placement Mode: Place all but %s
+tooltip.dankVoid.legacy.placement.none=Placement Mode: Place none
+tooltip.dankVoid.legacy.hint.oreDict=%s to toggle OreDict mode
 tooltip.dankVoid.legacy.hint.placement=%s to toggle Placement mode
 tooltip.dankVoid.legacy.hint.select=%s to set as selected item
 tooltip.dankVoid.legacy.hint.extraction=%s to change extraction mode
@@ -226,6 +242,9 @@ tooltip.dankVoid.legacy.hint.sortMode=%s to change sort mode
 tooltip.dankVoid.legacy.hint.autoSort=%s to toggle auto sort
 tooltip.dankVoid.legacy.hint.plusClick=%s+Click
 tooltip.dankVoid.legacy.hint.plusKeys=%s+%s
+
+tooltip.dankVoid.oreDict.conversions=Available OreDict Conversions:
+tooltip.dankVoid.oreDict.entry=- %s
 
 tooltip.dankVoid.mode.manual=Manual
 tooltip.dankVoid.mode.mod=Mod

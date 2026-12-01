@@ -361,7 +361,7 @@ public class ContainerDankNullReplica extends Container {
                 offered.setCount(1);
             }
 
-            final ItemStack remainder = this.handler.insertAndVoidOverflow(offered);
+            final ItemStack remainder = this.handler.insertAndVoidOverflow(offered, slotId);
             final int consumed = offered.getCount() - remainder.getCount();
             cursor.shrink(consumed);
             player.inventory.setItemStack(

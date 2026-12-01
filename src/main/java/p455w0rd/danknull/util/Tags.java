@@ -22,7 +22,7 @@ public final class Tags {
     public static final String PLACEMENT_MODES = "PlacementModes";
     public static final String SORT_MODE = "SortMode";
     public static final String AUTO_SORT = "AutoSort";
-    // TODO: ORE_DICT_MODES is unused
     public static final String ORE_DICT_MODES = "OreDictModes";
+    public static final String ORE_DICT_ENABLED_ITEMS = "OreDictEnabledItems";
     public static final String LOCKED = "Locked";
 }

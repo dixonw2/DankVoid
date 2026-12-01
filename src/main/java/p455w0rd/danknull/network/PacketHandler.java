@@ -26,8 +26,8 @@ public final class PacketHandler {
                 PacketDankActionReplica.class, id++, Side.SERVER);
         CHANNEL.registerMessage(PacketDankUpdateReplica.Handler.class,
                 PacketDankUpdateReplica.class, id++, Side.CLIENT);
-        CHANNEL.registerMessage(PacketDankCapacityReplica.Handler.class,
-                PacketDankCapacityReplica.class, id++, Side.CLIENT);
+        CHANNEL.registerMessage(PacketDankConfigReplica.Handler.class,
+                PacketDankConfigReplica.class, id++, Side.CLIENT);
     }
 
     @SubscribeEvent
@@ -35,7 +35,8 @@ public final class PacketHandler {
         if (event.player instanceof EntityPlayerMP) {
             final EntityPlayerMP player = (EntityPlayerMP) event.player;
             if (!player.connection.netManager.isLocalChannel()) {
-                sendTo(player, new PacketDankCapacityReplica(Config.General.Capacity.getMaxStackSizes()));
+                sendTo(player, new PacketDankConfigReplica(Config.General.Capacity.getMaxStackSizes(),
+                        Config.General.getOreDict()));
             }
         }
     }

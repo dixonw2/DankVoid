@@ -1,6 +1,8 @@
 package p455w0rd.danknull.inventory;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.annotation.Nullable;
@@ -29,6 +31,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     // because they're logically both extracting?
     private final Map<ItemStack, ItemMode> extractionModes = new LinkedHashMap<>();
     private final Map<ItemStack, ItemMode> placementModes = new LinkedHashMap<>();
+    private final List<ItemStack> oreDictEnabledItems = new ArrayList<>();
 
     private boolean autoSort = true;
     private int selected = -1;
@@ -152,6 +155,68 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         return null;
     }
 
+    public boolean isOreDictEnabled(final ItemStack stack) {
+        for (final ItemStack enabled : this.oreDictEnabledItems) {
+            if (ItemHandlerHelper.canItemStacksStack(enabled, stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void toggleOreDict(final ItemStack stack) {
+        if (Config.General.getOreDict().getNames(stack).isEmpty()) {
+            return;
+        }
+        if (!this.oreDictEnabledItems.removeIf(enabled -> ItemHandlerHelper.canItemStacksStack(enabled, stack))) {
+            this.oreDictEnabledItems.add(ItemHandlerHelper.copyStackWithSize(stack, 1));
+        }
+        this.saveData();
+    }
+
+    private boolean canConvertOre(final ItemStack stored, final List<String> incomingOreNames) {
+        if (!incomingOreNames.isEmpty() && this.isOreDictEnabled(stored)) {
+            for (final String oreName : Config.General.getOreDict().getNames(stored)) {
+                if (incomingOreNames.contains(oreName)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public List<Integer> findInsertionSlots(final ItemStack stack) {
+        final List<Integer> slots = new ArrayList<>();
+        if (!this.isItemValid(0, stack)) {
+            return slots;
+        }
+
+        final List<String> oreNames = Config.General.getOreDict().getNames(stack);
+        for (int slot = 0; slot < this.getSlots(); slot++) {
+            final ItemStack stored = this.getSlotItem(slot);
+            if (stored.isEmpty()) {
+                break;
+            }
+            if (ItemHandlerHelper.canItemStacksStack(stored, stack)) {
+                slots.add(0, slot);
+            } else if (this.canConvertOre(stored, oreNames)) {
+                slots.add(slot);
+            }
+        }
+        return slots;
+    }
+
+    public ItemStack insertIntoMatchingSlots(final List<Integer> slots, final ItemStack stack) {
+        ItemStack remaining = stack;
+        for (final int slot : slots) {
+            remaining = this.insertItem(slot, remaining, false);
+            if (remaining.isEmpty()) {
+                break;
+            }
+        }
+        return remaining;
+    }
+
     public boolean canInsertIntoSlot(final int slot, final ItemStack stack) {
         if (!this.isItemValid(slot, stack)) {
             return false;
@@ -161,14 +226,14 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         if (!this.isOccupiedOrFirstEmpty(slot)) {
             return false;
         }
-        final ItemStack ghost = this.getGhostStack(slot);
-        if (!ghost.isEmpty() && !ItemHandlerHelper.canItemStacksStack(ghost, stack)) {
-            return false;
+        final ItemStack stored = this.getSlotItem(slot);
+        if (!stored.isEmpty()) {
+            return ItemHandlerHelper.canItemStacksStack(stored, stack)
+                    || this.canConvertOre(stored, Config.General.getOreDict().getNames(stack));
         }
 
         for (int index = 0; index < this.getSlots(); index++) {
-            if (index != slot
-                    && ItemHandlerHelper.canItemStacksStack(this.getSlotItem(index), stack)) {
+            if (ItemHandlerHelper.canItemStacksStack(this.getSlotItem(index), stack)) {
                 return false;
             }
         }
@@ -186,23 +251,31 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     }
 
     public ItemStack insertAndVoidOverflow(final ItemStack stack) {
-        int destination = -1;
+        return this.insertAndVoidOverflow(stack, -1);
+    }
 
-        for (int slot = 0; slot < this.getSlots(); slot++) {
-            final ItemStack stored = this.getSlotItem(slot);
-
-            if (stored.isEmpty() || ItemHandlerHelper.canItemStacksStack(stored, stack)) {
-                destination = slot;
-                break;
-            }
-        }
-
-        if (destination == -1 || !this.isItemValid(destination, stack)) {
+    public ItemStack insertAndVoidOverflow(final ItemStack stack, final int clickedSlot) {
+        if (!this.isItemValid(0, stack)) {
             return stack;
         }
 
-        super.insertItem(destination, stack, false);
-        return ItemStack.EMPTY;
+        final List<Integer> matchingSlots = this.findInsertionSlots(stack);
+        if (!matchingSlots.isEmpty()) {
+            final boolean seedVariant = clickedSlot >= 0 && this.getSlotItem(clickedSlot).isEmpty()
+                    && !ItemHandlerHelper.canItemStacksStack(this.getSlotItem(matchingSlots.get(0)), stack);
+            if (!seedVariant) {
+                this.insertIntoMatchingSlots(matchingSlots, stack);
+                return ItemStack.EMPTY;
+            }
+        }
+
+        for (int slot = 0; slot < this.getSlots(); slot++) {
+            if (this.getSlotItem(slot).isEmpty()) {
+                super.insertItem(slot, stack, false);
+                return ItemStack.EMPTY;
+            }
+        }
+        return stack;
     }
 
     @Override
@@ -259,7 +332,19 @@ public class DankNullReplicaHandler extends ItemStackHandler {
             return stack;
         }
 
-        return super.insertItem(slot, stack, simulate);
+        return this.insertMatchingSlot(slot, stack, simulate);
+    }
+
+    private ItemStack insertMatchingSlot(final int slot, final ItemStack stack, final boolean simulate) {
+        final ItemStack stored = this.getSlotItem(slot);
+        if (stored.isEmpty() || ItemHandlerHelper.canItemStacksStack(stored, stack)) {
+            return super.insertItem(slot, stack, simulate);
+        }
+
+        final ItemStack converted = ItemHandlerHelper.copyStackWithSize(stored, stack.getCount());
+        final ItemStack remainder = super.insertItem(slot, converted, simulate);
+        return remainder.getCount() == stack.getCount()
+                ? stack : ItemHandlerHelper.copyStackWithSize(stack, remainder.getCount());
     }
 
     @Override
@@ -319,6 +404,13 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
         writeModes(nbt, Tags.EXTRACTION_MODES, this.extractionModes);
         writeModes(nbt, Tags.PLACEMENT_MODES, this.placementModes);
+        if (!this.oreDictEnabledItems.isEmpty()) {
+            final NBTTagList enabledItems = new NBTTagList();
+            for (final ItemStack stack : this.oreDictEnabledItems) {
+                enabledItems.appendTag(stack.serializeNBT());
+            }
+            nbt.setTag(Tags.ORE_DICT_ENABLED_ITEMS, enabledItems);
+        }
         nbt.setInteger(Tags.SELECTED_INDEX, this.selected);
         nbt.setBoolean(Tags.AUTO_SORT, this.autoSort);
         nbt.setString(Tags.SORT_MODE, this.sortMode.name());
@@ -341,6 +433,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
         readModes(nbt, Tags.EXTRACTION_MODES, this.extractionModes);
         readModes(nbt, Tags.PLACEMENT_MODES, this.placementModes);
+        this.readOreDictEnabledItems(nbt);
         this.compactSlots();
         this.onLoad();
     }
@@ -376,6 +469,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         writeSlotChanges(changes, Tags.GHOST_ITEMS, previous, current);
         writeModeChanges(changes, Tags.EXTRACTION_MODES, previous, current);
         writeModeChanges(changes, Tags.PLACEMENT_MODES, previous, current);
+        writeModeChanges(changes, Tags.ORE_DICT_ENABLED_ITEMS, previous, current);
         if (previous.getInteger(Tags.SELECTED_INDEX) != current.getInteger(Tags.SELECTED_INDEX)) {
             changes.setInteger(Tags.SELECTED_INDEX, current.getInteger(Tags.SELECTED_INDEX));
         }
@@ -446,6 +540,9 @@ public class DankNullReplicaHandler extends ItemStackHandler {
             if (update.hasKey(Tags.PLACEMENT_MODES, Constants.NBT.TAG_LIST)) {
                 readModes(update, Tags.PLACEMENT_MODES, this.placementModes);
             }
+            if (update.hasKey(Tags.ORE_DICT_ENABLED_ITEMS, Constants.NBT.TAG_LIST)) {
+                this.readOreDictEnabledItems(update);
+            }
             if (update.hasKey(Tags.AUTO_SORT, Constants.NBT.TAG_BYTE)) {
                 this.autoSort = update.getBoolean(Tags.AUTO_SORT);
             }
@@ -486,6 +583,17 @@ public class DankNullReplicaHandler extends ItemStackHandler {
                 modes.put(ItemHandlerHelper.copyStackWithSize(stack, 1), mode);
             } else {
                 existing.setValue(mode);
+            }
+        }
+    }
+
+    private void readOreDictEnabledItems(final NBTTagCompound nbt) {
+        this.oreDictEnabledItems.clear();
+        final NBTTagList entries = nbt.getTagList(Tags.ORE_DICT_ENABLED_ITEMS, Constants.NBT.TAG_COMPOUND);
+        for (int index = 0; index < entries.tagCount(); index++) {
+            final ItemStack stack = new ItemStack(entries.getCompoundTagAt(index));
+            if (!stack.isEmpty()) {
+                this.oreDictEnabledItems.add(ItemHandlerHelper.copyStackWithSize(stack, 1));
             }
         }
     }

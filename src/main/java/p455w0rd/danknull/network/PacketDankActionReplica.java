@@ -17,7 +17,8 @@ public class PacketDankActionReplica implements IMessage {
         TOGGLE_SELECTION(true, false),
         CYCLE_EXTRACTION_MODE(true, true),
         CYCLE_PLACEMENT_MODE(true, true),
-        CYCLE_SORT_MODE(false, true);
+        CYCLE_SORT_MODE(false, true),
+        TOGGLE_ORE_DICT(true, false);
 
         private static final Action[] VALUES = values();
 
@@ -117,6 +118,9 @@ public class PacketDankActionReplica implements IMessage {
                         break;
                     case TOGGLE_AUTO_SORT:
                         handler.setAutoSort(!handler.getAutoSort());
+                        break;
+                    case TOGGLE_ORE_DICT:
+                        handler.toggleOreDict(stack);
                         break;
                 }
             });

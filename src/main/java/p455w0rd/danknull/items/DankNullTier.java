@@ -163,7 +163,7 @@ public enum DankNullTier implements IRarity {
      * @return default max stack size
      */
     private int getDefaultMaxStackSize() {
-        if (this == EMERALD || this == CREATIVE) {
+        if (this == EMERALD || this.isCreative()) {
             return Integer.MAX_VALUE;
         }
 
@@ -171,14 +171,27 @@ public enum DankNullTier implements IRarity {
     }
 
     /**
-     * Gets the stack size per slot for the tier. If the max stack size is set to a
-     * value greater than 0, that value will be used. Otherwise, the default max
-     * stack size will be used.
+     * Gets the max stack size per slot for the tier. If the max stack size is set
+     * to a value greater than 0, that value will be used. Otherwise, the default
+     * max stack size will be used.
      * 
      * @return max logical stack size for the tier
      */
     public int getEffectiveMaxStackSize() {
         return this.maxStackSize > 0 ? this.maxStackSize : this.getDefaultMaxStackSize();
+    }
+
+    /**
+     * Gets the max stack size for the tier from versions lower than v2.0.0.
+     * 
+     * @return legacy max stack size for the tier
+     */
+    public int getLegacyMaxStackSize() {
+        if (this.isCreative() || this == DankNullTier.EMERALD) {
+            return Integer.MAX_VALUE;
+        }
+
+        return 128 * ((this.ordinal() + 1) * (this.ordinal() + 1));
     }
 
     /**

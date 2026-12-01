@@ -14,6 +14,6 @@ public class ClientProxyReplica extends CommonProxyReplica {
 
     @SubscribeEvent
     public static void onClientDisconnect(final FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
-        Minecraft.getMinecraft().addScheduledTask(() -> Config.Client.clearServerMaxStackSizes(event.getManager()));
+        Minecraft.getMinecraft().addScheduledTask(() -> Config.Client.clearServerSettings(event.getManager()));
     }
 }

@@ -1,6 +1,5 @@
 package p455w0rd.danknull.client;
 
-import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.client.settings.KeyConflictContext;
@@ -16,6 +15,8 @@ public final class KeyBindingsReplica {
             Keyboard.KEY_X, "key.categories.dankVoid");
     public static final KeyBinding PLACEMENT = new KeyBinding("key.dankVoid.placeAction", KeyConflictContext.GUI,
             Keyboard.KEY_P, "key.categories.dankVoid");
+    public static final KeyBinding ORE_DICT = new KeyBinding("key.dankVoid.oreDictAction", KeyConflictContext.GUI,
+            Keyboard.KEY_O, "key.categories.dankVoid");
     public static final KeyBinding SELECTION = new KeyBinding(
             "key.dankVoid.selectAction", KeyConflictContext.GUI, Keyboard.KEY_C, "key.categories.dankVoid");
     public static final KeyBinding SORT = new KeyBinding("key.dankVoid.sort", KeyConflictContext.GUI,
@@ -27,6 +28,7 @@ public final class KeyBindingsReplica {
     public static void register() {
         ClientRegistry.registerKeyBinding(EXTRACTION);
         ClientRegistry.registerKeyBinding(PLACEMENT);
+        ClientRegistry.registerKeyBinding(ORE_DICT);
         ClientRegistry.registerKeyBinding(SELECTION);
         ClientRegistry.registerKeyBinding(SORT);
         ClientRegistry.registerKeyBinding(SORT_ACTION);
@@ -40,6 +42,10 @@ public final class KeyBindingsReplica {
         return isActionHeld(PLACEMENT);
     }
 
+    public static boolean isOreDictHeld() {
+        return isActionHeld(ORE_DICT);
+    }
+
     public static boolean isSelectionHeld() {
         return isActionHeld(SELECTION);
     }
@@ -51,7 +57,6 @@ public final class KeyBindingsReplica {
     private static boolean isActionHeld(final KeyBinding binding) {
         final KeyModifier modifier = binding.getKeyModifier();
         return GameSettings.isKeyDown(binding)
-                && (modifier.isActive(binding.getKeyConflictContext())
-                        || (modifier == KeyModifier.NONE && GuiScreen.isShiftKeyDown()));
+                && (modifier == KeyModifier.NONE || modifier.isActive(binding.getKeyConflictContext()));
     }
 }

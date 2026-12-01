@@ -1,6 +1,6 @@
 # v2.0.0
 
-The rewrite
+THE CONFIG FILE HAS BEEN OVERHAULED! DELETE AND RECREATE IT.
 
 ## Changes
 
@@ -13,7 +13,7 @@ The rewrite
   - Gold: 2,048 -> 262,144
   - Diamond: 3,200 -> 2,097,152
   - Emerald: 2,147,483,647 (Unchanged)
-  - [WIP] Configurable
+  - Configurable
 - Slots can remember items
   - Default Extraction/Placement Mode is therefore All by default
     - Previous extraction/placement modes will need to be reapplied if All isn't preferred

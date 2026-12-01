@@ -43,7 +43,6 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.lwjgl.input.Keyboard;
@@ -147,7 +146,7 @@ public class Events {
             return;
         }
 
-        ItemStack remaining = entityStack;
+        ItemStack remaining = entityStack.copy();
         boolean matchedDank = false;
 
         final InventoryPlayer inventory = player.inventory;
@@ -163,16 +162,10 @@ public class Events {
             }
 
             final DankNullReplicaHandler handler = (DankNullReplicaHandler) itemHandler;
-            for (int dankSlot = 0; dankSlot < handler.getSlots(); dankSlot++) {
-                final ItemStack stored = handler.getSlotItem(dankSlot);
-                if (stored.isEmpty()) {
-                    break;
-                }
-                if (ItemHandlerHelper.canItemStacksStack(stored, remaining)) {
-                    matchedDank = true;
-                    remaining = handler.insertItem(dankSlot, remaining, false);
-                    break;
-                }
+            final List<Integer> matchingSlots = handler.findInsertionSlots(remaining);
+            if (!matchingSlots.isEmpty()) {
+                matchedDank = true;
+                remaining = handler.insertIntoMatchingSlots(matchingSlots, remaining);
             }
 
             if (remaining.isEmpty()) {

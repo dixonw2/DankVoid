@@ -5,22 +5,32 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.item.ItemStack;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.oredict.OreDictionary;
 import p455w0rd.danknull.items.DankNullTier;
 
 public final class Config {
 
     public static final class General {
         public static final String CATEGORY = Configuration.CATEGORY_GENERAL;
+        private static OreDict oreDict = new OreDict(false, OreDict.DEFAULT_BLACKLIST,
+                OreDict.DEFAULT_WHITELIST);
+
+        public static OreDict getOreDict() {
+            return oreDict;
+        }
 
         public static final class Capacity {
             public static final String CATEGORY = General.CATEGORY + Configuration.CATEGORY_SPLITTER
@@ -42,25 +52,75 @@ public final class Config {
         }
     }
 
+    public static final class OreDict {
+        private static final String[] DEFAULT_BLACKLIST = { "head", "itemSkull" };
+        private static final String[] DEFAULT_WHITELIST = {};
+
+        public final boolean disabled;
+        public final Set<String> blacklist;
+        public final Set<String> whitelist;
+
+        public OreDict(final boolean disabled, final String[] blacklist, final String[] whitelist) {
+            this.disabled = disabled;
+            this.blacklist = toOreNameSet(blacklist);
+            this.whitelist = toOreNameSet(whitelist);
+        }
+
+        private static Set<String> toOreNameSet(final String[] entries) {
+            final Set<String> names = new HashSet<>();
+            for (final String entry : entries) {
+                final String name = entry.trim();
+                if (!name.isEmpty()) {
+                    names.add(name);
+                }
+            }
+
+            return names;
+        }
+
+        public List<String> getNames(final ItemStack stack) {
+            final List<String> names = new ArrayList<>();
+            if (!this.disabled && !stack.isEmpty()) {
+                for (final int id : OreDictionary.getOreIDs(stack)) {
+                    final String name = OreDictionary.getOreName(id);
+                    if (!"Unknown".equals(name) && (this.whitelist.isEmpty()
+                            ? !this.blacklist.contains(name)
+                            : this.whitelist.contains(name))) {
+                        names.add(name);
+                    }
+                }
+            }
+            return names;
+        }
+    }
+
     @SideOnly(Side.CLIENT)
     public static final class Client {
         private static NetworkManager serverConnection;
         private static int[] serverMaxStackSizes;
+        private static OreDict serverOreDict;
 
         public static int getCapacity(final DankNullTier tier) {
             final int maxStackSize = serverMaxStackSizes == null ? 0 : serverMaxStackSizes[tier.ordinal()];
             return maxStackSize > 0 ? maxStackSize : General.Capacity.getMax(tier);
         }
 
-        public static void setServerMaxStackSizes(final NetworkManager connection, final int[] maxStackSizes) {
-            serverConnection = connection;
-            serverMaxStackSizes = maxStackSizes;
+        public static OreDict getOreDict() {
+            return serverOreDict == null ? General.getOreDict() : serverOreDict;
         }
 
-        public static void clearServerMaxStackSizes(final NetworkManager connection) {
+        public static void setServerSettings(final NetworkManager connection, final int[] maxStackSizes,
+                final OreDict oreDict) {
+            serverConnection = connection;
+            serverMaxStackSizes = maxStackSizes;
+            serverOreDict = oreDict;
+        }
+
+        public static void clearServerSettings(final NetworkManager connection) {
             if (serverConnection == connection) {
                 serverConnection = null;
                 serverMaxStackSizes = null;
+                serverOreDict = null;
             }
         }
     }
@@ -167,11 +227,26 @@ public final class Config {
 
                 public static boolean alwaysDisplayToolTips;
                 public static boolean showHiddenToolTipsOnSectionDisplay;
-                public static String count;
-                public static int countThreshold;
                 public static String itemsPerSlot;
                 public static String numberOfSlots;
                 public static String preview;
+            }
+
+            public static final class Count {
+                public static final String CATEGORY = Visibility.CATEGORY
+                        + Configuration.CATEGORY_SPLITTER + "count";
+
+                public static String visibility;
+                public static int threshold;
+            }
+
+            public static final class OreDict {
+                public static final String CATEGORY = Visibility.CATEGORY
+                        + Configuration.CATEGORY_SPLITTER + "oredict";
+
+                public static String header;
+                public static String conversions;
+                public static String keybind;
             }
 
             public static final class Extraction {
@@ -232,15 +307,24 @@ public final class Config {
         }
 
         config = new Configuration(configFile);
+        General.oreDict = new OreDict(
+                config.getBoolean("disableOreDictMode", General.CATEGORY, false,
+                        "Disable Ore Dictionary conversions on the server"),
+                config.getStringList("oreDictBlacklist", General.CATEGORY, OreDict.DEFAULT_BLACKLIST,
+                        "Blacklisted Ore Dictionary conversions"),
+                config.getStringList("oreDictWhitelist", General.CATEGORY, OreDict.DEFAULT_WHITELIST,
+                        "Whitelisted Ore Dictionary conversions. A non-empty whitelist overrides the blacklist"));
         for (final DankNullTier tier : DankNullTier.VALUES) {
             if (!tier.isCreative()) {
                 final String key = tier.name().toLowerCase(Locale.ROOT);
                 General.Capacity.maxStackSizes[tier.ordinal()] = config.getInt(key,
                         General.Capacity.CATEGORY, tier.getEffectiveMaxStackSize(),
                         1, Integer.MAX_VALUE,
-                        "Maximum items per slot for the " + tier.NAME + " Dank");
+                        "Maximum items per slot for the " + tier.NAME + " Dank (original: "
+                                + tier.getLegacyMaxStackSize() + ")");
             }
         }
+
         config.setCategoryLanguageKey(Legacy.CATEGORY, "config.dankVoid.legacy");
         config.setCategoryLanguageKey(ToolTips.CATEGORY, "config.dankVoid.tooltips");
         config.setCategoryLanguageKey(ToolTips.Formatting.CATEGORY, "config.dankVoid.tooltips.formatting");
@@ -265,6 +349,10 @@ public final class Config {
         config.setCategoryLanguageKey(ToolTips.Visibility.CATEGORY, "config.dankVoid.tooltips.visibility");
         config.setCategoryLanguageKey(ToolTips.Visibility.Misc.CATEGORY,
                 "config.dankVoid.tooltips.visibility.misc");
+        config.setCategoryLanguageKey(ToolTips.Visibility.Count.CATEGORY,
+                "config.dankVoid.tooltips.visibility.count");
+        config.setCategoryLanguageKey(ToolTips.Visibility.OreDict.CATEGORY,
+                "config.dankVoid.tooltips.visibility.oreDict");
         config.setCategoryLanguageKey(ToolTips.Visibility.Extraction.CATEGORY,
                 "config.dankVoid.tooltips.visibility.extraction");
         config.setCategoryLanguageKey(ToolTips.Visibility.Sort.CATEGORY,
@@ -406,15 +494,6 @@ public final class Config {
                 ToolTips.Visibility.Misc.CATEGORY, false,
                 "Always display tooltips regardless of Shift being held",
                 "config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips");
-        ToolTips.Visibility.Misc.count = config.getString("count", ToolTips.Visibility.Misc.CATEGORY,
-                ToolTips.Visibility.ALWAYS_DISPLAY,
-                "When the Count tooltip is displayed once the threshold is met",
-                options, optionTranslationKeys, "config.dankVoid.tooltips.visibility.misc.count");
-        ToolTips.Visibility.Misc.countThreshold = config.getInt("countThreshold",
-                ToolTips.Visibility.Misc.CATEGORY,
-                10000, 0, Integer.MAX_VALUE,
-                "The minimum value for the Count tooltip to display",
-                "config.dankVoid.tooltips.visibility.misc.countThreshold");
         ToolTips.Visibility.Misc.itemsPerSlot = config.getString("itemsPerSlot",
                 ToolTips.Visibility.Misc.CATEGORY,
                 ToolTips.Visibility.DEFAULT, "When the Items Per Slot tooltip is displayed",
@@ -432,6 +511,27 @@ public final class Config {
                 "showHiddenToolTipsOnSectionDisplay", ToolTips.Visibility.Misc.CATEGORY, true,
                 "Show hidden tooltips when a key is held for a specific section",
                 "config.dankVoid.tooltips.visibility.misc.showHiddenToolTipsOnSectionDisplay");
+
+        ToolTips.Visibility.Count.visibility = config.getString("visibility",
+                ToolTips.Visibility.Count.CATEGORY,
+                ToolTips.Visibility.ALWAYS_DISPLAY,
+                "When the Count tooltip is displayed once the threshold is met",
+                options, optionTranslationKeys, "config.dankVoid.tooltips.visibility.count.display");
+        ToolTips.Visibility.Count.threshold = config.getInt("threshold", ToolTips.Visibility.Count.CATEGORY,
+                10000, 0, Integer.MAX_VALUE, "The minimum value for the Count tooltip to display",
+                "config.dankVoid.tooltips.visibility.count.threshold");
+
+        ToolTips.Visibility.OreDict.header = config.getString("header", ToolTips.Visibility.OreDict.CATEGORY,
+                ToolTips.Visibility.DEFAULT, "When the Ore Dictionary mode is displayed",
+                options, optionTranslationKeys, "config.dankVoid.tooltips.visibility.oreDict.header");
+        ToolTips.Visibility.OreDict.conversions = config.getString("conversions",
+                ToolTips.Visibility.OreDict.CATEGORY,
+                ToolTips.Visibility.DEFAULT, "When the list of Ore Dictionary conversions is displayed",
+                options, optionTranslationKeys,
+                "config.dankVoid.tooltips.visibility.oreDict.conversions");
+        ToolTips.Visibility.OreDict.keybind = config.getString("keybind", ToolTips.Visibility.OreDict.CATEGORY,
+                ToolTips.Visibility.DEFAULT, "When the Ore Dictionary shortcut is displayed",
+                options, optionTranslationKeys, "config.dankVoid.tooltips.visibility.oreDict.keybind");
 
         ToolTips.Visibility.Sort.autoSort = config.getString("autoSort", ToolTips.Visibility.Sort.CATEGORY,
                 ToolTips.Visibility.DEFAULT, "When the Auto Sort tooltip is displayed", options,
