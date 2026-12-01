@@ -104,41 +104,23 @@ public class ContainerDankNullReplica extends Container {
         return this.handler;
     }
 
-    public void bulkExtractToPlayer(EntityPlayer player, int clickedSlot) {
-        if (player.world.isRemote || !this.canInteractWith(player)
-                || player.inventory.getItemStack().isEmpty()
-                || clickedSlot < 0) {
-            return;
-        }
-
-        if (clickedSlot >= this.handler.getSlots()) {
-            return;
-        }
-
-        ItemStack matching = this.handler.getStackInSlot(clickedSlot).copy();
-        if (matching.isEmpty()) {
-            return;
-        }
-
+    public void transferMatchingToPlayer(final ItemStack stack) {
+        final ItemStack matching = stack.copy();
+        boolean transferred = false;
         // Emptying a slot moves later stacks forward.
         for (int index = this.handler.getSlots() - 1; index >= 0; index--) {
-            while (true) {
-                ItemStack stored = this.handler.getStackInSlot(index);
-
-                if (stored.isEmpty()
-                        || !ItemStack.areItemsEqual(stored, matching)
-                        || !ItemStack.areItemStackTagsEqual(stored, matching)) {
+            while (ItemHandlerHelper.canItemStacksStack(this.handler.getStackInSlot(index), matching)) {
+                if (this.transferStackInSlot(this.player, index).isEmpty()) {
                     break;
                 }
-
-                if (this.transferStackInSlot(player, index).isEmpty()) {
-                    break;
-                }
+                transferred = true;
             }
         }
 
-        player.inventory.markDirty();
-        this.detectAndSendChanges();
+        if (transferred) {
+            this.player.inventory.markDirty();
+            this.detectAndSendChanges();
+        }
     }
 
     @Override

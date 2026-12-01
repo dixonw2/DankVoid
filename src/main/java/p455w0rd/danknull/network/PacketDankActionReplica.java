@@ -18,7 +18,8 @@ public class PacketDankActionReplica implements IMessage {
         CYCLE_EXTRACTION_MODE(true, true),
         CYCLE_PLACEMENT_MODE(true, true),
         CYCLE_SORT_MODE(false, true),
-        TOGGLE_ORE_DICT(true, false);
+        TOGGLE_ORE_DICT(true, false),
+        QUICK_MOVE_MATCHING(true, false);
 
         private static final Action[] VALUES = values();
 
@@ -85,19 +86,22 @@ public class PacketDankActionReplica implements IMessage {
             final EntityPlayerMP player = ctx.getServerHandler().player;
             player.getServerWorld().addScheduledTask(() -> {
                 final Container container = player.openContainer;
+                final boolean quickMoveMatching = message.action == Action.QUICK_MOVE_MATCHING;
+                final boolean hasCursorStack = !player.inventory.getItemStack().isEmpty();
                 if (!(container instanceof ContainerDankNullReplica) || container.windowId != message.windowId
                         || player.isSpectator() || !container.getCanCraft(player)
-                        || !container.canInteractWith(player) || !player.inventory.getItemStack().isEmpty()) {
+                        || !container.canInteractWith(player) || hasCursorStack ^ quickMoveMatching) {
                     return;
                 }
 
-                final DankNullReplicaHandler handler = ((ContainerDankNullReplica) container).getHandler();
+                final ContainerDankNullReplica dank = (ContainerDankNullReplica) container;
+                final DankNullReplicaHandler handler = dank.getHandler();
                 ItemStack stack = ItemStack.EMPTY;
                 if (message.action.usesSlot) {
                     if (message.slot < 0 || message.slot >= handler.getSlots()) {
                         return;
                     }
-                    stack = handler.getSlotItem(message.slot);
+                    stack = quickMoveMatching ? handler.getStackInSlot(message.slot) : handler.getSlotItem(message.slot);
                     if (stack.isEmpty()) {
                         return;
                     }
@@ -121,6 +125,9 @@ public class PacketDankActionReplica implements IMessage {
                         break;
                     case TOGGLE_ORE_DICT:
                         handler.toggleOreDict(stack);
+                        break;
+                    case QUICK_MOVE_MATCHING:
+                        dank.transferMatchingToPlayer(stack);
                         break;
                 }
             });

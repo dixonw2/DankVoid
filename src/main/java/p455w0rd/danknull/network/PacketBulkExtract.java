@@ -10,7 +10,6 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import p455w0rd.danknull.container.ContainerDankNull;
-import p455w0rd.danknull.container.ContainerDankNullReplica;
 import p455w0rd.danknull.inventory.BulkExtraction;
 import p455w0rd.danknull.inventory.slot.SlotDankNull;
 
@@ -60,10 +59,7 @@ public class PacketBulkExtract implements IMessage {
                     return;
                 }
 
-                if (container instanceof ContainerDankNullReplica) {
-                    ((ContainerDankNullReplica) container)
-                            .bulkExtractToPlayer(player, message.slotId);
-                } else if (container instanceof ContainerDankNull) {
+                if (container instanceof ContainerDankNull) {
                     extractToPlayer((ContainerDankNull) container, player, message.slotId);
                 }
             });

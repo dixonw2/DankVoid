@@ -47,7 +47,6 @@ import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler.ItemMode;
 import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
 import p455w0rd.danknull.items.DankNullTier;
-import p455w0rd.danknull.network.BulkExtractionNetworking;
 import p455w0rd.danknull.network.PacketDankActionReplica;
 import p455w0rd.danknull.network.PacketDankActionReplica.Action;
 import p455w0rd.danknull.network.PacketHandler;
@@ -419,8 +418,8 @@ public class GuiDankNullReplica extends GuiContainer
             this.dragSplittingSlots.clear();
             this.ignoreMouseUp = false;
 
-            // TODO: change to custom packet
-            BulkExtractionNetworking.requestExtraction(this.inventorySlots.windowId, slot.slotNumber);
+            PacketHandler.sendToServer(new PacketDankActionReplica(
+                    this.inventorySlots.windowId, Action.QUICK_MOVE_MATCHING, slot.getSlotIndex(), false));
             return;
         }
 
