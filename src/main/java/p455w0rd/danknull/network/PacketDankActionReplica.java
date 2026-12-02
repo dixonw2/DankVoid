@@ -21,7 +21,8 @@ public class PacketDankActionReplica implements IMessage {
         TOGGLE_ORE_DICT(true, false),
         QUICK_MOVE_MATCHING(true, false),
         SORT(false, false),
-        SET_AUTO_SORT_PAUSED(false, false);
+        SET_AUTO_SORT_PAUSED(false, false),
+        MOVE_MANUAL_SLOT(true, false);
 
         private static final Action[] VALUES = values();
 
@@ -36,6 +37,7 @@ public class PacketDankActionReplica implements IMessage {
 
     private int windowId;
     private int slot;
+    private int destinationSlot;
     private Action action;
     private boolean forward;
     private boolean autoSortPaused;
@@ -64,6 +66,12 @@ public class PacketDankActionReplica implements IMessage {
         return packet;
     }
 
+    public static PacketDankActionReplica moveManualSlot(final int windowId, final int source, final int destination) {
+        final PacketDankActionReplica packet = new PacketDankActionReplica(windowId, Action.MOVE_MANUAL_SLOT, source, false);
+        packet.destinationSlot = destination;
+        return packet;
+    }
+
     @Override
     public void fromBytes(final ByteBuf buf) {
         this.windowId = buf.readInt();
@@ -75,6 +83,9 @@ public class PacketDankActionReplica implements IMessage {
         this.slot = this.action.usesSlot ? buf.readInt() : -1;
         this.forward = this.action.usesDirection && buf.readBoolean();
         this.autoSortPaused = this.action == Action.SET_AUTO_SORT_PAUSED && buf.readBoolean();
+        if (this.action == Action.MOVE_MANUAL_SLOT) {
+            this.destinationSlot = buf.readInt();
+        }
     }
 
     @Override
@@ -90,6 +101,9 @@ public class PacketDankActionReplica implements IMessage {
         if (this.action == Action.SET_AUTO_SORT_PAUSED) {
             buf.writeBoolean(this.autoSortPaused);
         }
+        if (this.action == Action.MOVE_MANUAL_SLOT) {
+            buf.writeInt(this.destinationSlot);
+        }
     }
 
     public static class Handler implements IMessageHandler<PacketDankActionReplica, IMessage> {
@@ -104,21 +118,22 @@ public class PacketDankActionReplica implements IMessage {
             player.getServerWorld().addScheduledTask(() -> {
                 final Container container = player.openContainer;
                 if (!(container instanceof ContainerDankNullReplica) || container.windowId != message.windowId
-                        || player.isSpectator() || !container.canInteractWith(player)) {
+                        || !container.canInteractWith(player)) {
                     return;
                 }
 
                 final boolean quickMoveMatching = message.action == Action.QUICK_MOVE_MATCHING;
                 final boolean hasCursorStack = !player.inventory.getItemStack().isEmpty();
-                if (message.action != Action.SET_AUTO_SORT_PAUSED
-                        && (!container.getCanCraft(player) || hasCursorStack ^ quickMoveMatching)) {
+                final boolean manualMove = message.action == Action.MOVE_MANUAL_SLOT;
+                if (!manualMove && (player.isSpectator() || (message.action != Action.SET_AUTO_SORT_PAUSED
+                        && (!container.getCanCraft(player) || hasCursorStack ^ quickMoveMatching)))) {
                     return;
                 }
 
                 final ContainerDankNullReplica dank = (ContainerDankNullReplica) container;
                 final DankNullReplicaHandler handler = dank.getHandler();
                 ItemStack stack = ItemStack.EMPTY;
-                if (message.action.usesSlot) {
+                if (message.action.usesSlot && !manualMove) {
                     if (message.slot < 0 || message.slot >= handler.getSlots()) {
                         return;
                     }
@@ -141,6 +156,9 @@ public class PacketDankActionReplica implements IMessage {
                         break;
                     case CYCLE_SORT_MODE:
                         handler.cycleSortMode(message.forward);
+                        break;
+                    case MOVE_MANUAL_SLOT:
+                        dank.moveManualSlot(player, message.slot, message.destinationSlot);
                         break;
                     case TOGGLE_AUTO_SORT:
                         handler.setAutoSort(!handler.getAutoSort());

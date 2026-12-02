@@ -24,6 +24,8 @@ public final class KeyBindingsReplica {
             "key.categories.dankVoid");
     public static final KeyBinding SORT_ACTION = new KeyBinding("key.dankVoid.sortAction", KeyConflictContext.GUI,
             Keyboard.KEY_S, "key.categories.dankVoid");
+    public static final KeyBinding REORDER = new KeyBinding("key.dankVoid.reorder", KeyConflictContext.GUI,
+            Keyboard.KEY_M, "key.categories.dankVoid");
 
     public static void register() {
         ClientRegistry.registerKeyBinding(EXTRACTION);
@@ -32,6 +34,7 @@ public final class KeyBindingsReplica {
         ClientRegistry.registerKeyBinding(SELECTION);
         ClientRegistry.registerKeyBinding(SORT);
         ClientRegistry.registerKeyBinding(SORT_ACTION);
+        ClientRegistry.registerKeyBinding(REORDER);
     }
 
     public static boolean isExtractionHeld() {
@@ -52,6 +55,10 @@ public final class KeyBindingsReplica {
 
     public static boolean isSorttActionHeld() {
         return isActionHeld(SORT_ACTION);
+    }
+
+    public static boolean isReorderHeld() {
+        return isActionHeld(REORDER);
     }
 
     private static boolean isActionHeld(final KeyBinding binding) {

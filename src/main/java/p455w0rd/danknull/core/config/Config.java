@@ -273,6 +273,7 @@ public final class Config {
                 public static String changeMode;
                 public static String header;
                 public static String keybind;
+                public static String reorder;
             }
 
             public static final class Selection {
@@ -547,6 +548,9 @@ public final class Config {
         ToolTips.Visibility.Sort.keybind = config.getString("keybind", ToolTips.Visibility.Sort.CATEGORY,
                 ToolTips.Visibility.DEFAULT, "When the Sort keybind tooltip is displayed", options,
                 optionTranslationKeys, "config.dankVoid.tooltips.visibility.sort.keybind");
+        ToolTips.Visibility.Sort.reorder = config.getString("reorder", ToolTips.Visibility.Sort.CATEGORY,
+                ToolTips.Visibility.DEFAULT, "When the Reorder Slots tooltip is displayed", options,
+                optionTranslationKeys, "config.dankVoid.tooltips.visibility.sort.reorder");
 
         ToolTips.Visibility.Extraction.header = config.getString("header",
                 ToolTips.Visibility.Extraction.CATEGORY,

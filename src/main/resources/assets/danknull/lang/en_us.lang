@@ -138,6 +138,8 @@ config.dankVoid.tooltips.visibility.sort.header=Sort Header
 config.dankVoid.tooltips.visibility.sort.header.tooltip=When the Sort Header tooltip is displayed
 config.dankVoid.tooltips.visibility.sort.keybind=Sort Keybind
 config.dankVoid.tooltips.visibility.sort.keybind.tooltip=When the Sort keybind tooltip is displayed
+config.dankVoid.tooltips.visibility.sort.reorder=Reorder Slots
+config.dankVoid.tooltips.visibility.sort.reorder.tooltip=When the Reorder Slots tooltip is displayed
 
 config.dankVoid.tooltips.visibility.extraction.changeMode=Change Extraction Mode
 config.dankVoid.tooltips.visibility.extraction.changeMode.tooltip=When the Change Extraction Mode tooltip is displayed
@@ -190,6 +192,7 @@ key.dankVoid.oreDictAction=Ore Dictionary Action
 key.dankVoid.selectAction=Select Action
 key.dankVoid.sort=Sort Dank
 key.dankVoid.sortAction=Sort Action
+key.dankVoid.reorder=Reorder Dank Slots
 
 ##### Tooltips #####
 
@@ -218,6 +221,7 @@ tooltip.dankVoid.hint.changeMode.plusKeys=%s + %s
 tooltip.dankVoid.hint.changeMode.select=Select: %s
 tooltip.dankVoid.hint.changeMode.deselect=Deselect: %s
 tooltip.dankVoid.hint.sort=Sort: %s
+tooltip.dankVoid.hint.sort.reorder=Reorder Slots: %s
 
 tooltip.dankVoid.misc.chisel.variant=Variant: %s
 tooltip.dankVoid.misc.count=Count: %s
@@ -240,6 +244,7 @@ tooltip.dankVoid.legacy.hint.select=%s to set as selected item
 tooltip.dankVoid.legacy.hint.extraction=%s to change extraction mode
 tooltip.dankVoid.legacy.hint.sortMode=%s to change sort mode
 tooltip.dankVoid.legacy.hint.autoSort=%s to toggle auto sort
+tooltip.dankVoid.legacy.hint.reorder=%s to reorder slots
 tooltip.dankVoid.legacy.hint.plusClick=%s+Click
 tooltip.dankVoid.legacy.hint.plusKeys=%s+%s
 
@@ -255,6 +260,7 @@ tooltip.dankVoid.value.infinite=∞
 tooltip.dankVoid.value.enabled=On
 tooltip.dankVoid.value.disabled=Off
 tooltip.dankVoid.value.unbound=Unbound
+tooltip.dankVoid.value.drag=Drag
 
 # DEPRECATED LISTINGS
 

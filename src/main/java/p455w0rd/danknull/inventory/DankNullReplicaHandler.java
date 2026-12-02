@@ -1,6 +1,7 @@
 package p455w0rd.danknull.inventory;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,13 +30,14 @@ import p455w0rd.danknull.items.ItemDankNullReplica;
 import p455w0rd.danknull.util.Tags;
 
 public class DankNullReplicaHandler extends ItemStackHandler {
+    private static final int NO_MANUAL_ORDER = -1;
 
     public final DankNullTier tier;
 
     private final ItemStack dank;
     private NonNullList<ItemStack> ghosts;
     private int[] manualOrder;
-    private int nextManualOrder = 1;
+    private int nextManualOrder;
     // TODO: Should extraction/placement modes be combined? Why have different modes
     // because they're logically both extracting?
     private final Map<ItemStack, ItemMode> extractionModes = new LinkedHashMap<>();
@@ -54,11 +56,10 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     private boolean contentsChanged;
 
     public DankNullReplicaHandler(final DankNullTier tier, final ItemStack dank) {
-        super(tier.getNumSlots());
+        super(0);
         this.tier = tier;
         this.dank = dank;
-        this.ghosts = NonNullList.withSize(this.getSlots(), ItemStack.EMPTY);
-        this.manualOrder = new int[this.getSlots()];
+        this.setSize(tier.getNumSlots());
     }
 
     @Override
@@ -66,7 +67,8 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         super.setSize(size);
         this.ghosts = NonNullList.withSize(size, ItemStack.EMPTY);
         this.manualOrder = new int[size];
-        this.nextManualOrder = 1;
+        Arrays.fill(this.manualOrder, NO_MANUAL_ORDER);
+        this.nextManualOrder = 0;
     }
 
     public ItemStack getGhostStack(final int slot) {
@@ -81,7 +83,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     public void forgetGhost(final int slot) {
         if (!this.getGhostStack(slot).isEmpty()) {
             this.ghosts.set(slot, ItemStack.EMPTY);
-            this.manualOrder[slot] = 0;
+            this.manualOrder[slot] = NO_MANUAL_ORDER;
             if (slot == this.selected) {
                 this.selected = -1;
                 for (int index = 0; index < this.getSlots(); index++) {
@@ -165,6 +167,29 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
     public void cycleSortMode(final boolean forward) {
         this.setSortMode(this.sortMode.cycle(forward));
+    }
+
+    public void moveManualSlot(final int source, final int destination) {
+        if (this.sortMode != SortMode.MANUAL || source == destination
+                || source < 0 || source >= this.getSlots() || destination < 0 || destination >= this.getSlots()) {
+            return;
+        }
+
+        final List<Integer> order = new ArrayList<>();
+        for (int slot = 0; slot < this.getSlots() && !this.getSlotItem(slot).isEmpty(); slot++) {
+            order.add(slot);
+        }
+        final int target = Math.min(destination, order.size() - 1);
+        if (source >= order.size() || source == target) {
+            return;
+        }
+
+        order.add(target, order.remove(source));
+        for (int slot = 0; slot < order.size(); slot++) {
+            this.manualOrder[order.get(slot)] = slot;
+        }
+        this.nextManualOrder = order.size();
+        this.sortContents();
     }
 
     public void sortContents() {
@@ -499,11 +524,11 @@ public class DankNullReplicaHandler extends ItemStackHandler {
             this.ghosts.set(slot, ItemStack.EMPTY);
         }
         if (this.getSlotItem(slot).isEmpty()) {
-            if (this.manualOrder[slot] != 0) {
-                this.manualOrder[slot] = 0;
+            if (this.manualOrder[slot] != NO_MANUAL_ORDER) {
+                this.manualOrder[slot] = NO_MANUAL_ORDER;
                 this.compactSlots();
             }
-        } else if (this.manualOrder[slot] == 0) {
+        } else if (this.manualOrder[slot] == NO_MANUAL_ORDER) {
             this.manualOrder[slot] = this.nextManualOrder++;
         }
 
@@ -613,13 +638,14 @@ public class DankNullReplicaHandler extends ItemStackHandler {
                     final ItemStack stack = new ItemStack(item);
                     stack.setCount(item.getInteger("Count"));
                     slots.set(slot, stack);
-                    final int order = item.getInteger(Tags.MANUAL_ORDER);
-                    this.manualOrder[slot] = order > 0 && order < Integer.MAX_VALUE ? order : slot + 1;
+                    final int order = item.hasKey(Tags.MANUAL_ORDER, Constants.NBT.TAG_INT)
+                            ? item.getInteger(Tags.MANUAL_ORDER) : NO_MANUAL_ORDER;
+                    this.manualOrder[slot] = order >= 0 && order < Integer.MAX_VALUE ? order : slot;
                     this.nextManualOrder = Math.max(this.nextManualOrder, this.manualOrder[slot] + 1);
                 } else {
                     slots.set(slot, ItemStack.EMPTY);
                     if (this.getSlotItem(slot).isEmpty()) {
-                        this.manualOrder[slot] = 0;
+                        this.manualOrder[slot] = NO_MANUAL_ORDER;
                     }
                 }
             }
@@ -789,7 +815,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
                 this.stacks.set(slot, ItemStack.EMPTY);
                 this.ghosts.set(slot, ItemStack.EMPTY);
                 this.manualOrder[destination] = this.manualOrder[slot];
-                this.manualOrder[slot] = 0;
+                this.manualOrder[slot] = NO_MANUAL_ORDER;
             }
             this.ghosts.set(destination, ghost);
 

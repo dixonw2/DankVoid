@@ -185,6 +185,13 @@ public class ContainerDankNullReplica extends Container {
         }
     }
 
+    public void moveManualSlot(final EntityPlayerMP player, final int source, final int destination) {
+        if (!player.isSpectator() && this.getCanCraft(player) && player.inventory.getItemStack().isEmpty()) {
+            this.handler.moveManualSlot(source, destination);
+        }
+        this.sendDankChanges(player, true);
+    }
+
     @Override
     public void setCanCraft(final EntityPlayer player, final boolean canCraft) {
         super.setCanCraft(player, canCraft);
@@ -215,7 +222,7 @@ public class ContainerDankNullReplica extends Container {
             return;
         }
         if (this.player instanceof EntityPlayerMP) {
-            this.sendDankChanges((EntityPlayerMP) this.player);
+            this.sendDankChanges((EntityPlayerMP) this.player, false);
         }
 
         for (int index = 0; index < this.inventorySlots.size(); index++) {
@@ -250,16 +257,19 @@ public class ContainerDankNullReplica extends Container {
         }
     }
 
-    private void sendDankChanges(final EntityPlayerMP player) {
+    private void sendDankChanges(final EntityPlayerMP player, final boolean manualMoveComplete) {
         final NBTTagCompound current = this.handler.getSyncState();
         if (current == this.lastSentDank) {
+            if (manualMoveComplete) {
+                PacketHandler.sendTo(player, new PacketDankUpdateReplica(this.windowId, new NBTTagCompound(), false, true));
+            }
             return;
         }
 
         final boolean full = this.lastSentDank == null;
         final NBTTagCompound update = full ? current : DankNullReplicaHandler.getSyncChanges(this.lastSentDank, current);
-        if (full || !update.isEmpty()) {
-            PacketHandler.sendTo(player, new PacketDankUpdateReplica(this.windowId, update, full));
+        if (full || !update.isEmpty() || manualMoveComplete) {
+            PacketHandler.sendTo(player, new PacketDankUpdateReplica(this.windowId, update, full, manualMoveComplete));
         }
         // The open window has synced this state. Keep vanilla's player-inventory snapshot in step.
         this.setPlayerInventoryDankSnapshot(this.dank.copy());

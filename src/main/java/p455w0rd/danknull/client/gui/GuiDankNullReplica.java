@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 
 import org.lwjgl.BufferUtils;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL30;
@@ -23,6 +24,7 @@ import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.resources.I18n;
@@ -45,6 +47,7 @@ import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.integration.ChiselReplica;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler.ItemMode;
+import p455w0rd.danknull.inventory.DankNullReplicaHandler.SortMode;
 import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
 import p455w0rd.danknull.items.DankNullTier;
 import p455w0rd.danknull.network.PacketDankActionReplica;
@@ -71,6 +74,9 @@ public class GuiDankNullReplica extends GuiContainer
     private Framebuffer ghostIcon;
     private int ghostIconSize;
     private boolean autoSortPaused;
+    private int reorderSource = -1;
+    private int reorderPreviewSlot = -1;
+    private Slot reorderDestination;
 
     // pulled from ContainerDankNullReplica; see about where to put these to reduce
     // duplication
@@ -135,7 +141,7 @@ public class GuiDankNullReplica extends GuiContainer
         final ContainerDankNullReplica container = (ContainerDankNullReplica) this.inventorySlots;
         final DankNullReplicaHandler handler = container.getHandler();
         final int selected = handler.getSelected();
-        if (selected < 0 || selected >= handler.getSlots()) {
+        if (selected < 0 || selected >= handler.getSlots() || selected == this.reorderSource) {
             return;
         }
 
@@ -143,10 +149,12 @@ public class GuiDankNullReplica extends GuiContainer
             return;
         }
 
-        final Slot slot = container.getSlot(selected);
-        final int x = slot.xPos;
-        final int y = slot.yPos;
+        final Slot slot = container.getSlot(getReorderedSlotIndex(selected, this.reorderSource, this.reorderPreviewSlot));
         final int color = this.tier == DankNullTier.REDSTONE ? 0xFFFFFF00 : 0xBBFF0000;
+        this.drawSlotBorder(slot.xPos, slot.yPos, color);
+    }
+
+    private void drawSlotBorder(final int x, final int y, final int color) {
         this.drawHorizontalLine(x - 1, x + 16, y - 1, color);
         this.drawHorizontalLine(x - 1, x + 16, y + 16, color);
         this.drawVerticalLine(x - 1, y - 1, y + 16, color);
@@ -167,8 +175,83 @@ public class GuiDankNullReplica extends GuiContainer
     public void drawScreen(final int mouseX, final int mouseY,
             final float partialTicks) {
         this.drawDefaultBackground();
-        super.drawScreen(mouseX, mouseY, partialTicks);
-        this.renderHoveredToolTip(mouseX, mouseY);
+        final int previewSlot = this.getReorderPreviewSlot(mouseX, mouseY);
+        this.reorderPreviewSlot = previewSlot;
+        try {
+            super.drawScreen(mouseX, mouseY, partialTicks);
+        } finally {
+            this.reorderPreviewSlot = -1;
+        }
+        if (previewSlot >= 0) {
+            this.drawReorderPreview(mouseX, mouseY, previewSlot);
+        } else {
+            this.renderHoveredToolTip(mouseX, mouseY);
+        }
+    }
+
+    @Override
+    public boolean isMouseOverSlot(final Slot slot, final int mouseX, final int mouseY) {
+        if (this.reorderPreviewSlot >= 0) {
+            return slot.slotNumber == this.reorderPreviewSlot;
+        }
+        return super.isMouseOverSlot(slot, mouseX, mouseY);
+    }
+
+    private int getReorderPreviewSlot(final int mouseX, final int mouseY) {
+        if (this.reorderSource < 0) {
+            return -1;
+        }
+        final Slot destination = this.reorderDestination == null
+                ? this.getReorderSlotAtPosition(mouseX, mouseY) : this.reorderDestination;
+        if (destination == null) {
+            return this.reorderSource;
+        }
+
+        final DankNullReplicaHandler handler = ((SlotDankNullReplica) destination).getItemHandler();
+        int target = destination.getSlotIndex();
+        while (target > this.reorderSource && handler.getSlotItem(target).isEmpty()) {
+            target--;
+        }
+        return target;
+    }
+
+    private void drawReorderPreview(final int mouseX, final int mouseY, final int previewSlot) {
+        final SlotDankNullReplica source = (SlotDankNullReplica) this.inventorySlots.getSlot(this.reorderSource);
+        final DankNullReplicaHandler handler = source.getItemHandler();
+        final ItemStack stack = handler.getSlotItem(this.reorderSource);
+        if (stack.isEmpty()) {
+            return;
+        }
+
+        GlStateManager.disableLighting();
+        GlStateManager.disableDepth();
+        final Slot destination = this.inventorySlots.getSlot(previewSlot);
+        final int x = this.guiLeft + destination.xPos;
+        final int y = this.guiTop + destination.yPos;
+        this.drawSlotBorder(x, y, previewSlot == this.reorderSource ? 0x809398A0 : 0xFFFFDA75);
+
+        RenderHelper.enableGUIStandardItemLighting();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        this.drawDankStack(stack, source.getStack().isEmpty(), mouseX - ITEM_SIZE / 2, mouseY - ITEM_SIZE / 2,
+                200.0F);
+        RenderHelper.enableStandardItemLighting();
+        GlStateManager.enableAlpha();
+    }
+
+    private static int getReorderedSlotIndex(final int slot, final int source, final int destination) {
+        if (source < 0 || destination < 0) {
+            return slot;
+        }
+        if (slot == source) {
+            return destination;
+        }
+        if (slot > source && slot <= destination) {
+            return slot - 1;
+        }
+        if (slot < source && slot >= destination) {
+            return slot + 1;
+        }
+        return slot;
     }
 
     @Override
@@ -177,8 +260,14 @@ public class GuiDankNullReplica extends GuiContainer
             super.drawSlot(slot);
             return;
         }
+        // Reverse the mapping to find which stack to draw at this position.
+        final int stackIndex = getReorderedSlotIndex(slot.getSlotIndex(), this.reorderPreviewSlot, this.reorderSource);
+        if (stackIndex == this.reorderSource) {
+            return;
+        }
 
-        ItemStack stack = slot.getStack();
+        final DankNullReplicaHandler handler = ((SlotDankNullReplica) slot).getItemHandler();
+        ItemStack stack = handler.getStackInSlot(stackIndex);
         if (slot == this.clickedSlot && !this.draggedStack.isEmpty()) {
             if (!this.isRightMouseClick) {
                 return;
@@ -189,21 +278,26 @@ public class GuiDankNullReplica extends GuiContainer
 
         final boolean ghost = stack.isEmpty();
         if (ghost) {
-            stack = ((SlotDankNullReplica) slot).getItemHandler().getGhostStack(slot.getSlotIndex());
+            stack = handler.getGhostStack(stackIndex);
             if (stack.isEmpty()) {
                 return;
             }
         }
 
-        this.itemRender.zLevel = 100.0F;
+        this.drawDankStack(stack, ghost, slot.xPos, slot.yPos, 100.0F);
+    }
+
+    private void drawDankStack(final ItemStack stack, final boolean ghost, final int x, final int y,
+            final float zLevel) {
+        this.itemRender.zLevel = zLevel;
         GlStateManager.enableDepth();
         if (ghost) {
-            this.drawGhostIcon(stack, slot.xPos, slot.yPos);
+            this.drawGhostIcon(stack, x, y);
         } else {
-            this.itemRender.renderItemAndEffectIntoGUI(this.mc.player, stack, slot.xPos, slot.yPos);
+            this.itemRender.renderItemAndEffectIntoGUI(this.mc.player, stack, x, y);
             // prevent vanilla quantity rendering
-            this.itemRender.renderItemOverlayIntoGUI(this.fontRenderer, stack, slot.xPos, slot.yPos, "");
-            StackCountRenderer.drawStackCount(this.fontRenderer, stack.getCount(), slot.xPos, slot.yPos);
+            this.itemRender.renderItemOverlayIntoGUI(this.fontRenderer, stack, x, y, "");
+            StackCountRenderer.drawStackCount(this.fontRenderer, stack.getCount(), x, y);
         }
         this.itemRender.zLevel = 0.0F;
     }
@@ -323,6 +417,37 @@ public class GuiDankNullReplica extends GuiContainer
                 : null;
     }
 
+    @Nullable
+    private Slot getReorderSlotAtPosition(final int mouseX, final int mouseY) {
+        final Slot hovered = super.getSlotAtPosition(mouseX, mouseY);
+        if (hovered != null) {
+            return hovered instanceof SlotDankNullReplica ? hovered : null;
+        }
+
+        final Slot first = this.inventorySlots.getSlot(0);
+        final Slot last = this.inventorySlots.getSlot(this.tier.getNumSlots() - 1);
+        final int width = last.xPos - first.xPos + ITEM_SIZE;
+        final int height = last.yPos - first.yPos + ITEM_SIZE;
+        if (!this.isPointInRegion(first.xPos, first.yPos, width, height, mouseX, mouseY)) {
+            return null;
+        }
+
+        final int spacing = this.inventorySlots.getSlot(1).xPos - first.xPos;
+        final int columns = (last.xPos - first.xPos) / spacing + 1;
+        final int x = mouseX - this.guiLeft - first.xPos;
+        final int y = mouseY - this.guiTop - first.yPos;
+        final int column = x / spacing;
+        int row = y / spacing;
+
+        // In a gap, use the adjacent slot on the source side of the gap.
+        if (y % spacing >= ITEM_SIZE && row < this.reorderSource / columns) {
+            row++;
+        }
+        final int slot = row * columns + column;
+        final boolean betweenColumns = x % spacing >= ITEM_SIZE && column < columns - 1;
+        return this.inventorySlots.getSlot(betweenColumns && slot < this.reorderSource ? slot + 1 : slot);
+    }
+
     private void sendDankAction(final PacketDankActionReplica packet) {
         PacketHandler.sendToServer(packet);
         this.mc.getSoundHandler().playSound(
@@ -372,7 +497,8 @@ public class GuiDankNullReplica extends GuiContainer
 
     @Override
     protected void mouseClicked(final int mouseX, final int mouseY, final int mouseButton) throws IOException {
-        if (this.handleSortShortcut(mouseButton - 100, false)
+        if (this.reorderDestination != null || (this.reorderSource >= 0 && mouseButton == MOUSE_RIGHT_CLICK)
+                || this.handleSortShortcut(mouseButton - 100, false)
                 || this.handleDankActionClick(mouseX, mouseY, mouseButton)) {
             this.consumedMouseButtons.add(mouseButton);
             this.doubleClick = false;
@@ -398,16 +524,22 @@ public class GuiDankNullReplica extends GuiContainer
         final boolean extraction = KeyBindingsReplica.isExtractionHeld();
         final boolean placement = KeyBindingsReplica.isPlacementHeld();
         final boolean oreDict = KeyBindingsReplica.isOreDictHeld();
+        final DankNullReplicaHandler handler = ((SlotDankNullReplica) slot).getItemHandler();
+        final boolean reorder = leftClick && handler.getSortMode() == SortMode.MANUAL && KeyBindingsReplica.isReorderHeld();
         final int actions = (sortMode ? 1 : 0) + (selection ? 1 : 0) + (extraction ? 1 : 0)
-                + (placement ? 1 : 0) + (oreDict ? 1 : 0);
+                + (placement ? 1 : 0) + (oreDict ? 1 : 0) + (reorder ? 1 : 0);
         if (actions != 1) {
             return actions > 1;
         }
 
         final int slotIndex = slot.getSlotIndex();
-        final ItemStack slotItem = ((SlotDankNullReplica) slot).getItemHandler().getSlotItem(slotIndex);
+        final ItemStack slotItem = handler.getSlotItem(slotIndex);
         if (!sortMode && (slotItem.isEmpty() || selection && !leftClick)) {
             return false;
+        }
+        if (reorder) {
+            this.reorderSource = slotIndex;
+            return true;
         }
 
         if ((placement && !DankNullReplicaHandler.supportsPlacement(slotItem))
@@ -425,7 +557,17 @@ public class GuiDankNullReplica extends GuiContainer
 
     @Override
     public void mouseReleased(final int mouseX, final int mouseY, final int mouseButton) {
-        if (this.consumedMouseButtons.remove(mouseButton)) {
+        if (this.consumedMouseButtons.remove(mouseButton) || (this.reorderSource >= 0 && mouseButton == MOUSE_RIGHT_CLICK)) {
+            if (mouseButton == MOUSE_LEFT_CLICK && this.reorderSource >= 0 && this.reorderDestination == null) {
+                final Slot destination = this.getReorderSlotAtPosition(mouseX, mouseY);
+                if (destination != null && destination.getSlotIndex() != this.reorderSource) {
+                    this.reorderDestination = destination;
+                    this.sendDankAction(PacketDankActionReplica.moveManualSlot(
+                            this.inventorySlots.windowId, this.reorderSource, destination.getSlotIndex()));
+                } else {
+                    this.reorderSource = -1;
+                }
+            }
             return;
         }
 
@@ -445,6 +587,13 @@ public class GuiDankNullReplica extends GuiContainer
         }
 
         super.mouseReleased(mouseX, mouseY, mouseButton);
+    }
+
+    public void finishManualMove() {
+        if (this.reorderDestination != null) {
+            this.reorderSource = -1;
+            this.reorderDestination = null;
+        }
     }
 
     // #region ToolTips
@@ -574,6 +723,10 @@ public class GuiDankNullReplica extends GuiContainer
             tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.select", KeyBindingsReplica.SELECTION));
         }
         tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.extraction", KeyBindingsReplica.EXTRACTION));
+        if (handler.getSortMode() == SortMode.MANUAL) {
+            tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.reorder",
+                    getReorderShortcut("tooltip.dankVoid.legacy.hint.plusKeys")));
+        }
         tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.sortMode", sortAction));
         tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.autoSort",
                 getAutoSortShortcut(sortAction, KeyBindingsReplica.SORT, "tooltip.dankVoid.legacy.hint.plusKeys")));
@@ -641,6 +794,13 @@ public class GuiDankNullReplica extends GuiContainer
                 : I18n.format(UNBOUND_LOCALE_KEY);
     }
 
+    private static String getReorderShortcut(final String shortcutKey) {
+        final KeyBinding reorder = KeyBindingsReplica.REORDER;
+        return isBound(reorder)
+                ? I18n.format(shortcutKey, reorder.getDisplayName(), I18n.format("tooltip.dankVoid.value.drag"))
+                : I18n.format(UNBOUND_LOCALE_KEY);
+    }
+
     private List<String> getModeToolTips(final String headerKey, final String hintKey,
             final String headerVisibility, final String hintVisibility,
             final ItemMode mode, final KeyBinding binding, final boolean sectionKeyHeld,
@@ -690,7 +850,7 @@ public class GuiDankNullReplica extends GuiContainer
 
         final String sortMode = I18n.format(handler.getSortMode().getTranslationKey());
         final boolean autoSort = handler.getAutoSort();
-        final boolean sectionKeyHeld = KeyBindingsReplica.isSorttActionHeld();
+        final boolean sectionKeyHeld = KeyBindingsReplica.isSorttActionHeld() || KeyBindingsReplica.isReorderHeld();
         final KeyBinding sort = KeyBindingsReplica.SORT;
         final KeyBinding sortAction = KeyBindingsReplica.SORT_ACTION;
         final boolean sortBound = isBound(sort);
@@ -700,6 +860,13 @@ public class GuiDankNullReplica extends GuiContainer
             tips.add(DankNullReplicaToolTip.formatHeader(
                     I18n.format("tooltip.dankVoid.header.sortMode", sortMode),
                     headerColor));
+        }
+
+        if (handler.getSortMode() == SortMode.MANUAL
+                && DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Sort.reorder, sectionKeyHeld)) {
+            final String shortcut = getReorderShortcut("tooltip.dankVoid.hint.changeMode.plusKeys");
+            final String reorder = DankNullReplicaToolTip.formatHintValue(shortcut, varColor, hintColor);
+            tips.add(DankNullReplicaToolTip.formatHint(I18n.format("tooltip.dankVoid.hint.sort.reorder", reorder), hintColor));
         }
 
         if (DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Sort.keybind, sectionKeyHeld)) {
@@ -825,7 +992,8 @@ public class GuiDankNullReplica extends GuiContainer
 
     @Override
     public boolean MT_isIgnored(final Slot slot) {
-        return slot instanceof SlotDankNullReplica;
+        return slot instanceof SlotDankNullReplica
+                || (this.reorderSource >= 0 && Mouse.isButtonDown(MOUSE_RIGHT_CLICK));
     }
 
     @Override
