@@ -107,14 +107,18 @@ public class ContainerDankNullReplica extends Container {
     public void transferMatchingToPlayer(final ItemStack stack) {
         final ItemStack matching = stack.copy();
         boolean transferred = false;
-        // Emptying a slot moves later stacks forward.
-        for (int index = this.handler.getSlots() - 1; index >= 0; index--) {
-            while (ItemHandlerHelper.canItemStacksStack(this.handler.getStackInSlot(index), matching)) {
-                if (this.transferStackInSlot(this.player, index).isEmpty()) {
-                    break;
+        this.handler.beginContentsUpdate();
+        try {
+            for (int index = this.handler.getSlots() - 1; index >= 0; index--) {
+                while (ItemHandlerHelper.canItemStacksStack(this.handler.getStackInSlot(index), matching)) {
+                    if (this.transferStackInSlot(this.player, index).isEmpty()) {
+                        break;
+                    }
+                    transferred = true;
                 }
-                transferred = true;
             }
+        } finally {
+            this.handler.endContentsUpdate();
         }
 
         if (transferred) {
@@ -165,6 +169,9 @@ public class ContainerDankNullReplica extends Container {
     @Override
     public void onContainerClosed(final EntityPlayer player) {
         super.onContainerClosed(player);
+        if (!player.world.isRemote) {
+            this.handler.setAutoSortPaused(false);
+        }
         if (player instanceof EntityPlayerMP && this.canInteractWith(player)) {
             // A client that closed the screen may have ignored the last window update.
             this.setPlayerInventoryDankSnapshot(ItemStack.EMPTY);
@@ -369,18 +376,22 @@ public class ContainerDankNullReplica extends Container {
             super.slotClick(slotId, button, clickType, player);
 
             // Fill any remaining cursor space from the Dank
-            for (int i = slots - 1; i >= 0
-                    && cursor.getCount() < cursor.getMaxStackSize(); i--) {
-                final ItemStack stored = this.handler.getStackInSlot(i);
+            this.handler.beginContentsUpdate();
+            try {
+                for (int i = slots - 1; i >= 0
+                        && cursor.getCount() < cursor.getMaxStackSize(); i--) {
+                    final ItemStack stored = this.handler.getStackInSlot(i);
 
-                if (!ItemHandlerHelper.canItemStacksStack(cursor, stored)) {
-                    continue;
+                    if (!ItemHandlerHelper.canItemStacksStack(cursor, stored)) {
+                        continue;
+                    }
+
+                    final ItemStack extracted = this.handler.extractItem(
+                            i, cursor.getMaxStackSize() - cursor.getCount(), false);
+                    cursor.grow(extracted.getCount());
                 }
-
-                final ItemStack extracted = this.handler.extractItem(
-                        i, cursor.getMaxStackSize() - cursor.getCount(), false);
-
-                cursor.grow(extracted.getCount());
+            } finally {
+                this.handler.endContentsUpdate();
             }
 
             return ItemStack.EMPTY;
@@ -416,9 +427,8 @@ public class ContainerDankNullReplica extends Container {
 
         if (index < numDankSlots) {
             // Dank -> player inv/hotbar
-            // A simulated full extraction can return the live stack.
             final ItemStack offered = this.handler.extractItem(
-                    index, stack.getMaxStackSize(), true).copy();
+                    index, stack.getMaxStackSize(), true);
             final int offeredCount = offered.getCount();
 
             if (!this.mergeItemStack(
@@ -427,7 +437,7 @@ public class ContainerDankNullReplica extends Container {
             }
 
             final int moved = offeredCount - offered.getCount();
-            return this.handler.extractItem(index, moved, false);
+            return this.handler.extractItemForTransfer(index, moved);
         }
 
         // player inv/hotbar -> Dank

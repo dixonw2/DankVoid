@@ -57,7 +57,7 @@ config.dankVoid.legacy.glint=Glint
 config.dankVoid.legacy.glint.tooltip=Show the enchantment glint on Dank items
 config.dankVoid.legacy.glint.slow=Slow Glint
 config.dankVoid.legacy.glint.slow.tooltip=Slow the enchantment glint
-config.dankVoid.legacy.tooltips=Enable Legacy ToolTips
+config.dankVoid.legacy.tooltips=Legacy ToolTips
 config.dankVoid.legacy.tooltips.tooltip=Use the old /dank/null-style tooltips
 
 # ToolTips

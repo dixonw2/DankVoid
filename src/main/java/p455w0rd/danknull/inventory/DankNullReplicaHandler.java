@@ -1,6 +1,7 @@
 package p455w0rd.danknull.inventory;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +14,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.NonNullList;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.util.Constants;
+import net.minecraftforge.fml.common.FMLCommonHandler;
+import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 import p455w0rd.danknull.core.config.Config;
@@ -23,10 +29,13 @@ import p455w0rd.danknull.items.ItemDankNullReplica;
 import p455w0rd.danknull.util.Tags;
 
 public class DankNullReplicaHandler extends ItemStackHandler {
+
     public final DankNullTier tier;
 
     private final ItemStack dank;
     private NonNullList<ItemStack> ghosts;
+    private int[] manualOrder;
+    private int nextManualOrder = 1;
     // TODO: Should extraction/placement modes be combined? Why have different modes
     // because they're logically both extracting?
     private final Map<ItemStack, ItemMode> extractionModes = new LinkedHashMap<>();
@@ -34,23 +43,30 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     private final List<ItemStack> oreDictEnabledItems = new ArrayList<>();
 
     private boolean autoSort = true;
+    private boolean autoSortPaused = false;
+    private boolean autoSortPending = false;
     private int selected = -1;
     private SortMode sortMode = SortMode.MANUAL;
 
     private boolean needsInitialNBT = true;
     private NBTTagCompound syncState;
+    private int contentsUpdateDepth;
+    private boolean contentsChanged;
 
     public DankNullReplicaHandler(final DankNullTier tier, final ItemStack dank) {
         super(tier.getNumSlots());
         this.tier = tier;
         this.dank = dank;
         this.ghosts = NonNullList.withSize(this.getSlots(), ItemStack.EMPTY);
+        this.manualOrder = new int[this.getSlots()];
     }
 
     @Override
     public void setSize(final int size) {
         super.setSize(size);
         this.ghosts = NonNullList.withSize(size, ItemStack.EMPTY);
+        this.manualOrder = new int[size];
+        this.nextManualOrder = 1;
     }
 
     public ItemStack getGhostStack(final int slot) {
@@ -65,6 +81,18 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     public void forgetGhost(final int slot) {
         if (!this.getGhostStack(slot).isEmpty()) {
             this.ghosts.set(slot, ItemStack.EMPTY);
+            this.manualOrder[slot] = 0;
+            if (slot == this.selected) {
+                this.selected = -1;
+                for (int index = 0; index < this.getSlots(); index++) {
+                    if (!this.stacks.get(index).isEmpty()) {
+                        this.selected = index;
+                        if (index > slot) {
+                            break;
+                        }
+                    }
+                }
+            }
             this.compactSlots();
             this.saveData();
         }
@@ -88,7 +116,16 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     public void setAutoSort(boolean value) {
         if (this.autoSort != value) {
             this.autoSort = value;
+            this.autoSortPending = false;
+            this.sortAutomatically();
             this.saveData();
+        }
+    }
+
+    public void setAutoSortPaused(final boolean paused) {
+        this.autoSortPaused = paused;
+        if (!paused && this.autoSortPending) {
+            this.sortContents();
         }
     }
 
@@ -99,6 +136,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     public void setSortMode(final SortMode value) {
         if (value != null && this.sortMode != value) {
             this.sortMode = value;
+            this.sortSlots();
             this.saveData();
         }
     }
@@ -127,6 +165,85 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
     public void cycleSortMode(final boolean forward) {
         this.setSortMode(this.sortMode.cycle(forward));
+    }
+
+    public void sortContents() {
+        if (this.sortSlots()) {
+            this.saveData();
+        }
+    }
+
+    private void sortAutomatically() {
+        if (this.autoSort) {
+            this.sortSlots();
+        }
+    }
+
+    private boolean sortSlots() {
+        this.autoSortPending = false;
+        final Comparator<Integer> comparator = this.getSortComparator();
+        int occupied = 0;
+        boolean sorted = true;
+        while (occupied < this.getSlots() && !this.getSlotItem(occupied).isEmpty()) {
+            if (sorted && occupied > 0 && comparator.compare(occupied - 1, occupied) > 0) {
+                sorted = false;
+            }
+            occupied++;
+        }
+        if (sorted) {
+            return false;
+        }
+
+        final List<Integer> order = new ArrayList<>(occupied);
+        for (int slot = 0; slot < occupied; slot++) {
+            order.add(slot);
+        }
+        order.sort(comparator);
+        final List<ItemStack> stored = new ArrayList<>(this.stacks);
+        final List<ItemStack> ghosts = new ArrayList<>(this.ghosts);
+        final int[] previousManualOrder = this.manualOrder.clone();
+        final int previousSelected = this.selected;
+
+        for (int slot = 0; slot < order.size(); slot++) {
+            final int source = order.get(slot);
+            this.stacks.set(slot, stored.get(source));
+            this.ghosts.set(slot, ghosts.get(source));
+            this.manualOrder[slot] = previousManualOrder[source];
+            if (source == previousSelected) {
+                this.selected = slot;
+            }
+        }
+        return true;
+    }
+
+    private Comparator<Integer> getSortComparator() {
+        if (this.sortMode == SortMode.MANUAL) {
+            return Comparator.comparingInt(slot -> this.manualOrder[slot]);
+        }
+
+        final Comparator<Integer> byName = Comparator.comparing(
+                slot -> TextFormatting.getTextWithoutFormattingCodes(this.getSlotItem(slot).getDisplayName()),
+                String.CASE_INSENSITIVE_ORDER);
+        final Map<String, ModContainer> mods = Loader.instance().getIndexedModList();
+        final Comparator<Integer> byMod = Comparator.comparing(slot -> getModName(this.getSlotItem(slot), mods),
+                String.CASE_INSENSITIVE_ORDER);
+        final Comparator<Integer> byNameThenMod = byName.thenComparing(byMod);
+
+        if (this.sortMode == SortMode.QUANTITY) {
+            return Comparator.comparingInt((Integer slot) -> this.stacks.get(slot).getCount())
+                    .reversed().thenComparing(byNameThenMod);
+        }
+
+        return this.sortMode == SortMode.MOD
+                ? byMod.thenComparing(byName)
+                : byNameThenMod;
+    }
+
+    private static String getModName(final ItemStack stack, final Map<String, ModContainer> mods) {
+        final ResourceLocation name = stack.getItem().getRegistryName();
+        final String modId = name == null ? "" : name.getNamespace();
+        final ModContainer mod = mods.get(modId);
+        return mod == null ? modId : mod.getName();
     }
 
     private void cycleMode(final Map<ItemStack, ItemMode> modes, final ItemStack stack, final boolean forward) {
@@ -211,11 +328,16 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
     public ItemStack insertIntoMatchingSlots(final List<Integer> slots, final ItemStack stack) {
         ItemStack remaining = stack;
-        for (final int slot : slots) {
-            remaining = this.insertItem(slot, remaining, false);
-            if (remaining.isEmpty()) {
-                break;
+        this.beginContentsUpdate();
+        try {
+            for (final int slot : slots) {
+                remaining = this.insertItem(slot, remaining, false);
+                if (remaining.isEmpty()) {
+                    break;
+                }
             }
+        } finally {
+            this.endContentsUpdate();
         }
         return remaining;
     }
@@ -293,6 +415,14 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
     @Override
     public ItemStack extractItem(final int slot, final int amount, final boolean simulate) {
+        return this.extractItem(slot, amount, simulate, false);
+    }
+
+    public ItemStack extractItemForTransfer(final int slot, final int amount) {
+        return this.extractItem(slot, amount, false, this.autoSortPaused);
+    }
+
+    private ItemStack extractItem(final int slot, final int amount, final boolean simulate, final boolean deferSort) {
         if (amount <= 0) {
             return ItemStack.EMPTY;
         }
@@ -307,25 +437,21 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         if (toExtract <= 0) {
             return ItemStack.EMPTY;
         }
-        if (simulate || toExtract < stored.getCount()) {
-            return super.extractItem(slot, toExtract, simulate);
+        final int remaining = stored.getCount() - toExtract;
+        final ItemStack extracted = simulate || remaining > 0
+                ? ItemHandlerHelper.copyStackWithSize(stored, toExtract)
+                : stored;
+        if (simulate) {
+            return extracted;
         }
 
-        this.ghosts.set(slot, ItemHandlerHelper.copyStackWithSize(stored, 1));
-        this.stacks.set(slot, ItemStack.EMPTY);
-        if (slot == this.selected) {
-            this.selected = -1;
-            for (int index = 0; index < this.getSlots(); index++) {
-                if (!this.stacks.get(index).isEmpty()) {
-                    this.selected = index;
-                    if (index > slot) {
-                        break;
-                    }
-                }
-            }
+        this.stacks.set(slot, ItemHandlerHelper.copyStackWithSize(stored, remaining));
+        if (remaining == 0) {
+            this.ghosts.set(slot, ItemHandlerHelper.copyStackWithSize(stored, 1));
         }
+        this.autoSortPending = this.autoSort && deferSort;
         this.onContentsChanged(slot);
-        return stored;
+        return extracted;
     }
 
     @Override
@@ -347,7 +473,8 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         final ItemStack converted = ItemHandlerHelper.copyStackWithSize(stored, stack.getCount());
         final ItemStack remainder = super.insertItem(slot, converted, simulate);
         return remainder.getCount() == stack.getCount()
-                ? stack : ItemHandlerHelper.copyStackWithSize(stack, remainder.getCount());
+                ? stack
+                : ItemHandlerHelper.copyStackWithSize(stack, remainder.getCount());
     }
 
     @Override
@@ -370,6 +497,38 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     protected void onContentsChanged(final int slot) {
         if (!this.stacks.get(slot).isEmpty()) {
             this.ghosts.set(slot, ItemStack.EMPTY);
+        }
+        if (this.getSlotItem(slot).isEmpty()) {
+            if (this.manualOrder[slot] != 0) {
+                this.manualOrder[slot] = 0;
+                this.compactSlots();
+            }
+        } else if (this.manualOrder[slot] == 0) {
+            this.manualOrder[slot] = this.nextManualOrder++;
+        }
+
+        this.contentsChanged = true;
+        this.finishContentsUpdate();
+    }
+
+    // Keep slot indices stable until an operation that visits multiple slots
+    // finishes.
+    public void beginContentsUpdate() {
+        this.contentsUpdateDepth++;
+    }
+
+    public void endContentsUpdate() {
+        this.contentsUpdateDepth--;
+        this.finishContentsUpdate();
+    }
+
+    private void finishContentsUpdate() {
+        if (this.contentsUpdateDepth != 0 || !this.contentsChanged) {
+            return;
+        }
+        this.contentsChanged = false;
+        if (!this.autoSortPending && FMLCommonHandler.instance().getEffectiveSide().isServer()) {
+            this.sortAutomatically();
         }
         this.saveData();
     }
@@ -394,6 +553,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
             copy.writeToNBT(item);
             item.setInteger("Slot", slot);
             item.setInteger("Count", stored.getCount());
+            item.setInteger(Tags.MANUAL_ORDER, this.manualOrder[slot]);
 
             (ghost ? ghostItems : items).appendTag(item);
         }
@@ -443,7 +603,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         this.onLoad();
     }
 
-    private static void readSlots(final NBTTagList items, final NonNullList<ItemStack> slots) {
+    private void readSlots(final NBTTagList items, final NonNullList<ItemStack> slots) {
         for (int i = 0; i < items.tagCount(); i++) {
             final NBTTagCompound item = items.getCompoundTagAt(i);
             final int slot = item.getInteger("Slot");
@@ -453,8 +613,14 @@ public class DankNullReplicaHandler extends ItemStackHandler {
                     final ItemStack stack = new ItemStack(item);
                     stack.setCount(item.getInteger("Count"));
                     slots.set(slot, stack);
+                    final int order = item.getInteger(Tags.MANUAL_ORDER);
+                    this.manualOrder[slot] = order > 0 && order < Integer.MAX_VALUE ? order : slot + 1;
+                    this.nextManualOrder = Math.max(this.nextManualOrder, this.manualOrder[slot] + 1);
                 } else {
                     slots.set(slot, ItemStack.EMPTY);
+                    if (this.getSlotItem(slot).isEmpty()) {
+                        this.manualOrder[slot] = 0;
+                    }
                 }
             }
         }
@@ -622,6 +788,8 @@ public class DankNullReplicaHandler extends ItemStackHandler {
                 this.stacks.set(destination, stack);
                 this.stacks.set(slot, ItemStack.EMPTY);
                 this.ghosts.set(slot, ItemStack.EMPTY);
+                this.manualOrder[destination] = this.manualOrder[slot];
+                this.manualOrder[slot] = 0;
             }
             this.ghosts.set(destination, ghost);
 

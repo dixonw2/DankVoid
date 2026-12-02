@@ -70,6 +70,7 @@ public class GuiDankNullReplica extends GuiContainer
     private ItemStack dankTooltipStack = ItemStack.EMPTY;
     private Framebuffer ghostIcon;
     private int ghostIconSize;
+    private boolean autoSortPaused;
 
     // pulled from ContainerDankNullReplica; see about where to put these to reduce
     // duplication
@@ -93,6 +94,7 @@ public class GuiDankNullReplica extends GuiContainer
     @Override
     public void updateScreen() {
         if (this.inventorySlots.canInteractWith(this.mc.player)) {
+            this.updateAutoSortPause();
             super.updateScreen();
         } else {
             this.mc.player.closeScreen();
@@ -327,31 +329,50 @@ public class GuiDankNullReplica extends GuiContainer
                 PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
-    private boolean handleAutoSortShortcut(final int keyCode, final boolean repeated) {
-        if (!KeyBindingsReplica.isSorttActionHeld()
-                || !KeyBindingsReplica.SORT.isActiveAndMatches(keyCode)
+    private boolean handleSortShortcut(final int keyCode, final boolean repeated) {
+        if (!KeyBindingsReplica.SORT.isActiveAndMatches(keyCode)
                 || !this.mc.player.inventory.getItemStack().isEmpty()) {
             return false;
         }
 
         if (!repeated && !KeyBindingsReplica.isSelectionHeld() && !KeyBindingsReplica.isExtractionHeld()
                 && !KeyBindingsReplica.isPlacementHeld() && !KeyBindingsReplica.isOreDictHeld()) {
-            this.sendDankAction(new PacketDankActionReplica(
-                    this.inventorySlots.windowId, Action.TOGGLE_AUTO_SORT, false));
+            final Action action = KeyBindingsReplica.isSorttActionHeld() ? Action.TOGGLE_AUTO_SORT : Action.SORT;
+            this.sendDankAction(new PacketDankActionReplica(this.inventorySlots.windowId, action));
         }
         return true;
     }
 
+    private void updateAutoSortPause() {
+        final boolean paused = isShiftKeyDown();
+        if (this.autoSortPaused != paused) {
+            this.autoSortPaused = paused;
+            PacketHandler.sendToServer(PacketDankActionReplica.setAutoSortPaused(this.inventorySlots.windowId, paused));
+        }
+    }
+
+    @Override
+    public void handleKeyboardInput() throws IOException {
+        this.updateAutoSortPause();
+        super.handleKeyboardInput();
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        this.updateAutoSortPause();
+        super.handleMouseInput();
+    }
+
     @Override
     protected void keyTyped(final char typedChar, final int keyCode) throws IOException {
-        if (!this.handleAutoSortShortcut(keyCode, Keyboard.isRepeatEvent())) {
+        if (!this.handleSortShortcut(keyCode, Keyboard.isRepeatEvent())) {
             super.keyTyped(typedChar, keyCode);
         }
     }
 
     @Override
     protected void mouseClicked(final int mouseX, final int mouseY, final int mouseButton) throws IOException {
-        if (this.handleAutoSortShortcut(mouseButton - 100, false)
+        if (this.handleSortShortcut(mouseButton - 100, false)
                 || this.handleDankActionClick(mouseX, mouseY, mouseButton)) {
             this.consumedMouseButtons.add(mouseButton);
             this.doubleClick = false;

@@ -19,7 +19,9 @@ public class PacketDankActionReplica implements IMessage {
         CYCLE_PLACEMENT_MODE(true, true),
         CYCLE_SORT_MODE(false, true),
         TOGGLE_ORE_DICT(true, false),
-        QUICK_MOVE_MATCHING(true, false);
+        QUICK_MOVE_MATCHING(true, false),
+        SORT(false, false),
+        SET_AUTO_SORT_PAUSED(false, false);
 
         private static final Action[] VALUES = values();
 
@@ -36,8 +38,13 @@ public class PacketDankActionReplica implements IMessage {
     private int slot;
     private Action action;
     private boolean forward;
+    private boolean autoSortPaused;
 
     public PacketDankActionReplica() {
+    }
+
+    public PacketDankActionReplica(final int windowId, final Action action) {
+        this(windowId, action, false);
     }
 
     public PacketDankActionReplica(final int windowId, final Action action, final boolean forward) {
@@ -51,6 +58,12 @@ public class PacketDankActionReplica implements IMessage {
         this.forward = forward;
     }
 
+    public static PacketDankActionReplica setAutoSortPaused(final int windowId, final boolean paused) {
+        final PacketDankActionReplica packet = new PacketDankActionReplica(windowId, Action.SET_AUTO_SORT_PAUSED);
+        packet.autoSortPaused = paused;
+        return packet;
+    }
+
     @Override
     public void fromBytes(final ByteBuf buf) {
         this.windowId = buf.readInt();
@@ -61,6 +74,7 @@ public class PacketDankActionReplica implements IMessage {
         }
         this.slot = this.action.usesSlot ? buf.readInt() : -1;
         this.forward = this.action.usesDirection && buf.readBoolean();
+        this.autoSortPaused = this.action == Action.SET_AUTO_SORT_PAUSED && buf.readBoolean();
     }
 
     @Override
@@ -72,6 +86,9 @@ public class PacketDankActionReplica implements IMessage {
         }
         if (this.action.usesDirection) {
             buf.writeBoolean(this.forward);
+        }
+        if (this.action == Action.SET_AUTO_SORT_PAUSED) {
+            buf.writeBoolean(this.autoSortPaused);
         }
     }
 
@@ -86,11 +103,15 @@ public class PacketDankActionReplica implements IMessage {
             final EntityPlayerMP player = ctx.getServerHandler().player;
             player.getServerWorld().addScheduledTask(() -> {
                 final Container container = player.openContainer;
+                if (!(container instanceof ContainerDankNullReplica) || container.windowId != message.windowId
+                        || player.isSpectator() || !container.canInteractWith(player)) {
+                    return;
+                }
+
                 final boolean quickMoveMatching = message.action == Action.QUICK_MOVE_MATCHING;
                 final boolean hasCursorStack = !player.inventory.getItemStack().isEmpty();
-                if (!(container instanceof ContainerDankNullReplica) || container.windowId != message.windowId
-                        || player.isSpectator() || !container.getCanCraft(player)
-                        || !container.canInteractWith(player) || hasCursorStack ^ quickMoveMatching) {
+                if (message.action != Action.SET_AUTO_SORT_PAUSED
+                        && (!container.getCanCraft(player) || hasCursorStack ^ quickMoveMatching)) {
                     return;
                 }
 
@@ -101,7 +122,8 @@ public class PacketDankActionReplica implements IMessage {
                     if (message.slot < 0 || message.slot >= handler.getSlots()) {
                         return;
                     }
-                    stack = quickMoveMatching ? handler.getStackInSlot(message.slot) : handler.getSlotItem(message.slot);
+                    stack = quickMoveMatching ? handler.getStackInSlot(message.slot)
+                            : handler.getSlotItem(message.slot);
                     if (stack.isEmpty()) {
                         return;
                     }
@@ -122,6 +144,12 @@ public class PacketDankActionReplica implements IMessage {
                         break;
                     case TOGGLE_AUTO_SORT:
                         handler.setAutoSort(!handler.getAutoSort());
+                        break;
+                    case SET_AUTO_SORT_PAUSED:
+                        handler.setAutoSortPaused(message.autoSortPaused);
+                        break;
+                    case SORT:
+                        handler.sortContents();
                         break;
                     case TOGGLE_ORE_DICT:
                         handler.toggleOreDict(stack);

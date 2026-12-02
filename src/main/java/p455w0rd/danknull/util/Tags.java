@@ -16,8 +16,7 @@ public final class Tags {
     public static final String MODE = "Mode";
     public static final String STACK = "Stack";
     public static final String ORE_DICT = "OreDict";
-    // camelcase for backwards compatibility
-    public static final String SELECTED_INDEX = "selectedIndex";
+    public static final String SELECTED_INDEX = "SelectedIndex";
     public static final String EXTRACTION_MODES = "ExtractionModes";
     public static final String PLACEMENT_MODES = "PlacementModes";
     public static final String SORT_MODE = "SortMode";
@@ -25,4 +24,5 @@ public final class Tags {
     public static final String ORE_DICT_MODES = "OreDictModes";
     public static final String ORE_DICT_ENABLED_ITEMS = "OreDictEnabledItems";
     public static final String LOCKED = "Locked";
+    public static final String MANUAL_ORDER = "ManualOrder";
 }
