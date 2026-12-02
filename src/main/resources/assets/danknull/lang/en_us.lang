@@ -153,8 +153,8 @@ config.dankVoid.tooltips.visibility.placement.header.tooltip=When the Placement 
 
 config.dankVoid.tooltips.visibility.selection.header=Selection Header
 config.dankVoid.tooltips.visibility.selection.header.tooltip=When the Selected/Not Selected tooltip is displayed
-config.dankVoid.tooltips.visibility.selection.keybind=Change Selection
-config.dankVoid.tooltips.visibility.selection.keybind.tooltip=When the Change Selection tooltip is displayed
+config.dankVoid.tooltips.visibility.selection.keybind=Selection Keybind
+config.dankVoid.tooltips.visibility.selection.keybind.tooltip=When the Select shortcut is displayed
 
 ##### Creative Tab #####
 
@@ -219,7 +219,6 @@ tooltip.dankVoid.hint.changeMode.sort=Change Sort Mode: %s
 tooltip.dankVoid.hint.changeMode.plusClick=%s + Click
 tooltip.dankVoid.hint.changeMode.plusKeys=%s + %s
 tooltip.dankVoid.hint.changeMode.select=Select: %s
-tooltip.dankVoid.hint.changeMode.deselect=Deselect: %s
 tooltip.dankVoid.hint.sort=Sort: %s
 tooltip.dankVoid.hint.sort.reorder=Reorder Slots: %s
 

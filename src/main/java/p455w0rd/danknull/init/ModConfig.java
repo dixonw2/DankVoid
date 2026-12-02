@@ -229,7 +229,6 @@ public class ModConfig {
         sync();
     }
 
-    // TODO: change comments to be language keys
     public static void sync() {
         syncDisplayName();
         Options.superShine = config().getBoolean(NAME_SUPERSHINE, CATEGORY_CLIENT, false, "Make items ultra shiny!");

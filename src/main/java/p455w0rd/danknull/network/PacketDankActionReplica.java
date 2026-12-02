@@ -14,7 +14,7 @@ public class PacketDankActionReplica implements IMessage {
 
     public enum Action {
         TOGGLE_AUTO_SORT(false, false),
-        TOGGLE_SELECTION(true, false),
+        SELECT_SLOT(true, false),
         CYCLE_EXTRACTION_MODE(true, true),
         CYCLE_PLACEMENT_MODE(true, true),
         CYCLE_SORT_MODE(false, true),
@@ -145,8 +145,8 @@ public class PacketDankActionReplica implements IMessage {
                 }
 
                 switch (message.action) {
-                    case TOGGLE_SELECTION:
-                        handler.setSelected(handler.getSelected() == message.slot ? -1 : message.slot);
+                    case SELECT_SLOT:
+                        handler.setSelected(message.slot);
                         break;
                     case CYCLE_EXTRACTION_MODE:
                         handler.cycleExtractionMode(stack, message.forward);

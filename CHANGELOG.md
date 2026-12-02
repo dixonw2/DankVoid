@@ -23,7 +23,7 @@ THE CONFIG FILE HAS BEEN OVERHAULED! DELETE AND RECREATE IT.
 - The GUI functions more similarly to other inventories
   - [WIP] Mouse Tweaks integration
     - Probably not really considered complete until I implement scroll wheel interactions
-      - Maybe make auto sorting wait half a second or so after scroll wheeling? 
+      - Maybe make auto sorting wait half a second or so after scroll wheeling?
   - Dragging to split items, double-clicking a partially-filled slot to pick up other similar items, etc.
 - Added a contents preview
   - Could be broken in some GUIs that skip the PostText event
@@ -33,5 +33,6 @@ THE CONFIG FILE HAS BEEN OVERHAULED! DELETE AND RECREATE IT.
 - Customizable keys for dank actions
 - [WIP] Add better localization _support_
   - [WIP] Still needs proper language files
+- Change the selected color in the emerald dank to yellow to be more colorblindness friendly
 
 ## Bug Fixes

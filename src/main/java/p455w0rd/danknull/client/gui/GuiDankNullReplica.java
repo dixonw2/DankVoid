@@ -149,8 +149,10 @@ public class GuiDankNullReplica extends GuiContainer
             return;
         }
 
-        final Slot slot = container.getSlot(getReorderedSlotIndex(selected, this.reorderSource, this.reorderPreviewSlot));
-        final int color = this.tier == DankNullTier.REDSTONE ? 0xFFFFFF00 : 0xBBFF0000;
+        final Slot slot = container
+                .getSlot(getReorderedSlotIndex(selected, this.reorderSource, this.reorderPreviewSlot));
+        final int color = this.tier == DankNullTier.REDSTONE || this.tier == DankNullTier.EMERALD
+                ? 0xFFFFFF00 : 0xBBFF0000;
         this.drawSlotBorder(slot.xPos, slot.yPos, color);
     }
 
@@ -202,7 +204,8 @@ public class GuiDankNullReplica extends GuiContainer
             return -1;
         }
         final Slot destination = this.reorderDestination == null
-                ? this.getReorderSlotAtPosition(mouseX, mouseY) : this.reorderDestination;
+                ? this.getReorderSlotAtPosition(mouseX, mouseY)
+                : this.reorderDestination;
         if (destination == null) {
             return this.reorderSource;
         }
@@ -525,7 +528,8 @@ public class GuiDankNullReplica extends GuiContainer
         final boolean placement = KeyBindingsReplica.isPlacementHeld();
         final boolean oreDict = KeyBindingsReplica.isOreDictHeld();
         final DankNullReplicaHandler handler = ((SlotDankNullReplica) slot).getItemHandler();
-        final boolean reorder = leftClick && handler.getSortMode() == SortMode.MANUAL && KeyBindingsReplica.isReorderHeld();
+        final boolean reorder = leftClick && handler.getSortMode() == SortMode.MANUAL
+                && KeyBindingsReplica.isReorderHeld();
         final int actions = (sortMode ? 1 : 0) + (selection ? 1 : 0) + (extraction ? 1 : 0)
                 + (placement ? 1 : 0) + (oreDict ? 1 : 0) + (reorder ? 1 : 0);
         if (actions != 1) {
@@ -542,13 +546,14 @@ public class GuiDankNullReplica extends GuiContainer
             return true;
         }
 
-        if ((placement && !DankNullReplicaHandler.supportsPlacement(slotItem))
+        if ((selection && handler.getSelected() == slotIndex)
+                || (placement && !DankNullReplicaHandler.supportsPlacement(slotItem))
                 || (oreDict && (!leftClick || Config.Client.getOreDict().getNames(slotItem).isEmpty()))) {
             return true;
         }
 
         final Action action = sortMode ? Action.CYCLE_SORT_MODE
-                : selection ? Action.TOGGLE_SELECTION
+                : selection ? Action.SELECT_SLOT
                         : extraction ? Action.CYCLE_EXTRACTION_MODE
                                 : oreDict ? Action.TOGGLE_ORE_DICT : Action.CYCLE_PLACEMENT_MODE;
         this.sendDankAction(new PacketDankActionReplica(this.inventorySlots.windowId, action, slotIndex, leftClick));
@@ -557,7 +562,8 @@ public class GuiDankNullReplica extends GuiContainer
 
     @Override
     public void mouseReleased(final int mouseX, final int mouseY, final int mouseButton) {
-        if (this.consumedMouseButtons.remove(mouseButton) || (this.reorderSource >= 0 && mouseButton == MOUSE_RIGHT_CLICK)) {
+        if (this.consumedMouseButtons.remove(mouseButton)
+                || (this.reorderSource >= 0 && mouseButton == MOUSE_RIGHT_CLICK)) {
             if (mouseButton == MOUSE_LEFT_CLICK && this.reorderSource >= 0 && this.reorderDestination == null) {
                 final Slot destination = this.getReorderSlotAtPosition(mouseX, mouseY);
                 if (destination != null && destination.getSlotIndex() != this.reorderSource) {
@@ -848,9 +854,11 @@ public class GuiDankNullReplica extends GuiContainer
         final ContainerDankNullReplica container = (ContainerDankNullReplica) this.inventorySlots;
         final DankNullReplicaHandler handler = container.getHandler();
 
-        final String sortMode = I18n.format(handler.getSortMode().getTranslationKey());
+        final SortMode mode = handler.getSortMode();
+        final String sortMode = I18n.format(mode.getTranslationKey());
         final boolean autoSort = handler.getAutoSort();
-        final boolean sectionKeyHeld = KeyBindingsReplica.isSorttActionHeld() || KeyBindingsReplica.isReorderHeld();
+        final boolean sectionKeyHeld = KeyBindingsReplica.isSorttActionHeld()
+                || (mode == SortMode.MANUAL && KeyBindingsReplica.isReorderHeld());
         final KeyBinding sort = KeyBindingsReplica.SORT;
         final KeyBinding sortAction = KeyBindingsReplica.SORT_ACTION;
         final boolean sortBound = isBound(sort);
@@ -862,11 +870,12 @@ public class GuiDankNullReplica extends GuiContainer
                     headerColor));
         }
 
-        if (handler.getSortMode() == SortMode.MANUAL
+        if (mode == SortMode.MANUAL
                 && DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Sort.reorder, sectionKeyHeld)) {
             final String shortcut = getReorderShortcut("tooltip.dankVoid.hint.changeMode.plusKeys");
             final String reorder = DankNullReplicaToolTip.formatHintValue(shortcut, varColor, hintColor);
-            tips.add(DankNullReplicaToolTip.formatHint(I18n.format("tooltip.dankVoid.hint.sort.reorder", reorder), hintColor));
+            tips.add(DankNullReplicaToolTip.formatHint(I18n.format("tooltip.dankVoid.hint.sort.reorder", reorder),
+                    hintColor));
         }
 
         if (DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Sort.keybind, sectionKeyHeld)) {
@@ -908,13 +917,12 @@ public class GuiDankNullReplica extends GuiContainer
             tips.add(DankNullReplicaToolTip.formatHeader(selectedString, headerColor));
         }
 
-        final KeyBinding selection = KeyBindingsReplica.SELECTION;
-        if (DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Selection.keybind, sectionKeyHeld)) {
+        if (!selected
+                && DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Selection.keybind, sectionKeyHeld)) {
             final String action = DankNullReplicaToolTip.formatHintValue(
-                    getClickShortcut(selection), valColor, hintColor);
-            final String hintKey = selected ? "tooltip.dankVoid.hint.changeMode.deselect"
-                    : "tooltip.dankVoid.hint.changeMode.select";
-            tips.add(DankNullReplicaToolTip.formatHint(I18n.format(hintKey, action), hintColor));
+                    getClickShortcut(KeyBindingsReplica.SELECTION), valColor, hintColor);
+            tips.add(DankNullReplicaToolTip.formatHint(
+                    I18n.format("tooltip.dankVoid.hint.changeMode.select", action), hintColor));
         }
         return tips;
     }

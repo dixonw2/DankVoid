@@ -105,7 +105,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     }
 
     public void setSelected(int value) {
-        if (selected != value && value >= -1 && value < this.getSlots()) {
+        if (this.selected != value && value >= 0 && value < this.getSlots()) {
             this.selected = value;
             this.saveData();
         }
@@ -522,6 +522,9 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     protected void onContentsChanged(final int slot) {
         if (!this.stacks.get(slot).isEmpty()) {
             this.ghosts.set(slot, ItemStack.EMPTY);
+            if (this.selected == -1) {
+                this.selected = slot;
+            }
         }
         if (this.getSlotItem(slot).isEmpty()) {
             if (this.manualOrder[slot] != NO_MANUAL_ORDER) {
