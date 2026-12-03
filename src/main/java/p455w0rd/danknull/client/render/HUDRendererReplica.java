@@ -15,6 +15,9 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.client.gui.DankNullReplicaToolTip;
+import p455w0rd.danknull.client.render.HudLayout.Bounds;
+import p455w0rd.danknull.client.render.HudLayout.Position;
+import p455w0rd.danknull.client.render.HudLayout.RelativePosition;
 import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 import p455w0rd.danknull.items.ItemDankNullReplica;
@@ -33,7 +36,7 @@ public final class HUDRendererReplica {
 
     @SubscribeEvent
     public static void onPostRenderOverlay(final RenderGameOverlayEvent.Post event) {
-        if (event.getType() != RenderGameOverlayEvent.ElementType.HOTBAR) {
+        if (event.getType() != RenderGameOverlayEvent.ElementType.HOTBAR || !Config.Hud.show) {
             return;
         }
 
@@ -60,16 +63,39 @@ public final class HUDRendererReplica {
         }
 
         final ScaledResolution resolution = event.getResolution();
+        final boolean legacy = Config.Legacy.hud;
+        final Position position = HudLayout.resolve(getPosition(legacy),
+                resolution.getScaledWidth(), resolution.getScaledHeight(), getBounds(legacy));
+        render(mc, resolution, dank, handler, legacy, position);
+    }
+
+    public static RelativePosition getPosition(final boolean legacy) {
+        return new RelativePosition(Config.Hud.getX(legacy), Config.Hud.getY(legacy));
+    }
+
+    public static Bounds getBounds(final boolean legacy) {
+        if (legacy) {
+            return new Bounds(0, 0, LEGACY_WIDTH, LEGACY_HEIGHT);
+        }
+
+        final int halfWidth = HOTBAR_SLOT_SPACING + 11;
+        return new Bounds(-halfWidth, -1, halfWidth, HOTBAR_HEIGHT);
+    }
+
+    public static void render(final Minecraft mc, final ScaledResolution resolution, final ItemStack dank,
+            final DankNullReplicaHandler handler, final boolean legacy, final Position position) {
+        final int selected = handler.getSelected();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
                 GlStateManager.DestFactor.ZERO);
         try {
-            if (Config.Legacy.hud) {
-                drawLegacyHud(mc, resolution, dank, handler, selected);
+            if (legacy) {
+                drawLegacyHud(mc, dank, handler, selected, position.x, position.y);
             } else {
-                drawHud(mc, resolution, (ItemDankNullReplica) dank.getItem(), handler, selected);
+                drawHud(mc, resolution, (ItemDankNullReplica) dank.getItem(), handler, selected,
+                        position.x, position.y);
             }
         } finally {
             RenderHelper.disableStandardItemLighting();
@@ -81,14 +107,12 @@ public final class HUDRendererReplica {
     }
 
     private static void drawHud(final Minecraft mc, final ScaledResolution resolution, final ItemDankNullReplica dank,
-            final DankNullReplicaHandler handler, final int selected) {
+            final DankNullReplicaHandler handler, final int selected, final int centerX, final int y) {
         final int previous = handler.getNextSelectedSlot(false);
         final int next = handler.getNextSelectedSlot(true);
         final boolean hasNeighbors = previous != selected;
         final int middleWidth = hasNeighbors ? HOTBAR_SLOT_SPACING * 2 : 0;
-        final int centerX = resolution.getScaledWidth() - 39;
         final int x = centerX - 11 - middleWidth / 2;
-        final int y = resolution.getScaledHeight() - HOTBAR_HEIGHT;
 
         mc.getTextureManager().bindTexture(HOTBAR_TEXTURE);
         Gui.drawModalRectWithCustomSizedTexture(x, y, 0, 0, 11 + middleWidth, HOTBAR_HEIGHT, 256, 256);
@@ -108,7 +132,9 @@ public final class HUDRendererReplica {
         final String name = fitText(font, handler.getSlotItem(selected).getDisplayName(), availableWidth);
         final int nameWidth = font.getStringWidth(name);
         final int nameX = Math.max(2, Math.min(centerX - nameWidth / 2, availableWidth + 2 - nameWidth));
-        font.drawStringWithShadow(name, nameX, y - font.FONT_HEIGHT - 4, 0xFFFFFF);
+        final int aboveY = y - font.FONT_HEIGHT - 4;
+        final int nameY = aboveY >= 2 ? aboveY : y + HOTBAR_HEIGHT + 4;
+        font.drawStringWithShadow(name, nameX, nameY, 0xFFFFFF);
     }
 
     private static void drawHudSlot(final Minecraft mc, final ItemDankNullReplica dank,
@@ -127,10 +153,8 @@ public final class HUDRendererReplica {
         }
     }
 
-    private static void drawLegacyHud(final Minecraft mc, final ScaledResolution resolution, final ItemStack dank,
-            final DankNullReplicaHandler handler, final int slot) {
-        final int x = resolution.getScaledWidth() - LEGACY_WIDTH;
-        final int y = resolution.getScaledHeight() - LEGACY_HEIGHT;
+    private static void drawLegacyHud(final Minecraft mc, final ItemStack dank,
+            final DankNullReplicaHandler handler, final int slot, final int x, final int y) {
         final ItemDankNullReplica item = (ItemDankNullReplica) dank.getItem();
         final ItemStack selected = handler.getSlotItem(slot);
         final int count = handler.getStackInSlot(slot).getCount();

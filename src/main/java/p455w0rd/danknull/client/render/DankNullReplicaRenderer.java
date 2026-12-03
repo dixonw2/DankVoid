@@ -141,8 +141,8 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
                 final ItemStack selected = handler.getSlotItem(slot);
                 if (!selected.isEmpty()) {
                     final boolean ghost = handler.getStackInSlot(slot).isEmpty();
-                    if (ghost && !this.glass.isEmpty()) {
-                        this.drawCageWithGhost(dank, selected, firstPerson);
+                    if (!this.glass.isEmpty()) {
+                        this.drawCageWithSelectedItem(dank, selected, ghost, firstPerson);
                         return;
                     }
                     drawSelectedItem(selected, ghost, firstPerson);
@@ -152,13 +152,14 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
         RenderModel.render(this.model, dank);
     }
 
-    private void drawCageWithGhost(final ItemStack dank, final ItemStack ghost, final boolean firstPerson) {
+    private void drawCageWithSelectedItem(final ItemStack dank, final ItemStack selected, final boolean ghost,
+            final boolean firstPerson) {
         MODEL_VIEW.clear();
         GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, MODEL_VIEW);
         final org.lwjgl.util.vector.Matrix4f view = new org.lwjgl.util.vector.Matrix4f();
         view.load(MODEL_VIEW);
         if (view.invert() == null) {
-            drawSelectedItem(ghost, true, firstPerson);
+            drawSelectedItem(selected, ghost, firstPerson);
             RenderModel.render(this.model, dank);
             return;
         }
@@ -170,7 +171,7 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
         this.drawGlassQuads(buffer, view.m30, view.m32, false);
         tessellator.draw();
 
-        drawSelectedItem(ghost, true, firstPerson);
+        drawSelectedItem(selected, ghost, firstPerson);
 
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
         this.drawGlassQuads(buffer, view.m30, view.m32, true);
@@ -183,8 +184,8 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
             final boolean xAxis = quad.getFace().getAxis() == EnumFacing.Axis.X;
             final float plane = Float.intBitsToFloat(quad.getVertexData()[xAxis ? 0 : 2]);
             final float eye = xAxis ? eyeX : eyeZ;
-            final boolean inFrontOfGhost = plane < 0.5F ? eye < plane : eye > plane;
-            if (inFrontOfGhost == foreground) {
+            final boolean inFrontOfItem = plane < 0.5F ? eye < plane : eye > plane;
+            if (inFrontOfItem == foreground) {
                 LightUtil.renderQuadColor(buffer, quad, -1);
             }
         }

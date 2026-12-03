@@ -7,6 +7,13 @@
 config.dankVoid.misc=Misc
 config.dankVoid.legacy=Legacy
 config.dankVoid.legacy.tooltip=Toggle settings related to the original mod
+config.dankVoid.hud=HUD
+config.dankVoid.hud.tooltip=Change HUD visibility and position
+config.dankVoid.hud.position=Adjust HUD
+config.dankVoid.hud.position.tooltip=Drag the HUD preview to change its position
+
+config.dankVoid.hud.show=Show HUD
+config.dankVoid.hud.show.tooltip=Show the HUD while holding a Dank
 
 config.dankVoid.tooltips=ToolTips
 config.dankVoid.tooltips.tooltip=Customize tooltips
@@ -50,10 +57,15 @@ config.dankVoid.tooltips.visibility.selection.tooltip=Customize Selection toolti
 config.dankVoid.tooltips.visibility.ghost=Ghost Items
 config.dankVoid.tooltips.visibility.ghost.tooltip=Customize Ghost Item tooltips
 
-# Misc
 
-config.dankVoid.misc.sneakClickOpening=Sneak-Click Opening
-config.dankVoid.misc.sneakClickOpening.tooltip=Open held Danks by sneaking and right-clicking
+# HUD
+
+config.dankVoid.hud.editor.title=HUD Position
+config.dankVoid.hud.editor.help=Drag the HUD preview to move it.
+config.dankVoid.hud.editor.layout=Layout: %s
+config.dankVoid.hud.editor.layout.legacy=/dank/null
+config.dankVoid.hud.editor.layout.new=/dank/void
+config.dankVoid.hud.editor.reset=Reset Position
 
 # Legacy
 
@@ -67,6 +79,11 @@ config.dankVoid.legacy.hud=Legacy HUD
 config.dankVoid.legacy.hud.tooltip=Use the original /dank/null HUD layout
 config.dankVoid.legacy.tooltips=Legacy ToolTips
 config.dankVoid.legacy.tooltips.tooltip=Use the old /dank/null-style tooltips
+
+# Misc
+
+config.dankVoid.misc.sneakClickOpening=Sneak-Click Opening
+config.dankVoid.misc.sneakClickOpening.tooltip=Open held Danks by sneaking and right-clicking
 
 # ToolTips
 config.dankVoid.tooltips.formatting.bold=Bold
@@ -304,13 +321,6 @@ config.dankVoid.defaultSortMode=Default Sort Mode [Deprecated]
 config.dankVoid.autoSort=Auto Sort [Deprecated]
 config.dankVoid.enableSneakClickingGui=Enable Sneak + Clicking GUI [Deprecated]
 
-dankVoid.hudEditor.entry=Reposition HUD [Deprecated]
-dankVoid.hudEditor.entry.tooltip=Drag the HUD around to reposition it. [Deprecated]
-dankVoid.hudEditor.title=HUD Position [Deprecated]
-dankVoid.hudEditor.help=Drag the HUD around to reposition it. [Deprecated]
-dankVoid.hudEditor.legacy=Layout: /dank/null [Deprecated]
-dankVoid.hudEditor.modern=Layout: /dank/void [Deprecated]
-dankVoid.hudEditor.reset=Reset Position [Deprecated]
 
 dn.selected_item.desc=Selected Item [Deprecated]
 dn.count.desc=Count [Deprecated]

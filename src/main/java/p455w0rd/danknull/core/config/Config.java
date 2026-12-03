@@ -142,6 +142,7 @@ public final class Config {
     public static final class Legacy {
         public static final String CATEGORY = Configuration.CATEGORY_CLIENT
                 + Configuration.CATEGORY_SPLITTER + "legacy";
+        private static final String HUD = "hud";
         private static final String DEFAULT_DISPLAY_NAME = "/dank/null";
         private static final String[] DISPLAY_NAMES = { DEFAULT_DISPLAY_NAME, "/dev/null", "/dank/void" };
 
@@ -151,8 +152,58 @@ public final class Config {
         public static boolean itemGlint;
         public static boolean itemGlintSlow;
 
+        public static void setHud(final boolean enabled) {
+            hud = enabled;
+            config.getCategory(CATEGORY).get(HUD).set(enabled);
+            config.save();
+        }
+
         public static String formatDisplayName(final String localizedName) {
             return localizedName.replace(DEFAULT_DISPLAY_NAME, displayName);
+        }
+    }
+
+    public static final class Hud {
+        public static final String CATEGORY = Configuration.CATEGORY_CLIENT
+                + Configuration.CATEGORY_SPLITTER + "hud";
+        public static final String POSITION_CATEGORY = CATEGORY + Configuration.CATEGORY_SPLITTER + "position";
+        public static final double DEFAULT_MODERN_X = 0.975;
+
+        public static boolean show;
+        private static double modernX;
+        private static double modernY;
+        private static double legacyX;
+        private static double legacyY;
+
+        public static double getX(final boolean legacy) {
+            return legacy ? legacyX : modernX;
+        }
+
+        public static double getY(final boolean legacy) {
+            return legacy ? legacyY : modernY;
+        }
+
+        public static void setPosition(final boolean legacy, final double x, final double y) {
+            final String prefix = legacy ? "legacy" : "modern";
+            config.getCategory(POSITION_CATEGORY).get(prefix + "X").set(x);
+            config.getCategory(POSITION_CATEGORY).get(prefix + "Y").set(y);
+            loadPositions();
+            config.save();
+        }
+
+        private static void loadPositions() {
+            modernX = readPosition("modernX", DEFAULT_MODERN_X, "left", "right");
+            modernY = readPosition("modernY", 1D, "top", "bottom");
+            legacyX = readPosition("legacyX", 1D, "left", "right");
+            legacyY = readPosition("legacyY", 1D, "top", "bottom");
+        }
+
+        private static double readPosition(final String key, final double defaultValue,
+                final String start, final String end) {
+            final double value = config.get(POSITION_CATEGORY, key, defaultValue,
+                    "HUD position from " + start + " (0) to " + end + " (1)", 0D, 1D)
+                    .setShowInGui(false).getDouble();
+            return value >= 0D && value <= 1D ? value : defaultValue;
         }
     }
 
@@ -309,7 +360,7 @@ public final class Config {
     }
 
     private static Configuration config;
-    private static final boolean DEBUG_RESET = true;
+    private static final boolean DEBUG_RESET = false;
 
     public static void load(final File configDirectory) {
         final File configFile = new File(configDirectory, "DankVoidAlpha.cfg");
@@ -343,6 +394,8 @@ public final class Config {
 
         config.setCategoryLanguageKey(Misc.CATEGORY, "config.dankVoid.misc");
         config.setCategoryLanguageKey(Legacy.CATEGORY, "config.dankVoid.legacy");
+        config.setCategoryLanguageKey(Hud.CATEGORY, "config.dankVoid.hud");
+        config.setCategoryLanguageKey(Hud.POSITION_CATEGORY, "config.dankVoid.hud.position");
         config.setCategoryLanguageKey(ToolTips.CATEGORY, "config.dankVoid.tooltips");
         config.setCategoryLanguageKey(ToolTips.Formatting.CATEGORY, "config.dankVoid.tooltips.formatting");
         config.setCategoryLanguageKey(ToolTips.Formatting.HEADER_CATEGORY,
@@ -410,6 +463,10 @@ public final class Config {
         Misc.sneakClickOpening = config.getBoolean(Misc.SNEAK_CLICK_OPENING, Misc.CATEGORY, true,
                 "Open held Danks by sneaking and right-clicking", "config.dankVoid.misc.sneakClickOpening");
 
+        Hud.show = config.getBoolean("show", Hud.CATEGORY, true,
+                "Show the HUD while holding a Dank", "config.dankVoid.hud.show");
+        Hud.loadPositions();
+
         // #region Legacy
         Legacy.displayName = config.getString("displayName", Legacy.CATEGORY,
                 Legacy.DEFAULT_DISPLAY_NAME,
@@ -418,7 +475,7 @@ public final class Config {
         Legacy.toolTips = config.getBoolean("tooltips", Legacy.CATEGORY, false,
                 "Use the old /dank/null-style tooltips",
                 "config.dankVoid.legacy.tooltips");
-        Legacy.hud = config.getBoolean("hud", Legacy.CATEGORY, false,
+        Legacy.hud = config.getBoolean(Legacy.HUD, Legacy.CATEGORY, false,
                 "Use the original /dank/null HUD layout",
                 "config.dankVoid.legacy.hud");
         Legacy.itemGlint = config.getBoolean("glint", Legacy.CATEGORY, true,

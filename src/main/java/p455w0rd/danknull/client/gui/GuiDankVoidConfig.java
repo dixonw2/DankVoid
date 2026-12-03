@@ -25,6 +25,7 @@ public class GuiDankVoidConfig extends GuiConfig {
 
     private static List<IConfigElement> getConfigElements() {
         final Configuration config = Config.getConfig();
+        config.getCategory(Config.Hud.POSITION_CATEGORY).setConfigEntryClass(HudPositionEntry.class);
         for (final String category : config.getCategoryNames()) {
             for (final Property property : config.getCategory(category).values()) {
                 final String[] values = property.getValidValues();
@@ -38,9 +39,7 @@ public class GuiDankVoidConfig extends GuiConfig {
         elements.add(new ConfigElement(config.getCategory(Config.Misc.CATEGORY)));
         elements.add(new ConfigElement(config.getCategory(Config.Legacy.CATEGORY)));
         elements.add(new ConfigElement(config.getCategory(Config.ToolTips.CATEGORY)));
-        // TODO: Update localization
-        // elements.add(new DummyConfigElement.DummyCategoryElement("hudPosition",
-        // "dankVoid.hudEditor.entry", HudPositionEntry.class));
+        elements.add(new ConfigElement(config.getCategory(Config.Hud.CATEGORY)));
         return elements;
     }
 

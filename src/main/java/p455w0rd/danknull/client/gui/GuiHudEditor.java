@@ -5,77 +5,76 @@ import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
 import org.lwjgl.input.Keyboard;
-import p455w0rd.danknull.client.render.HUDRenderer;
-import p455w0rd.danknull.client.render.HUDRenderer.Preview;
+import p455w0rd.danknull.client.render.HUDRendererReplica;
 import p455w0rd.danknull.client.render.HudLayout;
 import p455w0rd.danknull.client.render.HudLayout.Bounds;
 import p455w0rd.danknull.client.render.HudLayout.Position;
 import p455w0rd.danknull.client.render.HudLayout.RelativePosition;
-import p455w0rd.danknull.init.ModConfig.Options;
+import p455w0rd.danknull.core.config.Config;
+import p455w0rd.danknull.init.ModItems;
+import p455w0rd.danknull.inventory.DankNullReplicaHandler;
+import p455w0rd.danknull.items.ItemDankNullReplica;
 
-/**
- * Edits each HUD independently; opening this screen does not change the active
- * HUD.
- */
 public final class GuiHudEditor extends GuiScreen {
     private final GuiScreen parent;
-    private final RelativePosition[] positions = { HudLayout.load(false), HudLayout.load(true) };
-    private boolean legacy = Options.showLegacyHud;
+    private final ItemStack previewDank = new ItemStack(ModItems.EMERALD_REPLICA);
+    private final DankNullReplicaHandler previewHandler = ItemDankNullReplica.getHandler(this.previewDank);
+    private RelativePosition position;
     private boolean dragging;
     private int dragOffsetX;
     private int dragOffsetY;
 
     public GuiHudEditor(final GuiScreen parent) {
         this.parent = parent;
-    }
-
-    private int index() {
-        return legacy ? 1 : 0;
+        this.previewHandler.setStackInSlot(0, new ItemStack(Blocks.COBBLESTONE, 64000));
+        this.previewHandler.setStackInSlot(1, new ItemStack(Blocks.ORANGE_GLAZED_TERRACOTTA, 1250000));
+        this.previewHandler.setStackInSlot(2, new ItemStack(Blocks.DIRT, 999));
+        this.previewHandler.setSelected(1);
     }
 
     @Override
     public void initGui() {
         finishDrag();
+        position = HUDRendererReplica.getPosition(Config.Legacy.hud);
         buttonList.clear();
         buttonList.add(new GuiButton(0, width / 2 - 152, 36, 100, 20,
-                I18n.format(legacy ? "dankVoid.hudEditor.legacy" : "dankVoid.hudEditor.modern")));
+                getLayoutLabel()));
         buttonList.add(new GuiButton(1, width / 2 - 50, 36, 100, 20,
-                I18n.format("dankVoid.hudEditor.reset")));
+                I18n.format("config.dankVoid.hud.editor.reset")));
         buttonList.add(new GuiButton(2, width / 2 + 52, 36, 100, 20,
                 I18n.format("gui.done")));
     }
 
     private Bounds bounds() {
-        return HUDRenderer.preparePreview(mc, legacy).bounds;
+        return HUDRendererReplica.getBounds(Config.Legacy.hud);
+    }
+
+    private String getLayoutLabel() {
+        final String layout = I18n.format(Config.Legacy.hud
+                ? "config.dankVoid.hud.editor.layout.legacy"
+                : "config.dankVoid.hud.editor.layout.new");
+        return I18n.format("config.dankVoid.hud.editor.layout", layout);
     }
 
     private Position anchor(final Bounds bounds) {
-        return HudLayout.resolve(positions[index()], width, height, bounds);
+        return HudLayout.resolve(position, width, height, bounds);
     }
 
     @Override
     public void drawScreen(final int mouseX, final int mouseY, final float partialTicks) {
         drawDefaultBackground();
-        final Preview preview = HUDRenderer.preparePreview(mc, legacy);
-        final Bounds bounds = preview.bounds;
+        final Bounds bounds = bounds();
         if (dragging) {
             moveTo(mouseX, mouseY, bounds);
         }
         final Position anchor = anchor(bounds);
-        HUDRenderer.renderPreview(mc, new ScaledResolution(mc), preview, anchor.x, anchor.y);
+        HUDRendererReplica.render(mc, new ScaledResolution(mc), previewDank, previewHandler, Config.Legacy.hud, anchor);
 
-        final int left = anchor.x + bounds.left;
-        final int top = anchor.y + bounds.top;
-        final int right = anchor.x + bounds.right;
-        final int bottom = anchor.y + bounds.bottom;
-        final int color = dragging || bounds.contains(mouseX, mouseY, anchor) ? 0xFF55FFFF : 0x8055FFFF;
-        drawRect(left, top, right, top + 1, color);
-        drawRect(left, bottom - 1, right, bottom, color);
-        drawRect(left, top, left + 1, bottom, color);
-        drawRect(right - 1, top, right, bottom, color);
-        drawCenteredString(fontRenderer, I18n.format("dankVoid.hudEditor.title"), width / 2, 8, 0xFFFFFF);
-        drawCenteredString(fontRenderer, I18n.format("dankVoid.hudEditor.help"), width / 2, 22, 0xCCCCCC);
+        drawCenteredString(fontRenderer, I18n.format("config.dankVoid.hud.editor.title"), width / 2, 8, 0xFFFFFF);
+        drawCenteredString(fontRenderer, I18n.format("config.dankVoid.hud.editor.help"), width / 2, 22, 0xCCCCCC);
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
@@ -103,7 +102,7 @@ public final class GuiHudEditor extends GuiScreen {
     private void moveTo(final int mouseX, final int mouseY, final Bounds bounds) {
         final Position anchor = HudLayout.clamp(mouseX - dragOffsetX, mouseY - dragOffsetY,
                 width, height, bounds);
-        positions[index()] = HudLayout.relative(anchor, width, height, bounds, positions[index()]);
+        position = HudLayout.relative(anchor, width, height, bounds, position);
     }
 
     @Override
@@ -117,7 +116,7 @@ public final class GuiHudEditor extends GuiScreen {
 
     private void finishDrag() {
         if (dragging) {
-            HudLayout.save(legacy, positions[index()]);
+            Config.Hud.setPosition(Config.Legacy.hud, position.x, position.y);
             dragging = false;
         }
     }
@@ -126,14 +125,15 @@ public final class GuiHudEditor extends GuiScreen {
     protected void actionPerformed(final GuiButton button) {
         finishDrag();
         if (button.id == 0) {
-            legacy = !legacy;
-            button.displayString = I18n.format(legacy ? "dankVoid.hudEditor.legacy" : "dankVoid.hudEditor.modern");
+            final boolean legacy = !Config.Legacy.hud;
+            Config.Legacy.setHud(legacy);
+            position = HUDRendererReplica.getPosition(legacy);
+            button.displayString = getLayoutLabel();
         } else if (button.id == 1) {
-            positions[index()] = new RelativePosition(legacy ? 1D : 0.975, 1D);
-            HudLayout.save(legacy, positions[index()]);
-        } else if (button.id == 2)
-
-        {
+            final boolean legacy = Config.Legacy.hud;
+            position = new RelativePosition(legacy ? 1D : Config.Hud.DEFAULT_MODERN_X, 1D);
+            Config.Hud.setPosition(legacy, position.x, position.y);
+        } else if (button.id == 2) {
             mc.displayGuiScreen(parent);
         }
     }
