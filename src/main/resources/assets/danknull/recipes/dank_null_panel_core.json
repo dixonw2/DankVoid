@@ -1,0 +1,17 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "aaa",
+    "a a",
+    "aaa"
+  ],
+  "key": {
+    "a": {
+      "type": "forge:ore_dict",
+      "ore": "blockCoal"
+    }
+  },
+  "result": {
+    "item": "danknull:dank_null_panel_core"
+  }
+}

@@ -7,9 +7,9 @@ import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import p455w0rd.danknull.blocks.DankBlocks;
 import p455w0rd.danknull.client.render.TESRDankNullDock.DankNullDockItemRenderer;
 import p455w0rd.danknull.util.Tags;
-import p455w0rd.danknull.init.ModBlocks;
 import p455w0rd.danknull.init.ModConfig.Options;
 import p455w0rdslib.api.client.ICustomItemRenderer;
 import p455w0rdslib.api.client.IModelHolder;
@@ -23,8 +23,8 @@ public class ItemBlockDankNullDock extends ItemBlock implements IModelHolder {
     ItemLayerWrapper wrappedModel;
 
     public ItemBlockDankNullDock() {
-        super(ModBlocks.DANKNULL_DOCK);
-        setRegistryName(ModBlocks.DANKNULL_DOCK.getRegistryName());
+        super(DankBlocks.DANKNULL_DOCK);
+        setRegistryName(DankBlocks.DANKNULL_DOCK.getRegistryName());
     }
 
     public static ItemStack getDockedDankNull(final ItemStack dankDock) {

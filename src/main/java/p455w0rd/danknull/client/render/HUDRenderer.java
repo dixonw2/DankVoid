@@ -18,13 +18,13 @@ import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.api.IDankNullHandler;
 import p455w0rd.danknull.init.ModConfig;
 import p455w0rd.danknull.init.ModConfig.Options;
-import p455w0rd.danknull.init.ModItems;
 import p455w0rd.danknull.client.gui.GuiHudEditor;
 import p455w0rd.danknull.items.ItemDankNullReplica;
 import net.minecraft.init.Blocks;
 import p455w0rd.danknull.init.ModKeyBindings;
 import p455w0rd.danknull.inventory.DankNullHandler;
 import p455w0rd.danknull.inventory.cap.CapabilityDankNull;
+import p455w0rd.danknull.items.DankItems;
 import p455w0rd.danknull.items.DankNullTier;
 import p455w0rd.danknull.items.ItemDankNull;
 import p455w0rdslib.util.GuiUtils;
@@ -292,7 +292,7 @@ public class HUDRenderer {
             return ItemStack.EMPTY;
         }
         if (editorSample == null) {
-            editorSample = new ItemStack(ModItems.EMERALD_DANKNULL);
+            editorSample = new ItemStack(DankItems.EMERALD_DANKNULL);
             final IDankNullHandler handler = editorSample
                     .getCapability(CapabilityDankNull.DANK_NULL_CAPABILITY, null);
             handler.setStackInSlot(0, new ItemStack(Blocks.COBBLESTONE, 64_000));

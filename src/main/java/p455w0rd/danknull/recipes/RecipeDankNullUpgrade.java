@@ -11,7 +11,7 @@ import net.minecraftforge.common.crafting.IShapedRecipe;
 import net.minecraftforge.registries.IForgeRegistryEntry;
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.items.ItemDankNullReplica;
-import p455w0rd.danknull.init.ModItems;
+import p455w0rd.danknull.items.DankItems;
 import p455w0rd.danknull.items.ItemDankNull;
 
 /**
@@ -132,19 +132,19 @@ public class RecipeDankNullUpgrade extends IForgeRegistryEntry.Impl<IRecipe> imp
             ItemDankNull item = null;
             switch (tier) {
                 case 0:
-                    item = ModItems.LAPIS_DANKNULL;
+                    item = DankItems.LAPIS_DANKNULL;
                     break;
                 case 1:
-                    item = ModItems.IRON_DANKNULL;
+                    item = DankItems.IRON_DANKNULL;
                     break;
                 case 2:
-                    item = ModItems.GOLD_DANKNULL;
+                    item = DankItems.GOLD_DANKNULL;
                     break;
                 case 3:
-                    item = ModItems.DIAMOND_DANKNULL;
+                    item = DankItems.DIAMOND_DANKNULL;
                     break;
                 case 4:
-                    item = ModItems.EMERALD_DANKNULL;
+                    item = DankItems.EMERALD_DANKNULL;
                     break;
             }
             return new ItemStack(item);

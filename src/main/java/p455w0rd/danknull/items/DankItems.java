@@ -1,20 +1,16 @@
-package p455w0rd.danknull.init;
+package p455w0rd.danknull.items;
 
 import net.minecraft.item.Item;
 import net.minecraftforge.event.RegistryEvent;
-import p455w0rd.danknull.items.DankNullTier;
-import p455w0rd.danknull.items.ItemBlockDankNullDock;
-import p455w0rd.danknull.items.ItemDankNull;
-import p455w0rd.danknull.items.ItemDankNullPanel;
-import p455w0rd.danknull.items.ItemDankNullPanelReplica;
-import p455w0rd.danknull.items.ItemDankNullReplica;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import p455w0rd.danknull.DankNull;
 import p455w0rdslib.api.client.IModelHolder;
 import p455w0rdslib.api.client.ItemRenderingRegistry;
 
-/**
- * @author p455w0rd
- */
-public class ModItems {
+
+@EventBusSubscriber(modid = DankNull.MOD_ID)
+public class DankItems {
 
     public static final ItemDankNull REDSTONE_DANKNULL = new ItemDankNull(DankNullTier.REDSTONE);
     public static final ItemDankNull LAPIS_DANKNULL = new ItemDankNull(DankNullTier.LAPIS);
@@ -40,6 +36,7 @@ public class ModItems {
     public static final ItemDankNullReplica EMERALD_REPLICA = new ItemDankNullReplica(DankNullTier.EMERALD);
     public static final ItemDankNullReplica CREATIVE_REPLICA = new ItemDankNullReplica(DankNullTier.CREATIVE);
 
+    public static final ItemDankNullPanelCore PANEL_CORE = new ItemDankNullPanelCore();
     public static final ItemDankNullPanelReplica REDSTONE_PANEL_REPLICA = new ItemDankNullPanelReplica(
             DankNullTier.REDSTONE);
     public static final ItemDankNullPanelReplica LAPIS_PANEL_REPLICA = new ItemDankNullPanelReplica(
@@ -58,7 +55,7 @@ public class ModItems {
             REDSTONE_DANKNULL, LAPIS_DANKNULL, IRON_DANKNULL, GOLD_DANKNULL, DIAMOND_DANKNULL, EMERALD_DANKNULL, CREATIVE_DANKNULL,
             REDSTONE_PANEL, LAPIS_PANEL, IRON_PANEL, GOLD_PANEL, DIAMOND_PANEL, EMERALD_PANEL,
             REDSTONE_REPLICA, LAPIS_REPLICA, IRON_REPLICA, GOLD_REPLICA, DIAMOND_REPLICA, EMERALD_REPLICA, CREATIVE_REPLICA,
-            REDSTONE_PANEL_REPLICA, LAPIS_PANEL_REPLICA, IRON_PANEL_REPLICA, GOLD_PANEL_REPLICA, DIAMOND_PANEL_REPLICA, EMERALD_PANEL_REPLICA,
+            PANEL_CORE, REDSTONE_PANEL_REPLICA, LAPIS_PANEL_REPLICA, IRON_PANEL_REPLICA, GOLD_PANEL_REPLICA, DIAMOND_PANEL_REPLICA, EMERALD_PANEL_REPLICA,
             DANK_NULL_DOCK_ITEM
             //@formatter:on
     };
@@ -67,8 +64,9 @@ public class ModItems {
         return ITEM_ARRAY;
     }
 
-    public static void register(final RegistryEvent.Register<Item> e) {
-        e.getRegistry().registerAll(getItems());
+    @SubscribeEvent
+    public static void registerItems(final RegistryEvent.Register<Item> event) {
+        event.getRegistry().registerAll(getItems());
     }
 
     public static void registerCustomRenderedItems() {

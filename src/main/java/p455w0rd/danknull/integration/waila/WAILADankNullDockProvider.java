@@ -12,8 +12,8 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.world.World;
 import p455w0rd.danknull.api.IDankNullHandler;
+import p455w0rd.danknull.blocks.DankBlocks;
 import p455w0rd.danknull.blocks.tiles.TileDankNullDock;
-import p455w0rd.danknull.init.ModBlocks;
 import p455w0rd.danknull.integration.WAILA;
 import p455w0rd.danknull.inventory.cap.CapabilityDankNull;
 import p455w0rd.danknull.items.DankNullTier;
@@ -28,7 +28,7 @@ public class WAILADankNullDockProvider implements IWailaDataProvider {
 
     @Override
     public ItemStack getWailaStack(final IWailaDataAccessor accessor, final IWailaConfigHandler config) {
-        final ItemStack stack = new ItemStack(ModBlocks.DANKNULL_DOCK);
+        final ItemStack stack = new ItemStack(DankBlocks.DANKNULL_DOCK);
         final TileEntity tile = accessor.getTileEntity();
         if (tile instanceof TileDankNullDock) {
             final TileDankNullDock te = (TileDankNullDock) tile;

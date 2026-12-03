@@ -1,14 +1,17 @@
-package p455w0rd.danknull.init;
+package p455w0rd.danknull.blocks;
 
 import net.minecraft.block.Block;
 import net.minecraftforge.event.RegistryEvent;
-import p455w0rd.danknull.blocks.BlockDankNullDock;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import p455w0rd.danknull.DankNull;
 import p455w0rdslib.api.client.IModelHolder;
 
 /**
  * @author p455w0rd
  */
-public class ModBlocks {
+@EventBusSubscriber(modid = DankNull.MOD_ID)
+public class DankBlocks {
 
     public static final BlockDankNullDock DANKNULL_DOCK = new BlockDankNullDock();
     private static final Block[] BLOCK_ARRAY = new Block[]{
@@ -27,8 +30,9 @@ public class ModBlocks {
         return BLOCK_ARRAY;
     }
 
-    public static void register(final RegistryEvent.Register<Block> e) {
-        e.getRegistry().registerAll(getBlocks());
+    @SubscribeEvent
+    public static void registerBlocks(final RegistryEvent.Register<Block> event) {
+        event.getRegistry().registerAll(getBlocks());
     }
 
 }

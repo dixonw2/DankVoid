@@ -25,13 +25,13 @@ import net.minecraft.item.ItemStack;
 // import net.minecraft.util.text.translation.I18n;
 import net.minecraft.client.resources.I18n;
 import p455w0rd.danknull.DankNull;
+import p455w0rd.danknull.blocks.DankBlocks;
 import p455w0rd.danknull.items.ItemDankNullReplica;
 import p455w0rd.danknull.container.ContainerDankNullItem;
-import p455w0rd.danknull.init.ModBlocks;
-import p455w0rd.danknull.init.ModItems;
 import p455w0rd.danknull.integration.jei.DankNullUpgradeWrapper;
 import p455w0rd.danknull.integration.jei.PacketVanllaRecipeTransfer;
 import p455w0rd.danknull.inventory.PlayerSlot;
+import p455w0rd.danknull.items.DankItems;
 import p455w0rd.danknull.items.ItemDankNull;
 import p455w0rd.danknull.recipes.RecipeDankNullUpgrade;
 import p455w0rdslib.LibGlobals.Mods;
@@ -84,19 +84,19 @@ public class JEI implements IModPlugin {
     public void register(@Nonnull final IModRegistry registry) {
         blacklist = registry.getJeiHelpers().getIngredientBlacklist();
 
-        // blacklistItem(new ItemStack(ModItems.DANK_NULL_HOLDER, 1,
+        // blacklistItem(new ItemStack(DankItems.DANK_NULL_HOLDER, 1,
         // OreDictionary.WILDCARD_VALUE));
 
         final List<ItemStack> dankNulls = new ArrayList<>();
         dankNulls.addAll(Arrays.asList(
-                new ItemStack(ModItems.REDSTONE_DANKNULL),
-                new ItemStack(ModItems.LAPIS_DANKNULL),
-                new ItemStack(ModItems.IRON_DANKNULL),
-                new ItemStack(ModItems.GOLD_DANKNULL),
-                new ItemStack(ModItems.DIAMOND_DANKNULL),
-                new ItemStack(ModItems.EMERALD_DANKNULL)));
+                new ItemStack(DankItems.REDSTONE_DANKNULL),
+                new ItemStack(DankItems.LAPIS_DANKNULL),
+                new ItemStack(DankItems.IRON_DANKNULL),
+                new ItemStack(DankItems.GOLD_DANKNULL),
+                new ItemStack(DankItems.DIAMOND_DANKNULL),
+                new ItemStack(DankItems.EMERALD_DANKNULL)));
         registry.addIngredientInfo(dankNulls, VanillaTypes.ITEM, "jei.danknull.desc");
-        registry.addIngredientInfo(new ItemStack(ModBlocks.DANKNULL_DOCK), VanillaTypes.ITEM, "jei.danknull_dock.desc");
+        registry.addIngredientInfo(new ItemStack(DankBlocks.DANKNULL_DOCK), VanillaTypes.ITEM, "jei.danknull_dock.desc");
         registry.handleRecipes(RecipeDankNullUpgrade.class,
                 recipe -> new DankNullUpgradeWrapper(registry.getJeiHelpers(), recipe),
                 VanillaRecipeCategoryUid.CRAFTING);

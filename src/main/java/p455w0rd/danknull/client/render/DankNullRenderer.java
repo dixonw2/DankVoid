@@ -16,8 +16,8 @@ import net.minecraft.init.Items;
 import net.minecraft.item.*;
 import net.minecraftforge.client.ForgeHooksClient;
 import p455w0rd.danknull.api.IDankNullHandler;
+import p455w0rd.danknull.blocks.DankBlocks;
 import p455w0rd.danknull.common.ModConstants;
-import p455w0rd.danknull.init.ModBlocks;
 import p455w0rd.danknull.init.ModConfig.Options;
 import p455w0rd.danknull.inventory.cap.CapabilityDankNull;
 import p455w0rd.danknull.items.ItemDankNull;
@@ -177,7 +177,7 @@ public class DankNullRenderer extends TileEntityItemStackRenderer implements ICu
                         GlStateManager.translate(-0.2D, -0.2D, -0.5D);
                     }
                     if (containedItemModel.isBuiltInRenderer()) {
-                        if (containedStack.getItem() == Item.getItemFromBlock(ModBlocks.DANKNULL_DOCK)) {
+                        if (containedStack.getItem() == Item.getItemFromBlock(DankBlocks.DANKNULL_DOCK)) {
                             GlStateManager.translate(0.0D, 1.0D, 0.0D);
                             GlStateManager.rotate(ModConstants.TIME, 1.0F, ModConstants.TIME, 1.0F);
                         } else if (containedStack.getItem() instanceof ItemDankNullPanel) {

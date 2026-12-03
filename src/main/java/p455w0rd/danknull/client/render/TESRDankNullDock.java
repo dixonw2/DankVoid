@@ -16,9 +16,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import p455w0rd.danknull.blocks.DankBlocks;
 import p455w0rd.danknull.blocks.tiles.TileDankNullDock;
 import p455w0rd.danknull.util.Tags;
-import p455w0rd.danknull.init.ModBlocks;
 import p455w0rdslib.api.client.ICustomItemRenderer;
 import p455w0rdslib.api.client.ItemLayerWrapper;
 
@@ -96,7 +96,7 @@ public class TESRDankNullDock extends TileEntitySpecialRenderer<TileDankNullDock
         @Override
         public void renderByItem(@Nonnull final ItemStack stack, final float partialTicks) {
             final BlockRendererDispatcher brd = Minecraft.getMinecraft().getBlockRendererDispatcher();
-            final IBlockState state = ModBlocks.DANKNULL_DOCK.getDefaultState();
+            final IBlockState state = DankBlocks.DANKNULL_DOCK.getDefaultState();
             final World world = Minecraft.getMinecraft().world;
             GlStateManager.pushMatrix();
             GlStateManager.disableLighting();

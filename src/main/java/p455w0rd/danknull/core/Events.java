@@ -1,7 +1,6 @@
 package p455w0rd.danknull.core;
 
 import com.google.common.collect.ImmutableList;
-import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
@@ -14,7 +13,6 @@ import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.text.TextComponentTranslation;
@@ -50,23 +48,22 @@ import org.lwjgl.input.Mouse;
 
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.api.IDankNullHandler;
+import p455w0rd.danknull.blocks.DankBlocks;
 import p455w0rd.danknull.client.gui.GuiDankNull;
 import p455w0rd.danknull.client.gui.GuiDankNullReplica;
 import p455w0rd.danknull.client.render.HUDRenderer;
 import p455w0rd.danknull.common.ModConstants;
 import p455w0rd.danknull.core.config.Config;
-import p455w0rd.danknull.init.ModBlocks;
 import p455w0rd.danknull.init.ModConfig;
-import p455w0rd.danknull.init.ModItems;
 import p455w0rd.danknull.init.ModKeyBindings;
 import p455w0rd.danknull.init.ModNetworking;
-import p455w0rd.danknull.init.ModRecipes;
 import p455w0rd.danknull.items.ItemDankNullReplica;
 import p455w0rd.danknull.inventory.PlayerSlot;
 import p455w0rd.danknull.inventory.DankNullHandler;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 import p455w0rd.danknull.inventory.cap.CapabilityDankNull;
 import p455w0rd.danknull.inventory.slot.SlotDankNull;
+import p455w0rd.danknull.items.DankItems;
 import p455w0rd.danknull.items.ItemDankNull;
 import p455w0rd.danknull.items.ItemDankNullPanelReplica;
 import p455w0rd.danknull.network.PacketChangeMode;
@@ -82,33 +79,16 @@ public class Events {
 
     // TODO: Inspect
     @SubscribeEvent
-    public static void onRecipeRegistryReady(final RegistryEvent.Register<IRecipe> event) {
-        ModRecipes.register(event);
-    }
-
-    // TODO: Inspect
-    @SubscribeEvent
-    public static void onBlockRegistryReady(final RegistryEvent.Register<Block> event) {
-        ModBlocks.register(event);
-    }
-
-    // TODO: Inspect
-    @SubscribeEvent
-    public static void onItemRegistryReady(final RegistryEvent.Register<Item> event) {
-        ModItems.register(event);
-    }
-
-    // TODO: Inspect
-    @SubscribeEvent
     @SideOnly(Side.CLIENT)
     public static void onModelRegister(final ModelRegistryEvent event) {
-        ModBlocks.registerModels();
+        DankBlocks.registerModels();
 
         // TODO: Remove these after actual proper registering. Added 11/9/2026 6:51pm as
         // a temp bandaid for models for replicas
-        for (final Item item : ModItems.getItems()) {
+        for (final Item item : DankItems.getItems()) {
             if (item instanceof ItemDankNullReplica
-                    || item instanceof ItemDankNullPanelReplica) {
+                    || item instanceof ItemDankNullPanelReplica
+                    || item == DankItems.PANEL_CORE) {
                 ModelLoader.setCustomModelResourceLocation(
                         item,
                         0,
@@ -254,9 +234,9 @@ public class Events {
             final String regPath = mapping.key.getPath();
             if (modId.equals(DankNull.MOD_ID)) {
                 if (regPath.equals("dank_null")) {
-                    mapping.remap(ModItems.REDSTONE_DANKNULL);
+                    mapping.remap(DankItems.REDSTONE_DANKNULL);
                 } else if (regPath.equals("dank_null_panel")) {
-                    mapping.remap(ModItems.REDSTONE_PANEL);
+                    mapping.remap(DankItems.REDSTONE_PANEL);
                 }
             }
         }

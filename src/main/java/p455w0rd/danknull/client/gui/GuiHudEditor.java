@@ -14,13 +14,13 @@ import p455w0rd.danknull.client.render.HudLayout.Bounds;
 import p455w0rd.danknull.client.render.HudLayout.Position;
 import p455w0rd.danknull.client.render.HudLayout.RelativePosition;
 import p455w0rd.danknull.core.config.Config;
-import p455w0rd.danknull.init.ModItems;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
+import p455w0rd.danknull.items.DankItems;
 import p455w0rd.danknull.items.ItemDankNullReplica;
 
 public final class GuiHudEditor extends GuiScreen {
     private final GuiScreen parent;
-    private final ItemStack previewDank = new ItemStack(ModItems.EMERALD_REPLICA);
+    private final ItemStack previewDank = new ItemStack(DankItems.EMERALD_REPLICA);
     private final DankNullReplicaHandler previewHandler = ItemDankNullReplica.getHandler(this.previewDank);
     private RelativePosition position;
     private boolean dragging;

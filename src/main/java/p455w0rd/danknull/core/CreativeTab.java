@@ -5,7 +5,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import p455w0rd.danknull.DankNull;
-import p455w0rd.danknull.init.ModItems;
+import p455w0rd.danknull.items.DankItems;
 
 public class CreativeTab extends CreativeTabs {
 
@@ -18,6 +18,6 @@ public class CreativeTab extends CreativeTabs {
     @Override
     @SideOnly(Side.CLIENT)
     public ItemStack createIcon() {
-        return new ItemStack(ModItems.CREATIVE_DANKNULL);
+        return new ItemStack(DankItems.CREATIVE_DANKNULL);
     }
 }

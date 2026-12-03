@@ -39,8 +39,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.core.config.Config;
-import p455w0rd.danknull.init.ModItems;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
+import p455w0rd.danknull.items.DankItems;
 import p455w0rd.danknull.items.DankNullTier;
 import p455w0rd.danknull.items.ItemDankNullPanelReplica;
 import p455w0rd.danknull.items.ItemDankNullReplica;
@@ -77,7 +77,7 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
 
     @SubscribeEvent
     public static void onModelBake(final ModelBakeEvent event) {
-        for (final Item item : ModItems.getItems()) {
+        for (final Item item : DankItems.getItems()) {
             if (item instanceof ItemDankNullReplica) {
                 registerRenderer(event, item, ((ItemDankNullReplica) item).tier);
             } else if (item instanceof ItemDankNullPanelReplica) {

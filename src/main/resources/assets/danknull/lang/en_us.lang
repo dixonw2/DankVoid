@@ -200,12 +200,14 @@ item.dankVoid.dankDiamond.name=/dank/null/Mk. V
 item.dankVoid.dankEmerald.name=/dank/null/Mk. VI
 item.dankVoid.dankCreative.name=/dank/null/Mk. XLII
 
-item.dankVoid.panelRedstone.name=Redstone /dank/null/ Panel
-item.dankVoid.panelLapis.name=Lapis /dank/null/ Panel
-item.dankVoid.panelIron.name=Iron /dank/null/ Panel
-item.dankVoid.panelGold.name=Gold /dank/null/ Panel
-item.dankVoid.panelDiamond.name=Diamond /dank/null/ Panel
-item.dankVoid.panelEmerald.name=Emerald /dank/null/ Panel
+item.dankVoid.panelRedstone.name=Redstone /dank/null Panel
+item.dankVoid.panelLapis.name=Lapis /dank/null Panel
+item.dankVoid.panelIron.name=Iron /dank/null Panel
+item.dankVoid.panelGold.name=Gold /dank/null Panel
+item.dankVoid.panelDiamond.name=Diamond /dank/null Panel
+item.dankVoid.panelEmerald.name=Emerald /dank/null Panel
+
+item.dankVoid.panelCore.name=/dank/null Panel Core
 
 
 ##### KeyBindings #####

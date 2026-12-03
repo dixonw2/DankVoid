@@ -12,9 +12,9 @@ import p455w0rd.danknull.api.IDankNullHandler;
 import p455w0rd.danknull.client.KeyBindingsReplica;
 import p455w0rd.danknull.client.gui.GuiDankNull;
 import p455w0rd.danknull.init.ModIntegration;
-import p455w0rd.danknull.init.ModItems;
 import p455w0rd.danknull.init.ModKeyBindings;
 import p455w0rd.danknull.inventory.DankNullHandler;
+import p455w0rd.danknull.items.DankItems;
 
 public class ClientProxy extends CommonProxy {
 
@@ -29,7 +29,7 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void preInit(final FMLPreInitializationEvent e) {
         super.preInit(e);
-        ModItems.registerCustomRenderedItems();
+        DankItems.registerCustomRenderedItems();
         ModKeyBindings.register();
         KeyBindingsReplica.register();
     }

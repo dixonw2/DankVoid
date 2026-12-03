@@ -27,10 +27,10 @@ import org.apache.commons.lang3.StringUtils;
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.api.DankNullItemModes.ItemExtractionMode;
 import p455w0rd.danknull.api.IDankNullHandler;
+import p455w0rd.danknull.blocks.DankBlocks;
 import p455w0rd.danknull.blocks.tiles.TileDankNullDock;
 import p455w0rd.danknull.util.Tags;
 import p455w0rd.danknull.items.ItemDankNullReplica;
-import p455w0rd.danknull.init.ModBlocks;
 import p455w0rd.danknull.init.ModConfig.Options;
 import p455w0rd.danknull.inventory.cap.CapabilityDankNull;
 import p455w0rd.danknull.items.ItemDankNull;
@@ -86,7 +86,7 @@ public class TOP {
             final TileEntity tile = world.getTileEntity(pos);
             if (tile instanceof TileDankNullDock) {
                 final TileDankNullDock dankDock = (TileDankNullDock) tile;
-                final ItemStack stack = new ItemStack(ModBlocks.DANKNULL_DOCK);
+                final ItemStack stack = new ItemStack(DankBlocks.DANKNULL_DOCK);
                 if (tile instanceof TileDankNullDock) {
                     final TileDankNullDock te = (TileDankNullDock) tile;
                     stack.setTagInfo(Tags.BLOCK_ENTITY_TAG, te.writeToNBT(new NBTTagCompound()));

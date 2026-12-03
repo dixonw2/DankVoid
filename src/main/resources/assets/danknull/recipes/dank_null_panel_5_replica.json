@@ -1,0 +1,24 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "aba",
+    "bcb",
+    "aba"
+  ],
+  "key": {
+    "a": {
+      "type": "forge:ore_dict",
+      "ore": "blockEmerald"
+    },
+    "b": {
+      "type": "forge:ore_dict",
+      "ore": "paneGlassLime"
+    },
+    "c": {
+      "item": "danknull:dank_null_panel_core"
+    }
+  },
+  "result": {
+    "item": "danknull:dank_null_panel_5_replica"
+  }
+}
