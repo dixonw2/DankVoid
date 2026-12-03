@@ -712,10 +712,12 @@ public class GuiDankNullReplica extends GuiContainer
         final KeyBinding sortAction = KeyBindingsReplica.SORT_ACTION;
         final List<String> tips = new ArrayList<>();
         if (placeable) {
-            tips.add(getLegacyModeText("tooltip.dankVoid.legacy.placement", handler.getPlacementMode(stack)));
+            tips.add(DankNullReplicaToolTip.getLegacyModeText("tooltip.dankVoid.legacy.placement",
+                    handler.getPlacementMode(stack)));
         }
         tips.addAll(oreDictTips);
-        tips.add(getLegacyModeText("tooltip.dankVoid.legacy.extraction", handler.getExtractionMode(stack)));
+        tips.add(DankNullReplicaToolTip.getLegacyModeText("tooltip.dankVoid.legacy.extraction",
+                handler.getExtractionMode(stack)));
         tips.add(I18n.format("tooltip.dankVoid.legacy.autoSort", getToggleState(handler.getAutoSort())));
         tips.add(I18n.format("tooltip.dankVoid.header.sortMode",
                 I18n.format(handler.getSortMode().getTranslationKey())));
@@ -737,16 +739,6 @@ public class GuiDankNullReplica extends GuiContainer
         tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.autoSort",
                 getAutoSortShortcut(sortAction, KeyBindingsReplica.SORT, "tooltip.dankVoid.legacy.hint.plusKeys")));
         return tips;
-    }
-
-    private static String getLegacyModeText(final String key, final ItemMode mode) {
-        if (mode == ItemMode.ALL) {
-            return I18n.format(key + ".all");
-        }
-        if (mode == ItemMode.NONE) {
-            return I18n.format(key + ".none");
-        }
-        return I18n.format(key + ".partial", mode.getKeepCount());
     }
 
     private static String getLegacyHint(final String key, final KeyBinding binding) {

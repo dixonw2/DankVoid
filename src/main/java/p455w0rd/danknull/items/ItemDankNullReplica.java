@@ -19,13 +19,18 @@ import net.minecraftforge.common.IRarity;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.items.CapabilityItemHandler;
+import net.minecraftforge.items.IItemHandler;
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.client.gui.DankNullReplicaToolTip;
 import p455w0rd.danknull.core.CreativeTab;
 import p455w0rd.danknull.core.config.Config;
+import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 import p455w0rd.danknull.inventory.cap.DankNullReplicaCapabilityProvider;
 
 public class ItemDankNullReplica extends Item {
+
+    public static final int OFFHAND_SLOT = 40;
 
     public final DankNullTier tier;
 
@@ -39,6 +44,15 @@ public class ItemDankNullReplica extends Item {
 
     public static boolean isItemDankNull(final ItemStack stack) {
         return stack.getItem() instanceof ItemDankNull;
+    }
+
+    @Nullable
+    public static DankNullReplicaHandler getHandler(final ItemStack stack) {
+        if (!(stack.getItem() instanceof ItemDankNullReplica)) {
+            return null;
+        }
+        final IItemHandler handler = stack.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, null);
+        return handler instanceof DankNullReplicaHandler ? (DankNullReplicaHandler) handler : null;
     }
 
     @Override
@@ -75,10 +89,9 @@ public class ItemDankNullReplica extends Item {
         final ItemStack stack = player.getHeldItem(hand);
 
         if (!world.isRemote) {
-            // slot 40 is the offhand
             final int inventorySlot = hand == EnumHand.MAIN_HAND
                     ? player.inventory.currentItem
-                    : 40;
+                    : OFFHAND_SLOT;
 
             // TODO: Change from hardcoded 2
             player.openGui(DankNull.instance, 2,

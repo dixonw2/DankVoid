@@ -104,6 +104,18 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         return this.selected;
     }
 
+    public int getNextSelectedSlot(final boolean forward) {
+        final int slots = this.getSlots();
+        final int start = this.selected >= 0 && this.selected < slots ? this.selected : forward ? -1 : 0;
+        for (int offset = 1; offset <= slots; offset++) {
+            final int slot = Math.floorMod(start + (forward ? offset : -offset), slots);
+            if (!this.getSlotItem(slot).isEmpty()) {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
     public void setSelected(int value) {
         if (this.selected != value && value >= 0 && value < this.getSlots()) {
             this.selected = value;
@@ -470,13 +482,19 @@ public class DankNullReplicaHandler extends ItemStackHandler {
             return extracted;
         }
 
-        this.stacks.set(slot, ItemHandlerHelper.copyStackWithSize(stored, remaining));
-        if (remaining == 0) {
+        this.autoSortPending = this.autoSort && deferSort;
+        this.setStackInSlot(slot, ItemHandlerHelper.copyStackWithSize(stored, remaining));
+        return extracted;
+    }
+
+    @Override
+    public void setStackInSlot(final int slot, final ItemStack stack) {
+        final ItemStack stored = this.getStackInSlot(slot);
+        final boolean empty = stack.isEmpty();
+        if (empty && !stored.isEmpty()) {
             this.ghosts.set(slot, ItemHandlerHelper.copyStackWithSize(stored, 1));
         }
-        this.autoSortPending = this.autoSort && deferSort;
-        this.onContentsChanged(slot);
-        return extracted;
+        super.setStackInSlot(slot, empty ? ItemStack.EMPTY : stack);
     }
 
     @Override

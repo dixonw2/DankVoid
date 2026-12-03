@@ -133,6 +133,7 @@ public final class Config {
 
         private static String displayName = DEFAULT_DISPLAY_NAME;
         public static boolean toolTips;
+        public static boolean hud;
         public static boolean itemGlint;
         public static boolean itemGlintSlow;
 
@@ -408,6 +409,9 @@ public final class Config {
         Legacy.toolTips = config.getBoolean("tooltips", Legacy.CATEGORY, false,
                 "Use the old /dank/null-style tooltips",
                 "config.dankVoid.legacy.tooltips");
+        Legacy.hud = config.getBoolean("hud", Legacy.CATEGORY, false,
+                "Use the original /dank/null HUD layout",
+                "config.dankVoid.legacy.hud");
         Legacy.itemGlint = config.getBoolean("glint", Legacy.CATEGORY, false,
                 "Show the enchantment glint on Dank items",
                 "config.dankVoid.legacy.glint");

@@ -30,6 +30,7 @@ import net.minecraftforge.items.IItemHandler;
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.client.render.StackCountRenderer;
 import p455w0rd.danknull.core.config.Config;
+import p455w0rd.danknull.inventory.DankNullReplicaHandler.ItemMode;
 import p455w0rd.danknull.items.ItemDankNullReplica;
 
 @Mod.EventBusSubscriber(modid = DankNull.MOD_ID, value = Side.CLIENT)
@@ -48,6 +49,16 @@ public final class DankNullReplicaToolTip {
     private static final int ITEM_Z_LEVEL = 400;
     // Invisible formatting identifies the space reserved for the preview
     private static final String PREVIEW_MARKER = "\u00a7r\u00a7r";
+
+    public static String getLegacyModeText(final String key, final ItemMode mode) {
+        if (mode == ItemMode.ALL) {
+            return I18n.format(key + ".all");
+        }
+        if (mode == ItemMode.NONE) {
+            return I18n.format(key + ".none");
+        }
+        return I18n.format(key + ".partial", mode.getKeepCount());
+    }
 
     @SubscribeEvent
     public static void onToolTipColor(final RenderTooltipEvent.Color event) {
