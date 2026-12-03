@@ -1,3 +1,6 @@
 {
-  "parent": "danknull:item/dank_null_1"
+  "parent": "danknull:item/dank_null_replica",
+  "textures": {
+    "1": "danknull:items/danknull/glass_lapis"
+  }
 }

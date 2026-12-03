@@ -34,5 +34,8 @@ THE CONFIG FILE HAS BEEN OVERHAULED! DELETE AND RECREATE IT.
 - [WIP] Add better localization _support_
   - [WIP] Still needs proper language files
 - Change the selected color in the emerald dank to yellow to be more colorblindness friendly
+- The framerate of the selected item rendered while the dank is held is no longer capped at 20 FPS
 
 ## Bug Fixes
+
+- Glass pane Z fights with the frame of the model while looking in F5

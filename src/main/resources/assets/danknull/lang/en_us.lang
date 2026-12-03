@@ -53,7 +53,7 @@ config.dankVoid.tooltips.visibility.ghost.tooltip=Customize Ghost Item tooltips
 
 config.dankVoid.legacy.displayName=Display Name
 config.dankVoid.legacy.displayName.tooltip=Choose the display name for Dank items
-config.dankVoid.legacy.glint=Glint
+config.dankVoid.legacy.glint=Show Glint
 config.dankVoid.legacy.glint.tooltip=Show the enchantment glint on Dank items
 config.dankVoid.legacy.glint.slow=Slow Glint
 config.dankVoid.legacy.glint.slow.tooltip=Slow the enchantment glint
