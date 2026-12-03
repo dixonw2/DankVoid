@@ -4,6 +4,7 @@
 
 # Categories
 
+config.dankVoid.misc=Misc
 config.dankVoid.legacy=Legacy
 config.dankVoid.legacy.tooltip=Toggle settings related to the original mod
 
@@ -48,6 +49,11 @@ config.dankVoid.tooltips.visibility.selection=Selection
 config.dankVoid.tooltips.visibility.selection.tooltip=Customize Selection tooltips
 config.dankVoid.tooltips.visibility.ghost=Ghost Items
 config.dankVoid.tooltips.visibility.ghost.tooltip=Customize Ghost Item tooltips
+
+# Misc
+
+config.dankVoid.misc.sneakClickOpening=Sneak-Click Opening
+config.dankVoid.misc.sneakClickOpening.tooltip=Open held Danks by sneaking and right-clicking
 
 # Legacy
 
@@ -192,9 +198,13 @@ key.dankVoid.extractAction=Extract Action
 key.dankVoid.placeAction=Place Action
 key.dankVoid.oreDictAction=Ore Dictionary Action
 key.dankVoid.selectAction=Select Action
+key.dankVoid.pickBlock=Pick Block from Dank
+key.dankVoid.toggleSneakClickOpening=Toggle Sneak-Click Opening
 key.dankVoid.sort=Sort Dank
 key.dankVoid.sortAction=Sort Action
 key.dankVoid.reorder=Reorder Dank Slots
+
+message.dankVoid.sneakClickOpening=Sneak-Click Opening: %s
 
 ##### Tooltips #####
 
@@ -264,8 +274,8 @@ tooltip.dankVoid.value.unbound=Unbound
 tooltip.dankVoid.value.drag=Drag
 
 hud.dankVoid.legacy.selectedItem=Selected Item: %s
-hud.dankVoid.legacy.open=Right-click to open (CHANGE DIS)
-hud.dankVoid.legacy.oreDictUnavailable=Item has no Ore Dictionary conversions
+hud.dankVoid.legacy.open=Sneak + Right-click to open (CHANGE DIS)
+hud.dankVoid.legacy.oreDictUnavailable=Item has no Ore Dictionary conversions (TEST DIS)
 
 # DEPRECATED LISTINGS
 

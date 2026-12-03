@@ -125,6 +125,20 @@ public final class Config {
         }
     }
 
+    public static final class Misc {
+        public static final String CATEGORY = Configuration.CATEGORY_CLIENT
+                + Configuration.CATEGORY_SPLITTER + "misc";
+        private static final String SNEAK_CLICK_OPENING = "sneakClickOpening";
+
+        public static boolean sneakClickOpening;
+
+        public static void setSneakClickOpening(final boolean enabled) {
+            sneakClickOpening = enabled;
+            config.getCategory(CATEGORY).get(SNEAK_CLICK_OPENING).set(enabled);
+            config.save();
+        }
+    }
+
     public static final class Legacy {
         public static final String CATEGORY = Configuration.CATEGORY_CLIENT
                 + Configuration.CATEGORY_SPLITTER + "legacy";
@@ -327,6 +341,7 @@ public final class Config {
             }
         }
 
+        config.setCategoryLanguageKey(Misc.CATEGORY, "config.dankVoid.misc");
         config.setCategoryLanguageKey(Legacy.CATEGORY, "config.dankVoid.legacy");
         config.setCategoryLanguageKey(ToolTips.CATEGORY, "config.dankVoid.tooltips");
         config.setCategoryLanguageKey(ToolTips.Formatting.CATEGORY, "config.dankVoid.tooltips.formatting");
@@ -392,16 +407,10 @@ public final class Config {
     public static void sync() {
         // #region Client
 
+        Misc.sneakClickOpening = config.getBoolean(Misc.SNEAK_CLICK_OPENING, Misc.CATEGORY, true,
+                "Open held Danks by sneaking and right-clicking", "config.dankVoid.misc.sneakClickOpening");
+
         // #region Legacy
-        // final Property displayName = config.get(Legacy.CATEGORY, "displayName",
-        // Legacy.DEFAULT_DISPLAY_NAME,
-        // "Choose the display name for Dank items and the Dank GUI");
-        // displayName.setValidValues(Legacy.DISPLAY_NAMES);
-        // displayName.setLanguageKey("config.dankVoid.legacy.displayName");
-        // if (!Arrays.asList(Legacy.DISPLAY_NAMES).contains(displayName.getString())) {
-        // displayName.set(Legacy.DEFAULT_DISPLAY_NAME);
-        // }
-        // Legacy.displayName = displayName.getString();
         Legacy.displayName = config.getString("displayName", Legacy.CATEGORY,
                 Legacy.DEFAULT_DISPLAY_NAME,
                 "Choose the display name for Dank items",

@@ -1,10 +1,13 @@
 package p455w0rd.danknull.client.render;
 
+import java.nio.FloatBuffer;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.vecmath.Matrix4f;
 
 import org.apache.commons.lang3.tuple.Pair;
+import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
 
@@ -46,14 +49,30 @@ import p455w0rd.danknull.items.ItemDankNullReplica;
 public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
     private static final int ROTATION_PERIOD_MILLIS = 12000;
     private static final int GHOST_ALPHA = 160;
+    private static final FloatBuffer MODEL_VIEW = BufferUtils.createFloatBuffer(16);
+    private static final String GLASS_TEXTURE_PREFIX = DankNull.MOD_ID + ":items/danknull/glass_";
 
     private final IBakedModel model;
     private final DankNullTier tier;
+    private final List<BakedQuad> frame = new ArrayList<>();
+    private final List<BakedQuad> glass = new ArrayList<>();
     private TransformType transform = TransformType.NONE;
 
-    private DankNullReplicaRenderer(final IBakedModel model, final DankNullTier tier) {
+    private DankNullReplicaRenderer(final IBakedModel model, final DankNullTier tier, final boolean dank) {
         this.model = model;
         this.tier = tier;
+        if (dank) {
+            for (final EnumFacing face : EnumFacing.VALUES) {
+                this.splitCageQuads(model.getQuads(null, face, 0L));
+            }
+            this.splitCageQuads(model.getQuads(null, null, 0L));
+        }
+    }
+
+    private void splitCageQuads(final List<BakedQuad> quads) {
+        for (final BakedQuad quad : quads) {
+            (quad.getSprite().getIconName().startsWith(GLASS_TEXTURE_PREFIX) ? this.glass : this.frame).add(quad);
+        }
     }
 
     @SubscribeEvent
@@ -74,8 +93,8 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
             return;
         }
 
-        final DankNullReplicaRenderer renderer = new DankNullReplicaRenderer(model, tier);
         final boolean dank = item instanceof ItemDankNullReplica;
+        final DankNullReplicaRenderer renderer = new DankNullReplicaRenderer(model, tier, dank);
         item.setTileEntityItemStackRenderer(renderer);
         event.getModelRegistry().putObject(location, new BakedModelWrapper<IBakedModel>(model) {
             @Override
@@ -96,9 +115,10 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
         final TransformType perspective = this.transform;
         this.transform = TransformType.NONE;
         if (isHeld(perspective)) {
-            drawSelectedItem(stack, isFirstPerson(perspective));
+            this.drawHeldModel(stack, isFirstPerson(perspective));
+        } else {
+            RenderModel.render(this.model, stack);
         }
-        RenderModel.render(this.model, stack);
         if (Config.Legacy.itemGlint) {
             GlintEffectRenderer.apply(this.model, this.tier.ordinal(), Config.Legacy.itemGlintSlow ? 9000L : 3000L);
         }
@@ -113,23 +133,66 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
                 || transform == TransformType.THIRD_PERSON_RIGHT_HAND;
     }
 
-    private static void drawSelectedItem(final ItemStack dank, final boolean firstPerson) {
+    private void drawHeldModel(final ItemStack dank, final boolean firstPerson) {
         final DankNullReplicaHandler handler = ItemDankNullReplica.getHandler(dank);
-        if (handler == null) {
-            return;
+        if (handler != null) {
+            final int slot = handler.getSelected();
+            if (slot >= 0 && slot < handler.getSlots()) {
+                final ItemStack selected = handler.getSlotItem(slot);
+                if (!selected.isEmpty()) {
+                    final boolean ghost = handler.getStackInSlot(slot).isEmpty();
+                    if (ghost && !this.glass.isEmpty()) {
+                        this.drawCageWithGhost(dank, selected, firstPerson);
+                        return;
+                    }
+                    drawSelectedItem(selected, ghost, firstPerson);
+                }
+            }
         }
-        final int slot = handler.getSelected();
-        if (slot < 0 || slot >= handler.getSlots()) {
-            return;
-        }
-        final ItemStack selected = handler.getSlotItem(slot);
-        if (selected.isEmpty()) {
+        RenderModel.render(this.model, dank);
+    }
+
+    private void drawCageWithGhost(final ItemStack dank, final ItemStack ghost, final boolean firstPerson) {
+        MODEL_VIEW.clear();
+        GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, MODEL_VIEW);
+        final org.lwjgl.util.vector.Matrix4f view = new org.lwjgl.util.vector.Matrix4f();
+        view.load(MODEL_VIEW);
+        if (view.invert() == null) {
+            drawSelectedItem(ghost, true, firstPerson);
+            RenderModel.render(this.model, dank);
             return;
         }
 
+        final Tessellator tessellator = Tessellator.getInstance();
+        final BufferBuilder buffer = tessellator.getBuffer();
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
+        RenderModel.renderQuads(buffer, this.frame, -1, dank);
+        this.drawGlassQuads(buffer, view.m30, view.m32, false);
+        tessellator.draw();
+
+        drawSelectedItem(ghost, true, firstPerson);
+
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
+        this.drawGlassQuads(buffer, view.m30, view.m32, true);
+        tessellator.draw();
+    }
+
+    private void drawGlassQuads(final BufferBuilder buffer, final float eyeX, final float eyeZ,
+            final boolean foreground) {
+        for (final BakedQuad quad : this.glass) {
+            final boolean xAxis = quad.getFace().getAxis() == EnumFacing.Axis.X;
+            final float plane = Float.intBitsToFloat(quad.getVertexData()[xAxis ? 0 : 2]);
+            final float eye = xAxis ? eyeX : eyeZ;
+            final boolean inFrontOfGhost = plane < 0.5F ? eye < plane : eye > plane;
+            if (inFrontOfGhost == foreground) {
+                LightUtil.renderQuadColor(buffer, quad, -1);
+            }
+        }
+    }
+
+    private static void drawSelectedItem(final ItemStack selected, final boolean ghost, final boolean firstPerson) {
         final Minecraft mc = Minecraft.getMinecraft();
         final RenderItem renderItem = mc.getRenderItem();
-        final boolean ghost = handler.getStackInSlot(slot).isEmpty();
         final Item item = selected.getItem();
         final boolean block = item instanceof ItemBlock && !(((ItemBlock) item).getBlock() instanceof BlockTorch);
         final float scale = block ? 0.4F : 0.5F;

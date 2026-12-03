@@ -104,6 +104,10 @@ public class ContainerDankNullReplica extends Container {
         return this.handler;
     }
 
+    public int getInventorySlot() {
+        return this.inventorySlot;
+    }
+
     public void transferMatchingToPlayer(final ItemStack stack) {
         final ItemStack matching = stack.copy();
         boolean transferred = false;

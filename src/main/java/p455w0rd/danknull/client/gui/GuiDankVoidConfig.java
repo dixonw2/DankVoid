@@ -35,6 +35,7 @@ public class GuiDankVoidConfig extends GuiConfig {
             }
         }
         final List<IConfigElement> elements = new ArrayList<>();
+        elements.add(new ConfigElement(config.getCategory(Config.Misc.CATEGORY)));
         elements.add(new ConfigElement(config.getCategory(Config.Legacy.CATEGORY)));
         elements.add(new ConfigElement(config.getCategory(Config.ToolTips.CATEGORY)));
         // TODO: Update localization

@@ -17,6 +17,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL30;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.ScaledResolution;
@@ -34,6 +35,7 @@ import net.minecraft.init.SoundEvents;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumHand;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.client.event.RenderTooltipEvent;
 import net.minecraftforge.fml.client.config.GuiUtils;
@@ -50,6 +52,7 @@ import p455w0rd.danknull.inventory.DankNullReplicaHandler.ItemMode;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler.SortMode;
 import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
 import p455w0rd.danknull.items.DankNullTier;
+import p455w0rd.danknull.items.ItemDankNullReplica;
 import p455w0rd.danknull.network.PacketDankActionReplica;
 import p455w0rd.danknull.network.PacketDankActionReplica.Action;
 import p455w0rd.danknull.network.PacketHandler;
@@ -83,18 +86,29 @@ public class GuiDankNullReplica extends GuiContainer
     private static final int MOUSE_LEFT_CLICK = 0;
     private static final int MOUSE_RIGHT_CLICK = 1;
 
+    @Nullable
+    private EnumHand openingHand;
+
     public GuiDankNullReplica(final ContainerDankNullReplica container,
             final DankNullTier tier) {
         super(container);
         this.tier = tier;
         this.xSize = 210;
         this.ySize = tier.getGuiHeight();
+        if (Minecraft.getMinecraft().currentScreen == null) {
+            this.openingHand = container.getInventorySlot() == ItemDankNullReplica.OFFHAND_SLOT
+                    ? EnumHand.OFF_HAND : EnumHand.MAIN_HAND;
+        }
     }
 
     @Override
     public void initGui() {
         super.initGui();
         this.ghostIconSize = ITEM_SIZE * new ScaledResolution(this.mc).getScaleFactor();
+        if (this.openingHand != null) {
+            this.mc.getItemRenderer().resetEquippedProgress(this.openingHand);
+            this.openingHand = null;
+        }
     }
 
     @Override

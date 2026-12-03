@@ -28,8 +28,10 @@ public final class PacketHandler {
                 PacketDankUpdateReplica.class, id++, Side.CLIENT);
         CHANNEL.registerMessage(PacketDankConfigReplica.Handler.class,
                 PacketDankConfigReplica.class, id++, Side.CLIENT);
-        CHANNEL.registerMessage(PacketCycleSelectionReplica.Handler.class,
-                PacketCycleSelectionReplica.class, id++, Side.SERVER);
+        CHANNEL.registerMessage(PacketHeldSelectionReplica.Handler.class,
+                PacketHeldSelectionReplica.class, id++, Side.SERVER);
+        CHANNEL.registerMessage(PacketOpenGuiReplica.Handler.class,
+                PacketOpenGuiReplica.class, id++, Side.SERVER);
     }
 
     @SubscribeEvent

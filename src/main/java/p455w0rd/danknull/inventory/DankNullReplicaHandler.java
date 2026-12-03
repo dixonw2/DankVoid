@@ -50,7 +50,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     private int selected = -1;
     private SortMode sortMode = SortMode.MANUAL;
 
-    private boolean needsInitialNBT = true;
+    private NBTTagCompound loadedData;
     private NBTTagCompound syncState;
     private int contentsUpdateDepth;
     private boolean contentsChanged;
@@ -102,6 +102,15 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
     public int getSelected() {
         return this.selected;
+    }
+
+    public int findSlot(final ItemStack stack) {
+        for (int slot = 0; slot < this.getSlots(); slot++) {
+            if (ItemHandlerHelper.canItemStacksStack(this.getSlotItem(slot), stack)) {
+                return slot;
+            }
+        }
+        return -1;
     }
 
     public int getNextSelectedSlot(final boolean forward) {
@@ -404,11 +413,13 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     }
 
     public void loadInventory() {
-        // Stack copies receive their regular NBT after capabilities are created
-        if (this.needsInitialNBT && this.dank.hasTagCompound()
-                && this.dank.getTagCompound().hasKey(Tags.DATA_TAG)) {
-            this.needsInitialNBT = false;
-            this.deserializeNBT(this.dank.getTagCompound().getCompoundTag(Tags.DATA_TAG));
+        final NBTTagCompound root = this.dank.getTagCompound();
+        final NBTTagCompound data = root != null && root.hasKey(Tags.DATA_TAG, Constants.NBT.TAG_COMPOUND)
+                ? root.getCompoundTag(Tags.DATA_TAG) : null;
+        // Forge can replace a stack's NBT after the placement event accepts or cancels a block.
+        if (data != this.loadedData) {
+            this.loadedData = data;
+            this.deserializeNBT(data == null ? new NBTTagCompound() : data);
         }
     }
 
@@ -443,6 +454,12 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     @Override
     public int getSlotLimit(final int slot) {
         return Config.General.Capacity.getMax(this.tier);
+    }
+
+    public void consumePlacedBlock(final int slot) {
+        final ItemStack stored = this.getStackInSlot(slot);
+        this.autoSortPending = false;
+        this.setStackInSlot(slot, ItemHandlerHelper.copyStackWithSize(stored, stored.getCount() - 1));
     }
 
     @Override
@@ -851,8 +868,6 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     }
 
     private void saveData() {
-        this.needsInitialNBT = false;
-
         if (!this.dank.hasTagCompound()) {
             this.dank.setTagCompound(new NBTTagCompound());
         }
@@ -871,6 +886,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         data.merge(this.syncState);
 
         root.setTag(Tags.DATA_TAG, data);
+        this.loadedData = data;
     }
 
     public enum ItemMode {

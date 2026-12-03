@@ -4,15 +4,26 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockCommandBlock;
+import net.minecraft.block.BlockStructure;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.IRarity;
@@ -21,12 +32,17 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.client.gui.DankNullReplicaToolTip;
 import p455w0rd.danknull.core.CreativeTab;
+import p455w0rd.danknull.core.GuiHandler.GUIType;
 import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
+import p455w0rd.danknull.inventory.DankNullReplicaHandler.ItemMode;
 import p455w0rd.danknull.inventory.cap.DankNullReplicaCapabilityProvider;
+import p455w0rd.danknull.network.PacketHandler;
+import p455w0rd.danknull.network.PacketOpenGuiReplica;
 
 public class ItemDankNullReplica extends Item {
 
@@ -86,45 +102,114 @@ public class ItemDankNullReplica extends Item {
     @Override
     public ActionResult<ItemStack> onItemRightClick(
             final World world, final EntityPlayer player, final EnumHand hand) {
-        final ItemStack stack = player.getHeldItem(hand);
-
-        if (!world.isRemote) {
-            final int inventorySlot = hand == EnumHand.MAIN_HAND
-                    ? player.inventory.currentItem
-                    : OFFHAND_SLOT;
-
-            // TODO: Change from hardcoded 2
-            player.openGui(DankNull.instance, 2,
-                    world, inventorySlot, 0, 0);
+        if (world.isRemote) {
+            requestGuiOpen(player, hand);
         }
-
-        return ActionResult.newResult(EnumActionResult.SUCCESS, stack);
+        return ActionResult.newResult(EnumActionResult.PASS, player.getHeldItem(hand));
     }
 
-    // @Override
-    // public ActionResult<ItemStack> onItemRightClick(
-    // final World world, final EntityPlayer player, final EnumHand hand) {
-    // final ItemStack stack = player.getHeldItem(hand);
+    @SideOnly(Side.CLIENT)
+    private static void requestGuiOpen(final EntityPlayer player, final EnumHand hand) {
+        final Minecraft mc = Minecraft.getMinecraft();
+        final int slot = getHeldSlot(player, hand);
+        if (mc.currentScreen instanceof GuiContainer) {
+            final GuiContainer screen = (GuiContainer) mc.currentScreen;
+            PacketHandler.sendToServer(new PacketOpenGuiReplica(slot, screen.inventorySlots.windowId));
+            return;
+        }
+        if (mc.currentScreen != null || !player.isSneaking() || !Config.Misc.sneakClickOpening) {
+            return;
+        }
 
-    // // Backpack Opener may report sneaking only on the server.
-    // if (world.isRemote) {
-    // requestGuiOpen(player, hand);
-    // }
+        if (!player.capabilities.isFlying && getBlockUnderPlayer(player) == Blocks.AIR) {
+            final boolean tryingToMove = mc.gameSettings.keyBindForward.isKeyDown()
+                    || mc.gameSettings.keyBindBack.isKeyDown()
+                    || mc.gameSettings.keyBindLeft.isKeyDown()
+                    || mc.gameSettings.keyBindRight.isKeyDown();
+            final boolean moving = player.motionX * player.motionX + player.motionZ * player.motionZ > 0.000001D;
+            if (tryingToMove || moving) {
+                return;
+            }
+        }
+        PacketHandler.sendToServer(new PacketOpenGuiReplica(slot));
+    }
 
-    // if (player.isSneaking()) {
-    // return ActionResult.newResult(EnumActionResult.FAIL, stack);
-    // }
+    private static int getHeldSlot(final EntityPlayer player, final EnumHand hand) {
+        return hand == EnumHand.MAIN_HAND ? player.inventory.currentItem : OFFHAND_SLOT;
+    }
 
-    // if (Mods.EXTRA_UTILITIES_2.isLoaded()
-    // && ExtraUtilities.isAngelBlockSelected(stack)) {
-    // if (!world.isRemote) {
-    // return ExtraUtilities.tryPlaceAngelBlock(stack, player, hand);
-    // }
-    // player.swingArm(hand);
-    // }
+    private static Block getBlockUnderPlayer(final EntityPlayer player) {
+        final BlockPos below = new BlockPos(player.posX, player.getEntityBoundingBox().minY - 0.5D, player.posZ);
+        return player.world.getBlockState(below).getBlock();
+    }
 
-    // return ActionResult.newResult(EnumActionResult.FAIL, stack);
-    // }
+    public static boolean canOpenInWorld(final EntityPlayer player) {
+        if (!player.isSneaking() || player.openContainer != player.inventoryContainer) {
+            return false;
+        }
+        final double reach = Math.max(0D, player.getEntityAttribute(EntityPlayer.REACH_DISTANCE).getAttributeValue()
+                - (player.capabilities.isCreativeMode ? 0D : 0.5D));
+        final Vec3d eyes = player.getPositionEyes(1F);
+        final RayTraceResult hit = player.world.rayTraceBlocks(eyes, eyes.add(player.getLook(1F).scale(reach)),
+                false, false, true);
+        return hit == null || hit.typeOfHit != RayTraceResult.Type.BLOCK;
+    }
+
+    public static void openHeldDank(final EntityPlayer player, final int slot) {
+        if (player.world.isRemote || player.isSpectator() || !player.isEntityAlive()
+                || !player.inventory.getItemStack().isEmpty() || !player.openContainer.getCanCraft(player)
+                || (slot != player.inventory.currentItem && slot != OFFHAND_SLOT)) {
+            return;
+        }
+        final ItemStack held = player.inventory.getStackInSlot(slot);
+        if (getHandler(held) == null || player.getCooldownTracker().hasCooldown(held.getItem())) {
+            return;
+        }
+        player.openGui(DankNull.instance, GUIType.DANKNULL_REPLICA.ordinal(), player.world, slot, 0, 0);
+    }
+
+    @Override
+    public EnumActionResult onItemUse(final EntityPlayer player, final World world, final BlockPos pos,
+            final EnumHand hand, final EnumFacing side, final float hitX, final float hitY, final float hitZ) {
+        final ItemStack dank = player.getHeldItem(hand);
+        final DankNullReplicaHandler handler = getHandler(dank);
+        if (handler == null || player.isSpectator()) {
+            return EnumActionResult.PASS;
+        }
+
+        final int slot = handler.getSelected();
+        final ItemStack selected = slot >= 0 && slot < handler.getSlots()
+                ? handler.getStackInSlot(slot) : ItemStack.EMPTY;
+        if (!(selected.getItem() instanceof ItemBlock)) {
+            return EnumActionResult.PASS;
+        }
+        final ItemBlock item = (ItemBlock) selected.getItem();
+        final Block block = item.getBlock();
+        final boolean creativePlayer = player.capabilities.isCreativeMode;
+        final ItemMode placement = handler.getPlacementMode(selected);
+        if (!creativePlayer && (placement == ItemMode.NONE
+                || (!this.tier.isCreative() && selected.getCount() <= placement.getKeepCount()))) {
+            return EnumActionResult.PASS;
+        }
+        if ((block instanceof BlockCommandBlock || block instanceof BlockStructure) && !player.canUseCommandBlock()) {
+            return EnumActionResult.FAIL;
+        }
+        final ItemStack offered = ItemHandlerHelper.copyStackWithSize(selected, 1);
+        final int heldSlot = getHeldSlot(player, hand);
+        final EnumActionResult result;
+        // ItemBlock and its subclasses read the stack from the hand during onItemUse.
+        player.inventory.setInventorySlotContents(heldSlot, offered);
+        try {
+            result = item.onItemUse(player, world, pos, hand, side, hitX, hitY, hitZ);
+        } finally {
+            player.inventory.setInventorySlotContents(heldSlot, dank);
+        }
+        if (!world.isRemote && result == EnumActionResult.SUCCESS && !creativePlayer && !this.tier.isCreative()
+                && offered.isEmpty()) {
+            handler.consumePlacedBlock(slot);
+        }
+        return result;
+    }
 
     @Override
     public IRarity getForgeRarity(final ItemStack stack) {

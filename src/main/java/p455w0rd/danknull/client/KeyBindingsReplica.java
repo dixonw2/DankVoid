@@ -19,6 +19,10 @@ public final class KeyBindingsReplica {
             Keyboard.KEY_O, "key.categories.dankVoid");
     public static final KeyBinding SELECTION = new KeyBinding(
             "key.dankVoid.selectAction", KeyConflictContext.GUI, Keyboard.KEY_C, "key.categories.dankVoid");
+    public static final KeyBinding PICK_BLOCK = new KeyBinding("key.dankVoid.pickBlock", KeyConflictContext.IN_GAME,
+            MIDDLE_MOUSE_BUTTON, "key.categories.dankVoid");
+    public static final KeyBinding TOGGLE_SNEAK_CLICK_OPENING = new KeyBinding("key.dankVoid.toggleSneakClickOpening",
+            KeyConflictContext.IN_GAME, Keyboard.KEY_NONE, "key.categories.dankVoid");
     public static final KeyBinding SORT = new KeyBinding("key.dankVoid.sort", KeyConflictContext.GUI,
             MIDDLE_MOUSE_BUTTON,
             "key.categories.dankVoid");
@@ -32,6 +36,8 @@ public final class KeyBindingsReplica {
         ClientRegistry.registerKeyBinding(PLACEMENT);
         ClientRegistry.registerKeyBinding(ORE_DICT);
         ClientRegistry.registerKeyBinding(SELECTION);
+        ClientRegistry.registerKeyBinding(PICK_BLOCK);
+        ClientRegistry.registerKeyBinding(TOGGLE_SNEAK_CLICK_OPENING);
         ClientRegistry.registerKeyBinding(SORT);
         ClientRegistry.registerKeyBinding(SORT_ACTION);
         ClientRegistry.registerKeyBinding(REORDER);
