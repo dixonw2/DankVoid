@@ -35,6 +35,7 @@ THE CONFIG FILE HAS BEEN OVERHAULED! DELETE AND RECREATE IT.
   - [WIP] Still needs proper language files
 - Change the selected color in the emerald dank to yellow to be more colorblindness friendly
 - The framerate of the selected item rendered while the dank is held is no longer capped at 20 FPS
+- Add Legacy settings from the original mod for elements like the HUD, tooltips, item glint, etc.
 
 ## Bug Fixes
 

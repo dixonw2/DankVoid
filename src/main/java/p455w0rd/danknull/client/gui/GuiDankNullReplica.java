@@ -424,14 +424,20 @@ public class GuiDankNullReplica extends GuiContainer
             return slot;
         }
 
+        return this.isInDankArea(mouseX, mouseY) ? this.inventorySlots.getSlot(0) : null;
+    }
+
+    public boolean isMouseInDankArea() {
+        final int mouseX = Mouse.getX() * this.width / this.mc.displayWidth;
+        final int mouseY = this.height - Mouse.getY() * this.height / this.mc.displayHeight - 1;
+        return this.isInDankArea(mouseX, mouseY);
+    }
+
+    private boolean isInDankArea(final int mouseX, final int mouseY) {
         final Slot first = this.inventorySlots.getSlot(0);
         final Slot last = this.inventorySlots.getSlot(this.tier.getNumSlots() - 1);
-        final int width = last.xPos - first.xPos + 16;
-        final int height = last.yPos - first.yPos + 16;
-
-        return this.isPointInRegion(first.xPos, first.yPos, width, height, mouseX, mouseY)
-                ? first
-                : null;
+        return this.isPointInRegion(first.xPos, first.yPos, last.xPos - first.xPos + ITEM_SIZE,
+                last.yPos - first.yPos + ITEM_SIZE, mouseX, mouseY);
     }
 
     @Nullable
@@ -441,14 +447,12 @@ public class GuiDankNullReplica extends GuiContainer
             return hovered instanceof SlotDankNullReplica ? hovered : null;
         }
 
-        final Slot first = this.inventorySlots.getSlot(0);
-        final Slot last = this.inventorySlots.getSlot(this.tier.getNumSlots() - 1);
-        final int width = last.xPos - first.xPos + ITEM_SIZE;
-        final int height = last.yPos - first.yPos + ITEM_SIZE;
-        if (!this.isPointInRegion(first.xPos, first.yPos, width, height, mouseX, mouseY)) {
+        if (!this.isInDankArea(mouseX, mouseY)) {
             return null;
         }
 
+        final Slot first = this.inventorySlots.getSlot(0);
+        final Slot last = this.inventorySlots.getSlot(this.tier.getNumSlots() - 1);
         final int spacing = this.inventorySlots.getSlot(1).xPos - first.xPos;
         final int columns = (last.xPos - first.xPos) / spacing + 1;
         final int x = mouseX - this.guiLeft - first.xPos;

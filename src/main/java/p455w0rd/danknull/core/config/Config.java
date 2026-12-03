@@ -421,10 +421,10 @@ public final class Config {
         Legacy.hud = config.getBoolean("hud", Legacy.CATEGORY, false,
                 "Use the original /dank/null HUD layout",
                 "config.dankVoid.legacy.hud");
-        Legacy.itemGlint = config.getBoolean("glint", Legacy.CATEGORY, false,
+        Legacy.itemGlint = config.getBoolean("glint", Legacy.CATEGORY, true,
                 "Show the enchantment glint on Dank items",
                 "config.dankVoid.legacy.glint");
-        Legacy.itemGlintSlow = config.getBoolean("glintSlow", Legacy.CATEGORY, false,
+        Legacy.itemGlintSlow = config.getBoolean("glintSlow", Legacy.CATEGORY, true,
                 "Slow the enchantment glint",
                 "config.dankVoid.legacy.glint.slow");
         // #endregion

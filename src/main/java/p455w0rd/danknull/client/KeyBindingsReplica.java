@@ -1,15 +1,31 @@
 package p455w0rd.danknull.client;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraftforge.client.settings.IKeyConflictContext;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.client.settings.KeyModifier;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import org.lwjgl.input.Keyboard;
+import p455w0rd.danknull.client.gui.GuiDankNullReplica;
 
 public final class KeyBindingsReplica {
 
     private static final int MIDDLE_MOUSE_BUTTON = -98;
+    private static final IKeyConflictContext SORT_CONTEXT = new IKeyConflictContext() {
+        @Override
+        public boolean isActive() {
+            final GuiScreen screen = Minecraft.getMinecraft().currentScreen;
+            return screen instanceof GuiDankNullReplica && ((GuiDankNullReplica) screen).isMouseInDankArea();
+        }
+
+        @Override
+        public boolean conflicts(final IKeyConflictContext other) {
+            return other == this || other == KeyConflictContext.GUI;
+        }
+    };
 
     public static final KeyBinding EXTRACTION = new KeyBinding("key.dankVoid.extractAction", KeyConflictContext.GUI,
             Keyboard.KEY_X, "key.categories.dankVoid");
@@ -23,7 +39,7 @@ public final class KeyBindingsReplica {
             MIDDLE_MOUSE_BUTTON, "key.categories.dankVoid");
     public static final KeyBinding TOGGLE_SNEAK_CLICK_OPENING = new KeyBinding("key.dankVoid.toggleSneakClickOpening",
             KeyConflictContext.IN_GAME, Keyboard.KEY_NONE, "key.categories.dankVoid");
-    public static final KeyBinding SORT = new KeyBinding("key.dankVoid.sort", KeyConflictContext.GUI,
+    public static final KeyBinding SORT = new KeyBinding("key.dankVoid.sort", SORT_CONTEXT,
             MIDDLE_MOUSE_BUTTON,
             "key.categories.dankVoid");
     public static final KeyBinding SORT_ACTION = new KeyBinding("key.dankVoid.sortAction", KeyConflictContext.GUI,
