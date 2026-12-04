@@ -17,6 +17,11 @@ THE CONFIG FILE HAS BEEN OVERHAULED! DELETE AND RECREATE IT.
 - Slots can remember items
   - Default Extraction/Placement Mode is therefore All by default
     - Previous extraction/placement modes will need to be reapplied if All isn't preferred
+- Balance recipes
+  - Since the stack sizes have been heavily buffed, make them more expensive
+  - Higher tiers now require the previous tier to craft
+  - Also to hopefully prevent so many leftover crafting items
+  - Add config setting that restores the old recipes
 
 ### Client
 

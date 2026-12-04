@@ -12,7 +12,7 @@
     },
     "b": {
       "type": "forge:ore_dict",
-      "ore": "paneGlassLime"
+      "ore": "blockGlassLime"
     },
     "c": {
       "item": "danknull:dank_null_panel_core"
