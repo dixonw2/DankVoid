@@ -25,6 +25,7 @@ public final class Config {
 
     public static final class General {
         public static final String CATEGORY = Configuration.CATEGORY_GENERAL;
+        public static boolean legacyRecipes;
         private static OreDict oreDict = new OreDict(false, OreDict.DEFAULT_BLACKLIST,
                 OreDict.DEFAULT_WHITELIST);
 
@@ -374,6 +375,8 @@ public final class Config {
         }
 
         config = new Configuration(configFile);
+        General.legacyRecipes = config.getBoolean("legacyRecipes", General.CATEGORY, false,
+                "Use the original crafting recipes");
         General.oreDict = new OreDict(
                 config.getBoolean("disableOreDictMode", General.CATEGORY, false,
                         "Disable Ore Dictionary conversions on the server"),

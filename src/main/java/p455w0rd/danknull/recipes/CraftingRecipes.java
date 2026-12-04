@@ -1,16 +1,23 @@
 package p455w0rd.danknull.recipes;
 
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.common.crafting.CraftingHelper.ShapedPrimer;
+import net.minecraftforge.common.crafting.IShapedRecipe;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import net.minecraftforge.oredict.ShapedOreRecipe;
 import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.IForgeRegistryModifiable;
 import p455w0rd.danknull.DankNull;
+import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.items.DankItems;
+import p455w0rd.danknull.items.ItemDankNullPanelReplica;
 
 /**
  * @author p455w0rd
@@ -21,6 +28,10 @@ public class CraftingRecipes {
     @SubscribeEvent
     public static void registerRecipes(final RegistryEvent.Register<IRecipe> event) {
         final IForgeRegistry<IRecipe> registry = event.getRegistry();
+        if (Config.General.legacyRecipes) {
+            registerLegacyReplicaRecipes((IForgeRegistryModifiable<IRecipe>) registry);
+        }
+
         registry.registerAll(
                 createDankNullUpgrade("redstoneToLapis", new ItemStack(DankItems.LAPIS_PANEL),
                         new ItemStack(DankItems.REDSTONE_DANKNULL)),
@@ -58,6 +69,31 @@ public class CraftingRecipes {
                 DankItems.EMERALD_PANEL_REPLICA,
                 DankItems.EMERALD_REPLICA)
                 .setRegistryName(new ResourceLocation(DankNull.MOD_ID, "dank_null_5_replica")));
+    }
+
+    private static void registerLegacyReplicaRecipes(final IForgeRegistryModifiable<IRecipe> registry) {
+        for (final Item item : DankItems.getItems()) {
+            if (item instanceof ItemDankNullPanelReplica) {
+                final ItemDankNullPanelReplica panel = (ItemDankNullPanelReplica) item;
+                final IShapedRecipe original = (IShapedRecipe) registry.remove(panel.tier.getDankNullPanelRegistryName());
+                final ShapedPrimer primer = new ShapedPrimer();
+                primer.input = original.getIngredients();
+                primer.width = original.getRecipeWidth();
+                primer.height = original.getRecipeHeight();
+                primer.mirrored = true;
+                registry.register(new ShapedOreRecipe(null, new ItemStack(panel), primer)
+                        .setRegistryName(panel.getRegistryName()));
+
+                final ResourceLocation dankId = panel.tier.getDankNullRegistryReplicaName();
+                final Item dank = ForgeRegistries.ITEMS.getValue(dankId);
+                final ResourceLocation recipeId = dank == DankItems.REDSTONE_REPLICA ? dankId
+                        : new ResourceLocation(DankNull.MOD_ID, dankId.getPath() + "_from_panels");
+                registry.register(new ShapedOreRecipe(null, dank, " P ", "PPP", " P ", 'P', panel)
+                        .setRegistryName(recipeId));
+            }
+        }
+
+        registry.remove(DankItems.PANEL_CORE.getRegistryName());
     }
 
     private static IRecipe createDankNullUpgrade(final String recipeName, final ItemStack panel, final ItemStack dank) {
