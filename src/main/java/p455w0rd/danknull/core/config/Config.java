@@ -154,6 +154,7 @@ public final class Config {
         public static boolean itemGlint;
         public static boolean itemGlintSlow;
         public static boolean superShine;
+        public static boolean onlyCycleBlocks;
 
         public static void setHud(final boolean enabled) {
             hud = enabled;
@@ -511,6 +512,9 @@ public final class Config {
         Legacy.superShine = config.getBoolean("superShine", Legacy.CATEGORY, false,
                 "Use the original Super Shine glint",
                 "config.dankVoid.legacy.superShine");
+        Legacy.onlyCycleBlocks = config.getBoolean("onlyCycleBlocks", Legacy.CATEGORY, false,
+                "Only cycle through blocks while holding a Dank if it contains any blocks",
+                "config.dankVoid.legacy.onlyCycleBlocks");
         // #endregion
 
         // #region ToolTips

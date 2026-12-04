@@ -42,8 +42,10 @@ public class ClientProxyReplica extends CommonProxyReplica {
         final int slot = getHeldDankSlot(player);
         final DankNullReplicaHandler handler = ItemDankNullReplica.getHandler(player.inventory.getStackInSlot(slot));
         final boolean forward = wheel < 0;
-        if (handler != null && handler.getNextSelectedSlot(forward) >= 0) {
-            PacketHandler.sendToServer(new PacketHeldSelectionReplica(slot, forward ? Action.NEXT : Action.PREVIOUS));
+        final boolean onlyCycleBlocks = Config.Legacy.onlyCycleBlocks;
+        if (handler != null && handler.getNextSelectedSlot(forward, onlyCycleBlocks) >= 0) {
+            PacketHandler.sendToServer(new PacketHeldSelectionReplica(slot, forward ? Action.NEXT : Action.PREVIOUS,
+                    onlyCycleBlocks));
             event.setCanceled(true);
         }
     }

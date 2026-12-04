@@ -21,12 +21,14 @@ public class PacketHeldSelectionReplica implements IMessage {
     private int inventorySlot;
     private Action action;
     private int selectedSlot;
+    private boolean onlyCycleBlocks;
 
     public PacketHeldSelectionReplica() {
     }
 
-    public PacketHeldSelectionReplica(final int inventorySlot, final Action action) {
+    public PacketHeldSelectionReplica(final int inventorySlot, final Action action, final boolean onlyCycleBlocks) {
         this(inventorySlot, action, -1);
+        this.onlyCycleBlocks = onlyCycleBlocks;
     }
 
     public PacketHeldSelectionReplica(final int inventorySlot, final Action action, final int selectedSlot) {
@@ -40,7 +42,11 @@ public class PacketHeldSelectionReplica implements IMessage {
         this.inventorySlot = buf.readUnsignedByte();
         final int actionId = buf.readUnsignedByte();
         this.action = actionId < Action.VALUES.length ? Action.VALUES[actionId] : null;
-        this.selectedSlot = this.action == Action.PICK_BLOCK ? buf.readUnsignedByte() : -1;
+        if (this.action == Action.PICK_BLOCK) {
+            this.selectedSlot = buf.readUnsignedByte();
+        } else if (this.action != null) {
+            this.onlyCycleBlocks = buf.readBoolean();
+        }
     }
 
     @Override
@@ -49,6 +55,8 @@ public class PacketHeldSelectionReplica implements IMessage {
         buf.writeByte(this.action.ordinal());
         if (this.action == Action.PICK_BLOCK) {
             buf.writeByte(this.selectedSlot);
+        } else {
+            buf.writeBoolean(this.onlyCycleBlocks);
         }
     }
 
@@ -76,7 +84,8 @@ public class PacketHeldSelectionReplica implements IMessage {
                         handler.setSelected(slot);
                     }
                 } else if (player.isSneaking()) {
-                    handler.setSelected(handler.getNextSelectedSlot(message.action == Action.NEXT));
+                    handler.setSelected(handler.getNextSelectedSlot(message.action == Action.NEXT,
+                            message.onlyCycleBlocks));
                 }
             });
             return null;

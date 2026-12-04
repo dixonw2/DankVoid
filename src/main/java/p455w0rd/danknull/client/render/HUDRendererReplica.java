@@ -108,8 +108,8 @@ public final class HUDRendererReplica {
 
     private static void drawHud(final Minecraft mc, final ScaledResolution resolution, final ItemDankNullReplica dank,
             final DankNullReplicaHandler handler, final int selected, final int centerX, final int y) {
-        final int previous = handler.getNextSelectedSlot(false);
-        final int next = handler.getNextSelectedSlot(true);
+        final int previous = handler.getNextSelectedSlot(false, Config.Legacy.onlyCycleBlocks);
+        final int next = handler.getNextSelectedSlot(true, Config.Legacy.onlyCycleBlocks);
         final boolean hasNeighbors = previous != selected;
         final int middleWidth = hasNeighbors ? HOTBAR_SLOT_SPACING * 2 : 0;
         final int x = centerX - 11 - middleWidth / 2;

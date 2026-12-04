@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -113,12 +114,26 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         return -1;
     }
 
-    public int getNextSelectedSlot(final boolean forward) {
+    public int getNextSelectedSlot(final boolean forward, final boolean onlyCycleBlocks) {
+        if (onlyCycleBlocks) {
+            final boolean selectedNonBlock = this.selected >= 0 && this.selected < this.getSlots()
+                    && !(this.getSlotItem(this.selected).getItem() instanceof ItemBlock);
+            final int block = this.findNextSelectedSlot(selectedNonBlock ? -1 : this.selected,
+                    selectedNonBlock || forward, true);
+            if (block >= 0) {
+                return block;
+            }
+        }
+        return this.findNextSelectedSlot(this.selected, forward, false);
+    }
+
+    private int findNextSelectedSlot(final int selected, final boolean forward, final boolean blocksOnly) {
         final int slots = this.getSlots();
-        final int start = this.selected >= 0 && this.selected < slots ? this.selected : forward ? -1 : 0;
+        final int start = selected >= 0 && selected < slots ? selected : forward ? -1 : 0;
         for (int offset = 1; offset <= slots; offset++) {
             final int slot = Math.floorMod(start + (forward ? offset : -offset), slots);
-            if (!this.getSlotItem(slot).isEmpty()) {
+            final ItemStack stack = this.getSlotItem(slot);
+            if (!stack.isEmpty() && (!blocksOnly || stack.getItem() instanceof ItemBlock)) {
                 return slot;
             }
         }
