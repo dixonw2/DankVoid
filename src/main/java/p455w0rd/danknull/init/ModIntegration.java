@@ -13,6 +13,7 @@ import p455w0rdslib.LibGlobals.Mods;
 import net.minecraftforge.fml.common.event.FMLInterModComms;
 import p455w0rd.danknull.inventory.slot.SlotDankNull;
 import p455w0rd.danknull.inventory.slot.SlotDankNullDock;
+import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
 
 /**
  * @author p455w0rd
@@ -37,6 +38,9 @@ public class ModIntegration {
                 "inventorysorter",
                 "slotblacklist",
                 SlotDankNullDock.class.getName());
+
+        FMLInterModComms.sendMessage("inventorysorter", "slotblacklist",
+                SlotDankNullReplica.class.getName());
     }
 
     public static void init() {
