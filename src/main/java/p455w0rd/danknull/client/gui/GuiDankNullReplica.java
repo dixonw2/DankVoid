@@ -78,6 +78,7 @@ public class GuiDankNullReplica extends GuiContainer
     private int ghostIconSize;
     private boolean autoSortPaused;
     private boolean inventoryMoveHeld;
+    private long wheelAutoSortResumeTime;
     private int reorderSource = -1;
     private int reorderPreviewSlot = -1;
     private Slot reorderDestination;
@@ -98,7 +99,8 @@ public class GuiDankNullReplica extends GuiContainer
         this.ySize = tier.getGuiHeight();
         if (Minecraft.getMinecraft().currentScreen == null) {
             this.openingHand = container.getInventorySlot() == ItemDankNullReplica.OFFHAND_SLOT
-                    ? EnumHand.OFF_HAND : EnumHand.MAIN_HAND;
+                    ? EnumHand.OFF_HAND
+                    : EnumHand.MAIN_HAND;
         }
     }
 
@@ -167,7 +169,8 @@ public class GuiDankNullReplica extends GuiContainer
         final Slot slot = container
                 .getSlot(getReorderedSlotIndex(selected, this.reorderSource, this.reorderPreviewSlot));
         final int color = this.tier == DankNullTier.REDSTONE || this.tier == DankNullTier.EMERALD
-                ? 0xFFFFFF00 : 0xBBFF0000;
+                ? 0xFFFFFF00
+                : 0xBBFF0000;
         this.drawSlotBorder(slot.xPos, slot.yPos, color);
     }
 
@@ -491,7 +494,8 @@ public class GuiDankNullReplica extends GuiContainer
     }
 
     private void updateAutoSortPause() {
-        final boolean paused = isShiftKeyDown() || this.inventoryMoveHeld;
+        final boolean paused = isShiftKeyDown() || this.inventoryMoveHeld
+                || Minecraft.getSystemTime() < this.wheelAutoSortResumeTime;
         if (this.autoSortPaused != paused) {
             this.autoSortPaused = paused;
             PacketHandler.sendToServer(PacketDankActionReplica.setAutoSortPaused(this.inventorySlots.windowId, paused));
@@ -504,13 +508,17 @@ public class GuiDankNullReplica extends GuiContainer
     }
 
     public boolean canUseInventoryMove(final Slot slot, final int keyCode) {
-        if (this.reorderSource >= 0 || this.reorderDestination != null
+        if (this.isReordering()
                 || !this.mc.player.inventory.getItemStack().isEmpty()
                 || KeyBindingsReplica.SORT.isActiveAndMatches(keyCode)) {
             return false;
         }
 
         return keyCode >= 0 || !this.handleDankActionClick(slot, keyCode + 100, true);
+    }
+
+    public boolean isReordering() {
+        return this.reorderSource >= 0 || this.reorderDestination != null;
     }
 
     @Override
@@ -523,6 +531,20 @@ public class GuiDankNullReplica extends GuiContainer
     public void handleMouseInput() throws IOException {
         this.updateAutoSortPause();
         super.handleMouseInput();
+    }
+
+    @Nullable
+    public Slot getWheelSlot() {
+        final int mouseX = Mouse.getEventX() * this.width / this.mc.displayWidth;
+        final int mouseY = this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1;
+        return super.getSlotAtPosition(mouseX, mouseY);
+    }
+
+    public void updateWheelAutoSortPause(final boolean overDankSlot) {
+        this.wheelAutoSortResumeTime = overDankSlot
+                ? Minecraft.getSystemTime() + Config.Integration.MouseTweaks.mouseTweaksAutoSortDelayMillis
+                : 0;
+        this.updateAutoSortPause();
     }
 
     @Override
@@ -943,7 +965,8 @@ public class GuiDankNullReplica extends GuiContainer
         }
 
         if (!selected
-                && DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Selection.keybind, sectionKeyHeld)) {
+                && DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Selection.keybind,
+                        sectionKeyHeld)) {
             final String action = DankNullReplicaToolTip.formatHintValue(
                     getClickShortcut(KeyBindingsReplica.SELECTION), valColor, hintColor);
             tips.add(DankNullReplicaToolTip.formatHint(
@@ -1005,7 +1028,7 @@ public class GuiDankNullReplica extends GuiContainer
 
     @Override
     public boolean MT_isWheelTweakDisabled() {
-        return false;
+        return true;
     }
 
     @Override

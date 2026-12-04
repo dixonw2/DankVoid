@@ -1,7 +1,13 @@
 package p455w0rd.danknull.container;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
+import invtweaks.api.container.ChestContainer;
+import invtweaks.api.container.ContainerSection;
+import invtweaks.api.container.ContainerSectionCallback;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.player.InventoryPlayer;
@@ -13,11 +19,13 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.play.server.SPacketSetSlot;
 import net.minecraft.util.NonNullList;
+import net.minecraftforge.fml.common.Optional;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
+import p455w0rd.danknull.integration.BogoInventoryMoves;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
 import p455w0rd.danknull.inventory.slot.SlotLocked;
@@ -25,6 +33,7 @@ import p455w0rd.danknull.network.PacketDankUpdateReplica;
 import p455w0rd.danknull.network.PacketHandler;
 import p455w0rd.danknull.network.PacketUpdateSlotReplica;
 
+@ChestContainer(showButtons = false)
 public class ContainerDankNullReplica extends Container {
 
     private static final int SLOTS_PER_ROW = 9;
@@ -81,11 +90,11 @@ public class ContainerDankNullReplica extends Container {
             final int x = SLOTS_START_X + column * SLOT_SPACING;
             final int y = HOTBAR_Y_OFFSET + rows * SLOT_SPACING;
 
-            final Slot curSlot = column == this.inventorySlot
-                    ? new SlotLocked(player.inventory, column, x, y)
-                    : new Slot(player.inventory, column, x, y);
-
-            this.addSlotToContainer(curSlot);
+            if (column == this.inventorySlot) {
+                this.addSlotToContainer(new SlotLocked(player.inventory, column, x, y));
+            } else {
+                this.addSlotToContainer(new Slot(player.inventory, column, x, y));
+            }
         }
 
         // create player inv slots
@@ -98,6 +107,25 @@ public class ContainerDankNullReplica extends Container {
                         PLAYER_INVENTORY_Y_OFFSET + (rows + row) * SLOT_SPACING));
             }
         }
+    }
+
+    @Optional.Method(modid = "inventorytweaks")
+    @ContainerSectionCallback
+    public Map<ContainerSection, List<Slot>> getInventoryTweaksSlots() {
+        final int hotbarStart = this.handler.getSlots();
+        final int inventoryStart = hotbarStart + HOTBAR_SLOT_COUNT;
+        final List<Slot> hotbar = this.inventorySlots.subList(hotbarStart, inventoryStart);
+        final List<Slot> mainInventory = this.inventorySlots.subList(inventoryStart, this.inventorySlots.size());
+
+        final List<Slot> playerInventory = new ArrayList<>(mainInventory);
+        playerInventory.addAll(hotbar);
+
+        // Inventory Tweaks uses the hovered section to choose what to sort.
+        final Map<ContainerSection, List<Slot>> sections = new EnumMap<>(ContainerSection.class);
+        sections.put(ContainerSection.INVENTORY, playerInventory);
+        sections.put(ContainerSection.INVENTORY_NOT_HOTBAR, mainInventory);
+        sections.put(ContainerSection.INVENTORY_HOTBAR, hotbar);
+        return sections;
     }
 
     public DankNullReplicaHandler getHandler() {
@@ -440,18 +468,7 @@ public class ContainerDankNullReplica extends Container {
         final int numDankSlots = this.handler.getSlots();
 
         if (index < numDankSlots) {
-            // Dank -> player inv/hotbar
-            final ItemStack offered = this.handler.extractItem(
-                    index, stack.getMaxStackSize(), true);
-            final int offeredCount = offered.getCount();
-
-            if (!this.mergeItemStack(
-                    offered, numDankSlots, this.inventorySlots.size(), false)) {
-                return ItemStack.EMPTY;
-            }
-
-            final int moved = offeredCount - offered.getCount();
-            return this.handler.extractItemForTransfer(index, moved);
+            return this.transferToPlayer(index, numDankSlots, this.inventorySlots.size(), stack.getMaxStackSize(), false);
         }
 
         // player inv/hotbar -> Dank
@@ -468,5 +485,103 @@ public class ContainerDankNullReplica extends Container {
 
         slot.onTake(player, stack);
         return original;
+    }
+
+    public void scrollTransfer(final int index, final int amount, final boolean forward) {
+        if (amount == 0 || amount == Integer.MIN_VALUE || index < 0 || index >= this.inventorySlots.size()) {
+            return;
+        }
+
+        final int dankSlots = this.handler.getSlots();
+        final boolean dankSlot = index < dankSlots;
+        final Slot hovered = this.inventorySlots.get(index);
+        final ItemStack cursor = this.player.inventory.getItemStack();
+        final ItemStack hoveredItem = dankSlot ? this.handler.getSlotItem(index) : hovered.getStack();
+        if (hoveredItem.isEmpty() || BogoInventoryMoves.isLocked(hovered, this.player)
+                || !cursor.isEmpty() && !ItemHandlerHelper.canItemStacksStack(cursor, hoveredItem)) {
+            return;
+        }
+
+        this.handler.beginContentsUpdate();
+        try {
+            if (amount < 0) {
+                if (dankSlot) {
+                    int remaining = -amount;
+                    while (remaining > 0) {
+                        final ItemStack moved = this.transferToPlayer(index, dankSlots, this.inventorySlots.size(),
+                                remaining, true);
+                        if (moved.isEmpty()) {
+                            break;
+                        }
+                        remaining -= moved.getCount();
+                    }
+                } else {
+                    this.scrollIntoDank(hovered, -amount, -1);
+                }
+                return;
+            }
+
+            // Pull from the other inventory in Mouse Tweaks' configured search order.
+            final int first = dankSlot ? dankSlots : 0;
+            final int end = dankSlot ? this.inventorySlots.size() : dankSlots;
+            int remaining = amount;
+            for (int slot = forward ? first : end - 1;
+                    slot >= first && slot < end && remaining > 0; slot += forward ? 1 : -1) {
+                final Slot source = this.inventorySlots.get(slot);
+                if (!ItemHandlerHelper.canItemStacksStack(hoveredItem, source.getStack())) {
+                    continue;
+                }
+
+                remaining -= dankSlot ? this.scrollIntoDank(source, remaining, index)
+                        : this.transferToPlayer(slot, index, index + 1, remaining, true).getCount();
+            }
+        } finally {
+            this.handler.endContentsUpdate(true);
+        }
+    }
+
+    private int scrollIntoDank(final Slot source, final int amount, final int destination) {
+        if (!source.getHasStack() || !source.canTakeStack(this.player) || BogoInventoryMoves.isLocked(source, this.player)) {
+            return 0;
+        }
+
+        final ItemStack stack = source.getStack();
+        final int offered = Math.min(amount, stack.getCount());
+        final int moved = offered - this.handler.insertAndVoidOverflow(
+                ItemHandlerHelper.copyStackWithSize(stack, offered), destination).getCount();
+        if (moved > 0) {
+            source.onTake(this.player, source.decrStackSize(moved));
+        }
+        return moved;
+    }
+
+    private ItemStack transferToPlayer(final int source, final int first, final int end, final int amount,
+            final boolean wheelTransfer) {
+        final ItemStack offered = this.handler.extractItem(source, amount, true);
+        if (offered.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+
+        final int count = offered.getCount();
+        if (wheelTransfer) {
+            this.mergeWheelStack(offered, first, end);
+        } else {
+            this.mergeItemStack(offered, first, end, false);
+        }
+
+        return this.handler.extractItemForTransfer(source, count - offered.getCount());
+    }
+
+    private void mergeWheelStack(final ItemStack stack, final int first, final int end) {
+        // Match the usual order of merging into existing stacks before filling empty slots.
+        for (int pass = 0; pass < 2 && !stack.isEmpty(); pass++) {
+            for (int index = first; index < end && !stack.isEmpty(); index++) {
+                final Slot slot = this.inventorySlots.get(index);
+                if (slot.getStack().isEmpty() == (pass == 1) && slot.isItemValid(stack)
+                        && !BogoInventoryMoves.isLocked(slot, this.player)) {
+                    this.mergeItemStack(stack, index, index + 1, false);
+                }
+            }
+        }
     }
 }

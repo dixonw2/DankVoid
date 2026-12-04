@@ -19,6 +19,7 @@ import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.oredict.OreDictionary;
+import p455w0rd.danknull.core.config.Config.Integration.MouseTweaks;
 import p455w0rd.danknull.items.DankNullTier;
 
 public final class Config {
@@ -205,6 +206,18 @@ public final class Config {
                     "HUD position from " + start + " (0) to " + end + " (1)", 0D, 1D)
                     .setShowInGui(false).getDouble();
             return value >= 0D && value <= 1D ? value : defaultValue;
+        }
+    }
+
+    public static final class Integration {
+        public static final String CATEGORY = Configuration.CATEGORY_CLIENT
+                + Configuration.CATEGORY_SPLITTER + "integration";
+
+        public static final class MouseTweaks {
+            public static final String CATEGORY = Integration.CATEGORY
+                    + Configuration.CATEGORY_SPLITTER + "mouseTweaks";
+
+            public static int mouseTweaksAutoSortDelayMillis;
         }
     }
 
@@ -399,6 +412,8 @@ public final class Config {
         config.setCategoryLanguageKey(Legacy.CATEGORY, "config.dankVoid.legacy");
         config.setCategoryLanguageKey(Hud.CATEGORY, "config.dankVoid.hud");
         config.setCategoryLanguageKey(Hud.POSITION_CATEGORY, "config.dankVoid.hud.position");
+        config.setCategoryLanguageKey(Integration.CATEGORY, "config.dankVoid.integration");
+        config.setCategoryLanguageKey(MouseTweaks.CATEGORY, "config.dankVoid.integration.mouseTweaks");
         config.setCategoryLanguageKey(ToolTips.CATEGORY, "config.dankVoid.tooltips");
         config.setCategoryLanguageKey(ToolTips.Formatting.CATEGORY, "config.dankVoid.tooltips.formatting");
         config.setCategoryLanguageKey(ToolTips.Formatting.HEADER_CATEGORY,
@@ -469,6 +484,11 @@ public final class Config {
         Hud.show = config.getBoolean("show", Hud.CATEGORY, true,
                 "Show the HUD while holding a Dank", "config.dankVoid.hud.show");
         Hud.loadPositions();
+
+        MouseTweaks.mouseTweaksAutoSortDelayMillis = config.getInt("autoSortDelayMillis",
+                MouseTweaks.CATEGORY, 1000, 0, Integer.MAX_VALUE,
+                "Milliseconds to wait after the last scroll before resuming auto-sort",
+                "config.dankVoid.integration.mouseTweaks.autoSortDelay");
 
         // #region Legacy
         Legacy.displayName = config.getString("displayName", Legacy.CATEGORY,

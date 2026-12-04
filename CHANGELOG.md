@@ -26,9 +26,7 @@ THE CONFIG FILE HAS BEEN OVERHAULED! DELETE AND RECREATE IT.
 ### Client
 
 - The GUI functions more similarly to other inventories
-  - [WIP] Mouse Tweaks integration
-    - Probably not really considered complete until I implement scroll wheel interactions
-      - Maybe make auto sorting wait half a second or so after scroll wheeling?
+  - Mouse Tweaks integration
   - Dragging to split items, double-clicking a partially-filled slot to pick up other similar items, etc.
 - Added a contents preview
   - Could be broken in some GUIs that skip the PostText event

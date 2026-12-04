@@ -3,6 +3,12 @@ dependencies {
     deobfCompile("curse.maven:p455w0rds-library-255232:${project.property('p455w0rdsLibraryFile')}")
 
     // Optional integrations
+    compileOnly("curse.maven:mouse-tweaks-60089:3359843") {
+        transitive = false
+    }
+    compileOnly("curse.maven:inventory-tweaks-223094:2923461") {
+        transitive = false
+    }
     deobfProvided("curse.maven:the-one-probe-245211:${project.property('theOneProbeFile')}")
     deobfProvided("curse.maven:jei-238222:${project.property('jeiFile')}")
     deobfProvided("curse.maven:hwyla-253449:${project.property('hwylaFile')}")

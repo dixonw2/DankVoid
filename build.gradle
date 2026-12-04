@@ -41,6 +41,7 @@ minecraft {
     replace('@FINGERPRINT@', project.findProperty('signSHA1') ?: '')
 
     clientJvmArgs += disableBackups
+    clientJvmArgs += '-Xmx4G'
     clientRunArgs += "--username=${project.property('developmentUsername')}"
     serverJvmArgs += disableBackups
     serverJvmArgs += '-Dfml.queryResult=confirm'

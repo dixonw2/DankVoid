@@ -581,7 +581,14 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     }
 
     public void endContentsUpdate() {
+        this.endContentsUpdate(false);
+    }
+
+    public void endContentsUpdate(final boolean respectAutoSortPause) {
         this.contentsUpdateDepth--;
+        if (respectAutoSortPause && this.contentsChanged && this.autoSort && this.autoSortPaused) {
+            this.autoSortPending = true;
+        }
         this.finishContentsUpdate();
     }
 

@@ -1,10 +1,12 @@
 package p455w0rd.danknull.integration;
 
 import com.cleanroommc.bogosorter.common.lock.LockSlotCapability;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.items.ItemHandlerHelper;
 import p455w0rd.danknull.container.ContainerDankNull;
 import p455w0rd.danknull.container.ContainerDankNullReplica;
@@ -19,10 +21,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
-/**
- * Executes BOGO's move actions through the dank's real insertion/extraction
- * paths.
- */
 public final class BogoInventoryMoves {
     private BogoInventoryMoves() {
     }
@@ -41,7 +39,8 @@ public final class BogoInventoryMoves {
         }
 
         final DankNullReplicaHandler handler = container instanceof ContainerDankNullReplica
-                ? ((ContainerDankNullReplica) container).getHandler() : null;
+                ? ((ContainerDankNullReplica) container).getHandler()
+                : null;
         if (handler != null) {
             handler.beginContentsUpdate();
         }
@@ -50,7 +49,8 @@ public final class BogoInventoryMoves {
                 moveToPlayer(container, player, clicked, action);
             } else {
                 moveToDank(container, player, clicked, action, handler != null
-                        ? handler::insertAndVoidOverflow : ((ContainerDankNull) container)::addStack);
+                        ? handler::insertAndVoidOverflow
+                        : ((ContainerDankNull) container)::addStack);
             }
         } finally {
             if (handler != null) {
@@ -94,7 +94,8 @@ public final class BogoInventoryMoves {
             final Slot clicked, final Action action) {
         final boolean single = action == Action.MOVE_SINGLE;
         final List<Slot> sources = single && clicked instanceof SlotDankNullReplica
-                ? Collections.singletonList(clicked) : container.inventorySlots;
+                ? Collections.singletonList(clicked)
+                : container.inventorySlots;
         final ItemStack selected = clicked.getStack();
         // Snapshot item identities, not slot indices: each extraction may sort or
         // compact the dank.
@@ -167,7 +168,7 @@ public final class BogoInventoryMoves {
         return slot instanceof SlotDankNull || slot instanceof SlotDankNullReplica;
     }
 
-    private static boolean isPlayerSlot(final Slot slot, final EntityPlayerMP player) {
+    private static boolean isPlayerSlot(final Slot slot, final EntityPlayer player) {
         return slot.inventory == player.inventory && slot.getSlotIndex() >= 0
                 && slot.getSlotIndex() < player.inventory.mainInventory.size();
     }
@@ -176,8 +177,9 @@ public final class BogoInventoryMoves {
         return !isLocked(slot, player) && slot.canTakeStack(player);
     }
 
-    private static boolean isLocked(final Slot slot, final EntityPlayerMP player) {
+    public static boolean isLocked(final Slot slot, final EntityPlayer player) {
         return isPlayerSlot(slot, player)
+                && Loader.isModLoaded("bogosorter")
                 && LockSlotCapability.getForPlayer(player).isSlotLocked(slot.getSlotIndex());
     }
 }

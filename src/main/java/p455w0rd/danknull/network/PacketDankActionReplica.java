@@ -22,7 +22,8 @@ public class PacketDankActionReplica implements IMessage {
         QUICK_MOVE_MATCHING(true, false),
         SORT(false, false),
         SET_AUTO_SORT_PAUSED(false, false),
-        MOVE_MANUAL_SLOT(true, false);
+        MOVE_MANUAL_SLOT(true, false),
+        SCROLL_TRANSFER(true, true);
 
         private static final Action[] VALUES = values();
 
@@ -38,6 +39,7 @@ public class PacketDankActionReplica implements IMessage {
     private int windowId;
     private int slot;
     private int destinationSlot;
+    private int scrollAmount;
     private Action action;
     private boolean forward;
     private boolean autoSortPaused;
@@ -72,6 +74,13 @@ public class PacketDankActionReplica implements IMessage {
         return packet;
     }
 
+    public static PacketDankActionReplica scrollTransfer(final int windowId, final int slot, final int amount,
+            final boolean forward) {
+        final PacketDankActionReplica packet = new PacketDankActionReplica(windowId, Action.SCROLL_TRANSFER, slot, forward);
+        packet.scrollAmount = amount;
+        return packet;
+    }
+
     @Override
     public void fromBytes(final ByteBuf buf) {
         this.windowId = buf.readInt();
@@ -85,6 +94,8 @@ public class PacketDankActionReplica implements IMessage {
         this.autoSortPaused = this.action == Action.SET_AUTO_SORT_PAUSED && buf.readBoolean();
         if (this.action == Action.MOVE_MANUAL_SLOT) {
             this.destinationSlot = buf.readInt();
+        } else if (this.action == Action.SCROLL_TRANSFER) {
+            this.scrollAmount = buf.readInt();
         }
     }
 
@@ -103,6 +114,8 @@ public class PacketDankActionReplica implements IMessage {
         }
         if (this.action == Action.MOVE_MANUAL_SLOT) {
             buf.writeInt(this.destinationSlot);
+        } else if (this.action == Action.SCROLL_TRANSFER) {
+            buf.writeInt(this.scrollAmount);
         }
     }
 
@@ -125,15 +138,16 @@ public class PacketDankActionReplica implements IMessage {
                 final boolean quickMoveMatching = message.action == Action.QUICK_MOVE_MATCHING;
                 final boolean hasCursorStack = !player.inventory.getItemStack().isEmpty();
                 final boolean manualMove = message.action == Action.MOVE_MANUAL_SLOT;
+                final boolean scrollTransfer = message.action == Action.SCROLL_TRANSFER;
                 if (!manualMove && (player.isSpectator() || (message.action != Action.SET_AUTO_SORT_PAUSED
-                        && (!container.getCanCraft(player) || hasCursorStack ^ quickMoveMatching)))) {
+                        && (!container.getCanCraft(player) || !scrollTransfer && (hasCursorStack ^ quickMoveMatching))))) {
                     return;
                 }
 
                 final ContainerDankNullReplica dank = (ContainerDankNullReplica) container;
                 final DankNullReplicaHandler handler = dank.getHandler();
                 ItemStack stack = ItemStack.EMPTY;
-                if (message.action.usesSlot && !manualMove) {
+                if (message.action.usesSlot && !manualMove && !scrollTransfer) {
                     if (message.slot < 0 || message.slot >= handler.getSlots()) {
                         return;
                     }
@@ -174,6 +188,9 @@ public class PacketDankActionReplica implements IMessage {
                         break;
                     case QUICK_MOVE_MATCHING:
                         dank.transferMatchingToPlayer(stack);
+                        break;
+                    case SCROLL_TRANSFER:
+                        dank.scrollTransfer(message.slot, message.scrollAmount, message.forward);
                         break;
                 }
             });

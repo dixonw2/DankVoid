@@ -4,15 +4,19 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
+import net.minecraftforge.common.config.ConfigCategory;
 import net.minecraftforge.common.config.ConfigElement;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
+import net.minecraftforge.fml.client.config.DummyConfigElement.DummyCategoryElement;
 import net.minecraftforge.fml.client.config.GuiConfig;
 import net.minecraftforge.fml.client.config.GuiConfigEntries;
 import net.minecraftforge.fml.client.config.IConfigElement;
+import net.minecraftforge.fml.common.Loader;
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.core.config.Config;
 
@@ -40,6 +44,18 @@ public class GuiDankVoidConfig extends GuiConfig {
         elements.add(new ConfigElement(config.getCategory(Config.Legacy.CATEGORY)));
         elements.add(new ConfigElement(config.getCategory(Config.ToolTips.CATEGORY)));
         elements.add(new ConfigElement(config.getCategory(Config.Hud.CATEGORY)));
+        final ConfigCategory integration = config.getCategory(Config.Integration.CATEGORY);
+        final List<IConfigElement> installedIntegrations = new ArrayList<>();
+        for (final ConfigCategory category : integration.getChildren()) {
+            // Each integration category is named after its Forge mod ID.
+            if (category.showInGui() && Loader.isModLoaded(category.getName().toLowerCase(Locale.ROOT))) {
+                installedIntegrations.add(new ConfigElement(category));
+            }
+        }
+        if (!installedIntegrations.isEmpty()) {
+            elements.add(new DummyCategoryElement(integration.getName(), integration.getLanguagekey(),
+                    installedIntegrations));
+        }
         return elements;
     }
 

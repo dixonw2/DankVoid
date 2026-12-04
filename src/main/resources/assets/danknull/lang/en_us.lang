@@ -11,9 +11,16 @@ config.dankVoid.hud=HUD
 config.dankVoid.hud.tooltip=Change HUD visibility and position
 config.dankVoid.hud.position=Adjust HUD
 config.dankVoid.hud.position.tooltip=Drag the HUD preview to change its position
+config.dankVoid.integration=Integration
+config.dankVoid.integration.tooltip=Mod integration settings
+config.dankVoid.integration.mouseTweaks=Mouse Tweaks
+config.dankVoid.integration.mouseTweaks.tooltip=Mouse Tweaks integration settings
 
 config.dankVoid.hud.show=Show HUD
 config.dankVoid.hud.show.tooltip=Show the HUD while holding a Dank
+
+config.dankVoid.integration.mouseTweaks.autoSortDelay=Auto-Sort Delay (ms)
+config.dankVoid.integration.mouseTweaks.autoSortDelay.tooltip=Milliseconds to wait after the last scroll before resuming auto-sort
 
 config.dankVoid.tooltips=ToolTips
 config.dankVoid.tooltips.tooltip=Customize tooltips
