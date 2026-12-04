@@ -120,7 +120,12 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
             RenderModel.render(this.model, stack);
         }
         if (Config.Legacy.itemGlint) {
-            GlintEffectRenderer.apply(this.model, this.tier.ordinal(), Config.Legacy.itemGlintSlow ? 9000L : 3000L);
+            final long period = Config.Legacy.itemGlintSlow ? 9000L : 3000L;
+            if (Config.Legacy.superShine) {
+                GlintEffectRenderer.applySuperShine(this.model, this.tier.getHexColor(false), period);
+            } else {
+                GlintEffectRenderer.apply(this.model, this.tier.ordinal(), period);
+            }
         }
     }
 

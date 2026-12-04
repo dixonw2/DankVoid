@@ -8,9 +8,6 @@ import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.util.ResourceLocation;
 
-/**
- * @author p455w0rd
- */
 public class GlintEffectRenderer {
 
     public static void apply(final IBakedModel model, final int damage) {
@@ -73,6 +70,10 @@ public class GlintEffectRenderer {
     }
 
     public static void apply2(final IBakedModel model, final int color) {
+        applySuperShine(model, color, 3000L);
+    }
+
+    public static void applySuperShine(final IBakedModel model, final int color, final long periodMs) {
         GlStateManager.enableAlpha();
         GlStateManager.enableBlend();
         GlStateManager.depthMask(false);
@@ -84,7 +85,7 @@ public class GlintEffectRenderer {
         GlStateManager.matrixMode(5890);
         GlStateManager.pushMatrix();
         GlStateManager.scale(8.0F, 8.0F, 8.0F);
-        final float f = Minecraft.getSystemTime() % 3000L / 3000.0F / 8.0F;
+        final float f = Minecraft.getSystemTime() % periodMs / (float) periodMs / 8.0F;
         GlStateManager.translate(f, 0.0F, 0.0F);
         GlStateManager.rotate(-50.0F, 0.0F, 0.0F, 1.0F);
         RenderModel.render(model, color);

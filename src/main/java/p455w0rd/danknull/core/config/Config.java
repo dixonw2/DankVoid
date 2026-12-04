@@ -153,6 +153,7 @@ public final class Config {
         public static boolean hud;
         public static boolean itemGlint;
         public static boolean itemGlintSlow;
+        public static boolean superShine;
 
         public static void setHud(final boolean enabled) {
             hud = enabled;
@@ -374,7 +375,7 @@ public final class Config {
     }
 
     private static Configuration config;
-    private static final boolean DEBUG_RESET = false;
+    private static final boolean DEBUG_RESET = true;
 
     public static void load(final File configDirectory) {
         final File configFile = new File(configDirectory, "DankVoidAlpha.cfg");
@@ -507,6 +508,9 @@ public final class Config {
         Legacy.itemGlintSlow = config.getBoolean("glintSlow", Legacy.CATEGORY, true,
                 "Slow the enchantment glint",
                 "config.dankVoid.legacy.glint.slow");
+        Legacy.superShine = config.getBoolean("superShine", Legacy.CATEGORY, false,
+                "Use the original Super Shine glint",
+                "config.dankVoid.legacy.superShine");
         // #endregion
 
         // #region ToolTips
