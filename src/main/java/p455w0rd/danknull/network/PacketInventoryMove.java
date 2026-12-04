@@ -8,6 +8,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import p455w0rd.danknull.container.ContainerDankNull;
+import p455w0rd.danknull.container.ContainerDankNullReplica;
 import p455w0rd.danknull.integration.BogoInventoryMoves;
 
 /**
@@ -54,12 +55,13 @@ public class PacketInventoryMove implements IMessage {
             player.getServerWorld().addScheduledTask(() -> {
                 final Container container = player.openContainer;
                 if (message.action != null && !player.isSpectator() && Loader.isModLoaded("bogosorter")
-                        && container instanceof ContainerDankNull
+                        && (container instanceof ContainerDankNull || container instanceof ContainerDankNullReplica)
                         && container.windowId == message.windowId
                         && container.canInteractWith(player)
+                        && container.getCanCraft(player)
+                        && message.slotId >= 0 && message.slotId < container.inventorySlots.size()
                         && player.inventory.getItemStack().isEmpty()) {
-                    BogoInventoryMoves.execute((ContainerDankNull) container,
-                            player, message.slotId, message.action);
+                    BogoInventoryMoves.execute(container, player, message.slotId, message.action);
                 }
             });
             return null;

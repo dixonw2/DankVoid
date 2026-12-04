@@ -4,6 +4,8 @@ import com.cleanroommc.bogosorter.ClientEventHandler;
 import com.cleanroommc.modularui.keybind.KeyBindAPI;
 import com.kbp.client.api.IPatchedKeyBinding;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.inventory.Slot;
 import net.minecraftforge.client.event.GuiOpenEvent;
@@ -14,16 +16,20 @@ import net.minecraftforge.fml.common.Optional;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
+import p455w0rd.danknull.client.KeyBindingsReplica;
 import p455w0rd.danknull.client.gui.GuiDankNull;
+import p455w0rd.danknull.client.gui.GuiDankNullReplica;
 import p455w0rd.danknull.init.ModKeyBindings;
 import p455w0rd.danknull.init.ModNetworking;
 import p455w0rd.danknull.inventory.slot.SlotDankNull;
+import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
 import p455w0rd.danknull.network.PacketInventoryMove;
 import p455w0rd.danknull.network.PacketInventoryMove.Action;
 
 public final class BogoSorter {
     private final Shortcut[] shortcuts;
     private Shortcut mouseShortcut;
+    private Shortcut sortingShortcut;
     private Action lastAction;
     private int lastSlot = -1;
     private int consumedMouseButton = -1;
@@ -42,6 +48,7 @@ public final class BogoSorter {
         KeyBindAPI.setCompatible(
                 ModKeyBindings.getSortKeyBind(),
                 ClientEventHandler.sortKey);
+        KeyBindAPI.setCompatible(KeyBindingsReplica.SORT, ClientEventHandler.sortKey);
 
         MinecraftForge.EVENT_BUS.register(new BogoSorter());
     }
@@ -52,7 +59,7 @@ public final class BogoSorter {
         binding.setKeyConflictContext(new IKeyConflictContext() {
             @Override
             public boolean isActive() {
-                return !(Minecraft.getMinecraft().currentScreen instanceof GuiDankNull)
+                return !isDankScreen(Minecraft.getMinecraft().currentScreen)
                         && originalContext.isActive();
             }
 
@@ -66,10 +73,11 @@ public final class BogoSorter {
 
     @SubscribeEvent(receiveCanceled = true)
     public void onMouseInput(final GuiScreenEvent.MouseInputEvent.Pre event) {
-        if (!(event.getGui() instanceof GuiDankNull)) {
+        if (!isDankScreen(event.getGui())) {
             return;
         }
-        final GuiDankNull gui = (GuiDankNull) event.getGui();
+        final GuiContainer gui = (GuiContainer) event.getGui();
+        this.updateSortingPause(gui);
         final int button = Mouse.getEventButton();
         if (button >= 0 && !Mouse.getEventButtonState()) {
             if (button == consumedMouseButton) {
@@ -82,6 +90,13 @@ public final class BogoSorter {
             return;
         }
 
+        if (button < 0 && mouseShortcut == null) {
+            return;
+        }
+        final Minecraft mc = Minecraft.getMinecraft();
+        final int mouseX = Mouse.getEventX() * gui.width / mc.displayWidth;
+        final int mouseY = gui.height - Mouse.getEventY() * gui.height / mc.displayHeight - 1;
+        final Slot slot = getSlot(gui, mouseX, mouseY);
         if (button >= 0) {
             // Only an unconsumed press can start a move gesture. A press used to
             // select an item or change its mode must never become a move on drag.
@@ -89,7 +104,7 @@ public final class BogoSorter {
             if (!event.isCanceled()) {
                 final Shortcut shortcut = activeShortcut();
                 if (shortcut != null && shortcut.binding.getKeyBinding().getKeyCode() < 0
-                        && button == shortcut.mouseButton()) {
+                        && button == shortcut.mouseButton() && canUseShortcut(gui, slot, shortcut)) {
                     mouseShortcut = shortcut;
                     consumedMouseButton = button;
                 }
@@ -100,20 +115,18 @@ public final class BogoSorter {
         }
 
         if (mouseShortcut != null && mouseShortcut.isDown()) {
-            request(gui, mouseShortcut,
-                    Mouse.getEventX() * gui.width / Minecraft.getMinecraft().displayWidth,
-                    gui.height - Mouse.getEventY() * gui.height / Minecraft.getMinecraft().displayHeight - 1,
-                    button >= 0);
+            request(gui, slot, mouseShortcut, button >= 0);
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public void onKeyboardInput(final GuiScreenEvent.KeyboardInputEvent.Pre event) {
-        if (!(event.getGui() instanceof GuiDankNull)) {
+        if (!isDankScreen(event.getGui())) {
             return;
         }
-        final GuiDankNull gui = (GuiDankNull) event.getGui();
+        final GuiContainer gui = (GuiContainer) event.getGui();
+        this.updateSortingPause(gui);
         if (!Keyboard.getEventKeyState()) {
             return;
         }
@@ -121,11 +134,14 @@ public final class BogoSorter {
         final Shortcut shortcut = activeShortcut();
         final int key = Keyboard.getEventKey();
         if (shortcut != null && shortcut.binding.getKeyBinding().getKeyCode() == key) {
+            final Minecraft mc = Minecraft.getMinecraft();
+            final Slot slot = getSlot(gui, Mouse.getX() * gui.width / mc.displayWidth,
+                    gui.height - Mouse.getY() * gui.height / mc.displayHeight - 1);
+            if (!canUseShortcut(gui, slot, shortcut)) {
+                return;
+            }
             if (!Keyboard.isRepeatEvent()) {
-                request(gui, shortcut,
-                        Mouse.getX() * gui.width / Minecraft.getMinecraft().displayWidth,
-                        gui.height - Mouse.getY() * gui.height / Minecraft.getMinecraft().displayHeight - 1,
-                        true);
+                request(gui, slot, shortcut, true);
             }
             event.setCanceled(true);
         }
@@ -133,10 +149,36 @@ public final class BogoSorter {
 
     @SubscribeEvent
     public void onGuiOpen(final GuiOpenEvent event) {
+        final GuiScreen current = Minecraft.getMinecraft().currentScreen;
+        if (sortingShortcut != null && current instanceof GuiDankNullReplica) {
+            ((GuiDankNullReplica) current).setInventoryMoveHeld(false);
+        }
+        sortingShortcut = null;
         mouseShortcut = null;
         lastAction = null;
         lastSlot = -1;
         consumedMouseButton = -1;
+    }
+
+    private static boolean isDankScreen(final GuiScreen screen) {
+        return screen instanceof GuiDankNull || screen instanceof GuiDankNullReplica;
+    }
+
+    private static Slot getSlot(final GuiContainer gui, final int mouseX, final int mouseY) {
+        return gui instanceof GuiDankNull ? ((GuiDankNull) gui).getSlotAtPos(mouseX, mouseY)
+                : ((GuiDankNullReplica) gui).getSlotAtPosition(mouseX, mouseY);
+    }
+
+    private static boolean canUseShortcut(final GuiContainer gui, final Slot slot, final Shortcut shortcut) {
+        return !(gui instanceof GuiDankNullReplica) || ((GuiDankNullReplica) gui)
+                .canUseInventoryMove(slot, shortcut.binding.getKeyBinding().getKeyCode());
+    }
+
+    private void updateSortingPause(final GuiContainer gui) {
+        if (gui instanceof GuiDankNullReplica && sortingShortcut != null && !sortingShortcut.keepsSortingPaused()) {
+            sortingShortcut = null;
+            ((GuiDankNullReplica) gui).setInventoryMoveHeld(false);
+        }
     }
 
     private Shortcut activeShortcut() {
@@ -150,15 +192,18 @@ public final class BogoSorter {
         return active;
     }
 
-    private void request(final GuiDankNull gui, final Shortcut shortcut,
-            final int mouseX, final int mouseY, final boolean newPress) {
-        final Slot slot = gui.getSlotAtPos(mouseX, mouseY);
+    private void request(final GuiContainer gui, final Slot slot, final Shortcut shortcut, final boolean newPress) {
+        final boolean fromDank = slot instanceof SlotDankNull || slot instanceof SlotDankNullReplica;
         if (!Minecraft.getMinecraft().player.inventory.getItemStack().isEmpty()
                 || slot == null || !slot.getHasStack()
-                || (shortcut.action == Action.MOVE_ALL && slot instanceof SlotDankNull)) {
+                || (shortcut.action == Action.MOVE_ALL && fromDank) || !canUseShortcut(gui, slot, shortcut)) {
             return;
         }
         if (newPress || lastAction != shortcut.action || lastSlot != slot.slotNumber) {
+            if (fromDank && gui instanceof GuiDankNullReplica) {
+                sortingShortcut = shortcut;
+                ((GuiDankNullReplica) gui).setInventoryMoveHeld(true);
+            }
             ModNetworking.getInstance().sendToServer(new PacketInventoryMove(
                     gui.inventorySlots.windowId, slot.slotNumber, shortcut.action));
             lastAction = shortcut.action;
@@ -191,7 +236,20 @@ public final class BogoSorter {
 
         private boolean isDown() {
             return originalContext.isActive() && isInputDown(binding.getKeyBinding().getKeyCode())
-                    && binding.getCmbKeys().stream().allMatch(BogoSorter::isInputDown);
+                    && this.areModifiersDown();
+        }
+
+        private boolean keepsSortingPaused() {
+            return this.binding.getCmbKeys().isEmpty() ? this.isDown() : this.areModifiersDown();
+        }
+
+        private boolean areModifiersDown() {
+            for (final int key : this.binding.getCmbKeys()) {
+                if (!isInputDown(key)) {
+                    return false;
+                }
+            }
+            return true;
         }
     }
 }

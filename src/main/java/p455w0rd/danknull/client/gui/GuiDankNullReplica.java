@@ -77,6 +77,7 @@ public class GuiDankNullReplica extends GuiContainer
     private Framebuffer ghostIcon;
     private int ghostIconSize;
     private boolean autoSortPaused;
+    private boolean inventoryMoveHeld;
     private int reorderSource = -1;
     private int reorderPreviewSlot = -1;
     private Slot reorderDestination;
@@ -490,11 +491,26 @@ public class GuiDankNullReplica extends GuiContainer
     }
 
     private void updateAutoSortPause() {
-        final boolean paused = isShiftKeyDown();
+        final boolean paused = isShiftKeyDown() || this.inventoryMoveHeld;
         if (this.autoSortPaused != paused) {
             this.autoSortPaused = paused;
             PacketHandler.sendToServer(PacketDankActionReplica.setAutoSortPaused(this.inventorySlots.windowId, paused));
         }
+    }
+
+    public void setInventoryMoveHeld(final boolean held) {
+        this.inventoryMoveHeld = held;
+        this.updateAutoSortPause();
+    }
+
+    public boolean canUseInventoryMove(final Slot slot, final int keyCode) {
+        if (this.reorderSource >= 0 || this.reorderDestination != null
+                || !this.mc.player.inventory.getItemStack().isEmpty()
+                || KeyBindingsReplica.SORT.isActiveAndMatches(keyCode)) {
+            return false;
+        }
+
+        return keyCode >= 0 || !this.handleDankActionClick(slot, keyCode + 100, true);
     }
 
     @Override
@@ -520,7 +536,7 @@ public class GuiDankNullReplica extends GuiContainer
     protected void mouseClicked(final int mouseX, final int mouseY, final int mouseButton) throws IOException {
         if (this.reorderDestination != null || (this.reorderSource >= 0 && mouseButton == MOUSE_RIGHT_CLICK)
                 || this.handleSortShortcut(mouseButton - 100, false)
-                || this.handleDankActionClick(mouseX, mouseY, mouseButton)) {
+                || this.handleDankActionClick(super.getSlotAtPosition(mouseX, mouseY), mouseButton, false)) {
             this.consumedMouseButtons.add(mouseButton);
             this.doubleClick = false;
             return;
@@ -529,14 +545,10 @@ public class GuiDankNullReplica extends GuiContainer
         super.mouseClicked(mouseX, mouseY, mouseButton);
     }
 
-    private boolean handleDankActionClick(final int mouseX, final int mouseY, final int mouseButton) {
+    private boolean handleDankActionClick(final Slot slot, final int mouseButton, final boolean simulate) {
         final boolean leftClick = mouseButton == MOUSE_LEFT_CLICK;
-        if ((!leftClick && mouseButton != MOUSE_RIGHT_CLICK) || !this.mc.player.inventory.getItemStack().isEmpty()) {
-            return false;
-        }
-
-        final Slot slot = super.getSlotAtPosition(mouseX, mouseY);
-        if (!(slot instanceof SlotDankNullReplica)) {
+        if (!(slot instanceof SlotDankNullReplica) || (!leftClick && mouseButton != MOUSE_RIGHT_CLICK)
+                || !this.mc.player.inventory.getItemStack().isEmpty()) {
             return false;
         }
 
@@ -558,6 +570,9 @@ public class GuiDankNullReplica extends GuiContainer
         final ItemStack slotItem = handler.getSlotItem(slotIndex);
         if (!sortMode && (slotItem.isEmpty() || selection && !leftClick)) {
             return false;
+        }
+        if (simulate) {
+            return true;
         }
         if (reorder) {
             this.reorderSource = slotIndex;

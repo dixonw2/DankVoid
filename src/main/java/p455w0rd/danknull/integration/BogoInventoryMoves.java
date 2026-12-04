@@ -2,16 +2,22 @@ package p455w0rd.danknull.integration;
 
 import com.cleanroommc.bogosorter.common.lock.LockSlotCapability;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.items.ItemHandlerHelper;
 import p455w0rd.danknull.container.ContainerDankNull;
+import p455w0rd.danknull.container.ContainerDankNullReplica;
 import p455w0rd.danknull.inventory.BulkExtraction;
+import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 import p455w0rd.danknull.inventory.slot.SlotDankNull;
+import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
 import p455w0rd.danknull.network.PacketInventoryMove.Action;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 /**
  * Executes BOGO's move actions through the dank's real insertion/extraction
@@ -21,60 +27,81 @@ public final class BogoInventoryMoves {
     private BogoInventoryMoves() {
     }
 
-    public static void execute(final ContainerDankNull container, final EntityPlayerMP player,
+    public static void execute(final Container container, final EntityPlayerMP player,
             final int slotId, final Action action) {
         final Slot clicked = container.getSlot(slotId);
         if (clicked == null || !canTake(clicked, player) || !clicked.getHasStack()) {
             return;
         }
 
-        final ItemStack selected = clicked.getStack().copy();
-        final boolean fromDank = clicked instanceof SlotDankNull;
+        final boolean fromDank = isDankSlot(clicked);
         if ((fromDank && action == Action.MOVE_ALL)
                 || (!fromDank && !isPlayerSlot(clicked, player))) {
             return;
         }
 
-        if (fromDank) {
-            moveToPlayer(container, player, selected, action);
-        } else {
-            final boolean fromHotbar = clicked.getSlotIndex() < 9;
-            for (final Slot source : container.inventorySlots) {
-                if (!isPlayerSlot(source, player) || !canTake(source, player)
-                        || (source.getSlotIndex() < 9) != fromHotbar
-                        || !source.getHasStack()
-                        || (action == Action.MOVE_SINGLE && source != clicked)
-                        || (action == Action.MOVE_SIMILAR
-                                && !ItemStack.areItemsEqual(source.getStack(), selected))) {
-                    continue;
-                }
-
-                final ItemStack original = source.getStack().copy();
-                final int amount = action == Action.MOVE_SINGLE ? 1 : original.getCount();
-                final ItemStack remainder = container.addStack(
-                        ItemHandlerHelper.copyStackWithSize(original, amount));
-                final int moved = amount - remainder.getCount();
-                if (moved > 0) {
-                    source.putStack(ItemHandlerHelper.copyStackWithSize(
-                            original, original.getCount() - moved));
-                    source.onTake(player, ItemHandlerHelper.copyStackWithSize(original, moved));
-                }
+        final DankNullReplicaHandler handler = container instanceof ContainerDankNullReplica
+                ? ((ContainerDankNullReplica) container).getHandler() : null;
+        if (handler != null) {
+            handler.beginContentsUpdate();
+        }
+        try {
+            if (fromDank) {
+                moveToPlayer(container, player, clicked, action);
+            } else {
+                moveToDank(container, player, clicked, action, handler != null
+                        ? handler::insertAndVoidOverflow : ((ContainerDankNull) container)::addStack);
+            }
+        } finally {
+            if (handler != null) {
+                handler.endContentsUpdate();
             }
         }
 
         player.inventory.markDirty();
         container.detectAndSendChanges();
-        player.updateHeldItem();
+        if (handler == null) {
+            player.updateHeldItem();
+        }
     }
 
-    private static void moveToPlayer(final ContainerDankNull container, final EntityPlayerMP player,
-            final ItemStack selected, final Action action) {
+    private static void moveToDank(final Container container, final EntityPlayerMP player, final Slot clicked,
+            final Action action, final UnaryOperator<ItemStack> insert) {
+        final ItemStack selected = clicked.getStack().copy();
+        final boolean fromHotbar = clicked.getSlotIndex() < 9;
+        for (final Slot source : container.inventorySlots) {
+            if (!isPlayerSlot(source, player) || !canTake(source, player)
+                    || (source.getSlotIndex() < 9) != fromHotbar
+                    || !source.getHasStack()
+                    || (action == Action.MOVE_SINGLE && source != clicked)
+                    || (action == Action.MOVE_SIMILAR
+                            && !ItemStack.areItemsEqual(source.getStack(), selected))) {
+                continue;
+            }
+
+            final ItemStack original = source.getStack().copy();
+            final int amount = action == Action.MOVE_SINGLE ? 1 : original.getCount();
+            final ItemStack remainder = insert.apply(ItemHandlerHelper.copyStackWithSize(original, amount));
+            final int moved = amount - remainder.getCount();
+            if (moved > 0) {
+                source.putStack(ItemHandlerHelper.copyStackWithSize(original, original.getCount() - moved));
+                source.onTake(player, ItemHandlerHelper.copyStackWithSize(original, moved));
+            }
+        }
+    }
+
+    private static void moveToPlayer(final Container container, final EntityPlayerMP player,
+            final Slot clicked, final Action action) {
+        final boolean single = action == Action.MOVE_SINGLE;
+        final List<Slot> sources = single && clicked instanceof SlotDankNullReplica
+                ? Collections.singletonList(clicked) : container.inventorySlots;
+        final ItemStack selected = clicked.getStack();
         // Snapshot item identities, not slot indices: each extraction may sort or
         // compact the dank.
         final List<ItemStack> types = new ArrayList<>();
-        for (final Slot source : container.inventorySlots) {
-            if (!(source instanceof SlotDankNull) || !source.getHasStack()
-                    || (action == Action.MOVE_SINGLE && !BulkExtraction.matches(source.getStack(), selected))
+        for (final Slot source : sources) {
+            if (!isDankSlot(source) || !source.getHasStack()
+                    || (single && !BulkExtraction.matches(source.getStack(), selected))
                     || (action == Action.MOVE_SIMILAR
                             && !ItemStack.areItemsEqual(source.getStack(), selected))) {
                 continue;
@@ -85,32 +112,35 @@ public final class BogoInventoryMoves {
             }
         }
 
-        int remaining = action == Action.MOVE_SINGLE ? 1 : Integer.MAX_VALUE;
         for (final ItemStack type : types) {
             // Merge into existing player stacks before filling empty slots.
-            for (int pass = 0; pass < 2 && remaining > 0; pass++) {
+            for (int pass = 0; pass < 2; pass++) {
                 for (final Slot destination : container.inventorySlots) {
                     if (!isPlayerSlot(destination, player) || isLocked(destination, player)
                             || !destination.isItemValid(type)) {
                         continue;
                     }
                     ItemStack current = destination.getStack();
-                    if ((pass == 0 && current.isEmpty()) || (pass == 1 && !current.isEmpty())
+                    if (current.isEmpty() != (pass == 1)
                             || (!current.isEmpty() && !BulkExtraction.matches(current, type))) {
                         continue;
                     }
 
                     final int limit = Math.min(type.getMaxStackSize(), destination.getItemStackLimit(type));
-                    int space = Math.min(remaining, limit - current.getCount());
-                    for (int sourceIndex = 0; sourceIndex < container.inventorySlots.size() && space > 0;) {
-                        final Slot source = container.inventorySlots.get(sourceIndex);
-                        if (!(source instanceof SlotDankNull) || !canTake(source, player)
+                    int space = limit - current.getCount();
+                    for (int sourceIndex = 0; sourceIndex < sources.size() && space > 0;) {
+                        final Slot source = sources.get(sourceIndex);
+                        if (!isDankSlot(source) || !canTake(source, player)
                                 || !BulkExtraction.matches(source.getStack(), type)) {
                             sourceIndex++;
                             continue;
                         }
 
-                        final ItemStack extracted = source.decrStackSize(space);
+                        final int amount = single ? 1 : space;
+                        final ItemStack extracted = source instanceof SlotDankNullReplica
+                                ? ((SlotDankNullReplica) source).getItemHandler()
+                                        .extractItemForTransfer(source.getSlotIndex(), amount)
+                                : source.decrStackSize(amount);
                         if (extracted.isEmpty()) {
                             sourceIndex++;
                             continue;
@@ -121,14 +151,20 @@ public final class BogoInventoryMoves {
                         }
                         destination.putStack(updated);
                         source.onTake(player, extracted);
+                        if (single) {
+                            return;
+                        }
                         current = updated;
                         space -= extracted.getCount();
-                        remaining -= extracted.getCount();
                         sourceIndex = 0;
                     }
                 }
             }
         }
+    }
+
+    private static boolean isDankSlot(final Slot slot) {
+        return slot instanceof SlotDankNull || slot instanceof SlotDankNullReplica;
     }
 
     private static boolean isPlayerSlot(final Slot slot, final EntityPlayerMP player) {
