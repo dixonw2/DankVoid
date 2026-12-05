@@ -27,6 +27,7 @@ public final class Config {
     public static final class General {
         public static final String CATEGORY = Configuration.CATEGORY_GENERAL;
         public static boolean legacyRecipes;
+        public static boolean disableDankDyeing;
         private static OreDict oreDict = new OreDict(false, OreDict.DEFAULT_BLACKLIST,
                 OreDict.DEFAULT_WHITELIST);
 
@@ -283,6 +284,15 @@ public final class Config {
                 public static String deleteStyle = "";
             }
 
+            public static final class Dyed {
+                public static final String CATEGORY = Formatting.CATEGORY
+                        + Configuration.CATEGORY_SPLITTER + "dyed";
+
+                @Nullable
+                public static TextFormatting color = TextFormatting.GRAY;
+                public static String style = TextFormatting.ITALIC.toString();
+            }
+
             @Nullable
             private static TextFormatting parseColor(final String value,
                     @Nullable final TextFormatting fallback) {
@@ -309,6 +319,7 @@ public final class Config {
 
                 public static boolean alwaysDisplayToolTips;
                 public static boolean showHiddenToolTipsOnSectionDisplay;
+                public static String dyed;
                 public static String itemsPerSlot;
                 public static String numberOfSlots;
                 public static String preview;
@@ -376,7 +387,7 @@ public final class Config {
     }
 
     private static Configuration config;
-    private static final boolean DEBUG_RESET = true;
+    private static final boolean DEBUG_RESET = false;
 
     public static void load(final File configDirectory) {
         final File configFile = new File(configDirectory, "DankVoidAlpha.cfg");
@@ -392,9 +403,11 @@ public final class Config {
         config = new Configuration(configFile);
         General.legacyRecipes = config.getBoolean("legacyRecipes", General.CATEGORY, false,
                 "Use the original crafting recipes");
+        General.disableDankDyeing = config.getBoolean("disableDankDyeing", General.CATEGORY, false,
+                "Disables dyeing Danks");
         General.oreDict = new OreDict(
                 config.getBoolean("disableOreDictMode", General.CATEGORY, false,
-                        "Disable Ore Dictionary conversions on the server"),
+                        "Disable Ore Dictionary conversions"),
                 config.getStringList("oreDictBlacklist", General.CATEGORY, OreDict.DEFAULT_BLACKLIST,
                         "Blacklisted Ore Dictionary conversions"),
                 config.getStringList("oreDictWhitelist", General.CATEGORY, OreDict.DEFAULT_WHITELIST,
@@ -436,6 +449,8 @@ public final class Config {
                 "config.dankVoid.tooltips.formatting.ghost.name");
         config.setCategoryLanguageKey(ToolTips.Formatting.Ghost.DELETE_CATEGORY,
                 "config.dankVoid.tooltips.formatting.ghost.delete");
+        config.setCategoryLanguageKey(ToolTips.Formatting.Dyed.CATEGORY,
+                "config.dankVoid.tooltips.formatting.dyed");
         config.setCategoryLanguageKey(ToolTips.Visibility.CATEGORY, "config.dankVoid.tooltips.visibility");
         config.setCategoryLanguageKey(ToolTips.Visibility.Misc.CATEGORY,
                 "config.dankVoid.tooltips.visibility.misc");
@@ -461,12 +476,17 @@ public final class Config {
     }
 
     private static String readTooltipStyle(final String category, final boolean underlineByDefault) {
+        return readToolTipStyle(category, underlineByDefault, false);
+    }
+
+    private static String readToolTipStyle(final String category, final boolean underlineByDefault,
+            final boolean italicByDefault) {
         final StringBuilder style = new StringBuilder();
         if (config.getBoolean("bold", category, false,
                 "Make the text bold", "config.dankVoid.tooltips.formatting.bold")) {
             style.append(TextFormatting.BOLD);
         }
-        if (config.getBoolean("italic", category, false,
+        if (config.getBoolean("italic", category, italicByDefault,
                 "Italicize the text", "config.dankVoid.tooltips.formatting.italic")) {
             style.append(TextFormatting.ITALIC);
         }
@@ -579,6 +599,12 @@ public final class Config {
                 TextFormatting.GRAY);
         ToolTips.Formatting.Ghost.deleteStyle = readTooltipStyle(ToolTips.Formatting.Ghost.DELETE_CATEGORY,
                 false);
+
+        final String dyedColor = config.getString("color", ToolTips.Formatting.Dyed.CATEGORY,
+                TextFormatting.GRAY.getFriendlyName(), "The color of the Dyed tooltip",
+                colorOptions, colorTranslationKeys, "config.dankVoid.tooltips.formatting.dyed.color");
+        ToolTips.Formatting.Dyed.color = ToolTips.Formatting.parseColor(dyedColor, TextFormatting.GRAY);
+        ToolTips.Formatting.Dyed.style = readToolTipStyle(ToolTips.Formatting.Dyed.CATEGORY, false, true);
         // #endregion
 
         // #region Visibility
@@ -596,6 +622,11 @@ public final class Config {
                 ToolTips.Visibility.Misc.CATEGORY, false,
                 "Always display tooltips regardless of Shift being held",
                 "config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips");
+        ToolTips.Visibility.Misc.dyed = config.getString("dyed",
+                ToolTips.Visibility.Misc.CATEGORY,
+                ToolTips.Visibility.ALWAYS_DISPLAY, "When the Dyed tooltip is displayed",
+                options, optionTranslationKeys,
+                "config.dankVoid.tooltips.visibility.misc.dyed");
         ToolTips.Visibility.Misc.itemsPerSlot = config.getString("itemsPerSlot",
                 ToolTips.Visibility.Misc.CATEGORY,
                 ToolTips.Visibility.DEFAULT, "When the Items Per Slot tooltip is displayed",

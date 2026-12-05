@@ -5,8 +5,10 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockCauldron;
 import net.minecraft.block.BlockCommandBlock;
 import net.minecraft.block.BlockStructure;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.resources.I18n;
@@ -28,6 +30,7 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.IRarity;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
+import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
@@ -60,6 +63,15 @@ public class ItemDankNullReplica extends Item {
 
     public static boolean isItemDankNull(final ItemStack stack) {
         return stack.getItem() instanceof ItemDankNull;
+    }
+
+    public static int getFrameColor(final ItemStack stack) {
+        final NBTTagCompound display = stack.getSubCompound("display");
+        return display != null && display.hasKey("color", Constants.NBT.TAG_INT) ? display.getInteger("color") : -1;
+    }
+
+    public static void setFrameColor(final ItemStack stack, final int color) {
+        stack.getOrCreateSubCompound("display").setInteger("color", color);
     }
 
     @Nullable
@@ -166,6 +178,30 @@ public class ItemDankNullReplica extends Item {
             return;
         }
         player.openGui(DankNull.instance, GUIType.DANKNULL_REPLICA.ordinal(), player.world, slot, 0, 0);
+    }
+
+    @Override
+    public EnumActionResult onItemUseFirst(final EntityPlayer player, final World world, final BlockPos pos,
+            final EnumFacing side, final float hitX, final float hitY, final float hitZ, final EnumHand hand) {
+        final ItemStack dank = player.getHeldItem(hand);
+        final IBlockState state = world.getBlockState(pos);
+        if (player.isSpectator() || state.getBlock() != Blocks.CAULDRON || getFrameColor(dank) == -1) {
+            return EnumActionResult.PASS;
+        }
+
+        final int water = state.getValue(BlockCauldron.LEVEL);
+        if (water == 0) {
+            return EnumActionResult.PASS;
+        }
+        if (!world.isRemote) {
+            final NBTTagCompound display = dank.getSubCompound("display");
+            display.removeTag("color");
+            if (display.isEmpty()) {
+                dank.removeSubCompound("display");
+            }
+            Blocks.CAULDRON.setWaterLevel(world, pos, state, water - 1);
+        }
+        return EnumActionResult.SUCCESS;
     }
 
     @Override

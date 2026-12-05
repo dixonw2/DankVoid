@@ -14,19 +14,22 @@ THE CONFIG FILE HAS BEEN OVERHAULED! DELETE AND RECREATE IT.
   - Diamond: 3,200 -> 2,097,152
   - Emerald: 2,147,483,647 (Unchanged)
   - Configurable
-- Slots can remember items
+- Slots can remember items even when they've been fully removed from the dank
   - Default Extraction/Placement Mode is therefore All by default
     - Previous extraction/placement modes will need to be reapplied if All isn't preferred
+  - Right click to delete the ghost item
 - Balance recipes
   - Since the stack sizes have been heavily buffed, make them more expensive
   - Higher tiers now require the previous tier to craft
   - Also to hopefully prevent so many leftover crafting items
   - Add config setting that restores the old recipes
+- Danks' frames can be dyed
+  - Similar to Leather armor; undye in a cauldron with water in it
+  - Intended to make danks easier to differentiate at a glance in the inventory
 
 ### Client
 
 - The GUI functions more similarly to other inventories
-  - Mouse Tweaks integration
   - Dragging to split items, double-clicking a partially-filled slot to pick up other similar items, etc.
 - Added a contents preview
   - Could be broken in some GUIs that skip the PostText event
@@ -39,6 +42,7 @@ THE CONFIG FILE HAS BEEN OVERHAULED! DELETE AND RECREATE IT.
 - Change the selected color in the emerald dank to yellow to be more colorblindness friendly
 - The framerate of the selected item rendered while the dank is held is no longer capped at 20 FPS
 - Add Legacy settings from the original mod for elements like the HUD, tooltips, item glint, etc.
+- Add more integrations (Mouse Tweaks, Inventory Tweaks, etc.)
 
 ## Bug Fixes
 

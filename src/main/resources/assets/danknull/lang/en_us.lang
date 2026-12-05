@@ -44,6 +44,8 @@ config.dankVoid.tooltips.formatting.ghost.name=Item Name
 config.dankVoid.tooltips.formatting.ghost.name.tooltip=Customize the ghost item's name
 config.dankVoid.tooltips.formatting.ghost.delete=Hint
 config.dankVoid.tooltips.formatting.ghost.delete.tooltip=Customize the Delete hint
+config.dankVoid.tooltips.formatting.dyed=Dyed
+config.dankVoid.tooltips.formatting.dyed.tooltip=Customize the Dyed hint
 
 config.dankVoid.tooltips.visibility=Visibility
 config.dankVoid.tooltips.visibility.tooltip=Customize the visibility of tooltips
@@ -112,6 +114,8 @@ config.dankVoid.tooltips.formatting.ghost.name.color=Color
 config.dankVoid.tooltips.formatting.ghost.name.color.tooltip=The color of the ghost item's name
 config.dankVoid.tooltips.formatting.ghost.delete.color=Color
 config.dankVoid.tooltips.formatting.ghost.delete.color.tooltip=The color of the Right Click to Delete hint
+config.dankVoid.tooltips.formatting.dyed.color=Color
+config.dankVoid.tooltips.formatting.dyed.color.tooltip=The color of the Dyed tooltip
 config.dankVoid.tooltips.formatting.header.color=Color
 config.dankVoid.tooltips.formatting.header.color.tooltip=The color of the tooltip section headers
 config.dankVoid.tooltips.formatting.hint.color=Color
@@ -142,6 +146,8 @@ config.dankVoid.tooltips.visibility.hide=Hide
 
 config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips=Always Display ToolTips
 config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips.tooltip=Always display tooltips regardless of Shift being held
+config.dankVoid.tooltips.visibility.misc.dyed=Dyed
+config.dankVoid.tooltips.visibility.misc.dyed.tooltip=When the Dyed tooltip is displayed
 config.dankVoid.tooltips.visibility.misc.itemsPerSlot=Items Per Slot
 config.dankVoid.tooltips.visibility.misc.itemsPerSlot.tooltip=When the Items Per Slot tooltip is displayed
 config.dankVoid.tooltips.visibility.misc.numberOfSlots=Number of Slots

@@ -32,6 +32,9 @@ public class CraftingRecipes {
             registerLegacyReplicaRecipes((IForgeRegistryModifiable<IRecipe>) registry);
         }
 
+        registry.register(new RecipeDankNullDyeReplica()
+                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, "dank_null_dye_replica")));
+
         registry.registerAll(
                 createDankNullUpgrade("redstoneToLapis", new ItemStack(DankItems.LAPIS_PANEL),
                         new ItemStack(DankItems.REDSTONE_DANKNULL)),

@@ -31,6 +31,7 @@ import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.client.ForgeHooksClient;
+import net.minecraftforge.client.event.ColorHandlerEvent;
 import net.minecraftforge.client.event.ModelBakeEvent;
 import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.pipeline.LightUtil;
@@ -42,6 +43,8 @@ import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 import p455w0rd.danknull.items.DankItems;
 import p455w0rd.danknull.items.DankNullTier;
+import p455w0rd.danknull.items.ItemDankNullPanel;
+import p455w0rd.danknull.items.ItemDankNullPanelCore;
 import p455w0rd.danknull.items.ItemDankNullPanelReplica;
 import p455w0rd.danknull.items.ItemDankNullReplica;
 
@@ -49,6 +52,7 @@ import p455w0rd.danknull.items.ItemDankNullReplica;
 public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
     private static final int ROTATION_PERIOD_MILLIS = 12000;
     private static final int GHOST_ALPHA = 160;
+    private static final int UNDYED_FRAME_COLOR = 0x333333;
     private static final FloatBuffer MODEL_VIEW = BufferUtils.createFloatBuffer(16);
     private static final String GLASS_TEXTURE_PREFIX = DankNull.MOD_ID + ":items/danknull/glass_";
 
@@ -72,6 +76,21 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
     private void splitCageQuads(final List<BakedQuad> quads) {
         for (final BakedQuad quad : quads) {
             (quad.getSprite().getIconName().startsWith(GLASS_TEXTURE_PREFIX) ? this.glass : this.frame).add(quad);
+        }
+    }
+
+    @SubscribeEvent
+    public static void registerItemColors(final ColorHandlerEvent.Item event) {
+        for (final Item item : DankItems.getItems()) {
+            if (item instanceof ItemDankNullReplica) {
+                event.getItemColors().registerItemColorHandler((stack, tintIndex) -> {
+                    final int color = ItemDankNullReplica.getFrameColor(stack);
+                    return color == -1 ? UNDYED_FRAME_COLOR : color;
+                }, item);
+            } else if (item instanceof ItemDankNullPanel || item instanceof ItemDankNullPanelReplica
+                    || item instanceof ItemDankNullPanelCore) {
+                event.getItemColors().registerItemColorHandler((stack, tintIndex) -> UNDYED_FRAME_COLOR, item);
+            }
         }
     }
 

@@ -20,6 +20,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.client.event.RenderTooltipEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.fml.client.config.GuiUtils;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
@@ -58,6 +59,39 @@ public final class DankNullReplicaToolTip {
             return I18n.format(key + ".none");
         }
         return I18n.format(key + ".partial", mode.getKeepCount());
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onItemToolTip(final ItemTooltipEvent event) {
+        final ItemStack stack = event.getItemStack();
+        if (!(stack.getItem() instanceof ItemDankNullReplica)) {
+            return;
+        }
+
+        final int color = ItemDankNullReplica.getFrameColor(stack);
+        if (color == -1) {
+            return;
+        }
+
+        final boolean advanced = event.getFlags().isAdvanced();
+        final String text = advanced
+                ? I18n.format("item.color", String.format("#%06X", color))
+                : I18n.format("item.dyed");
+        final String line = advanced ? text : TextFormatting.ITALIC + text;
+        final List<String> tooltip = event.getToolTip();
+        final int index = tooltip.indexOf(line);
+        if (index < 0) {
+            return;
+        }
+
+        if (displayToolTip(Config.ToolTips.Visibility.Misc.dyed)) {
+            final TextFormatting configuredColor = Config.ToolTips.Formatting.Dyed.color;
+            final TextFormatting textColor = configuredColor == null
+                    ? ((ItemDankNullReplica) stack.getItem()).tier.getColor() : configuredColor;
+            tooltip.set(index, textColor + Config.ToolTips.Formatting.Dyed.style + text);
+        } else {
+            tooltip.remove(index);
+        }
     }
 
     @SubscribeEvent
