@@ -1,4 +1,4 @@
-package p455w0rd.danknull.integration;
+package p455w0rd.danknull.core.integration;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -28,8 +28,8 @@ import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.blocks.DankBlocks;
 import p455w0rd.danknull.items.ItemDankNullReplica;
 import p455w0rd.danknull.container.ContainerDankNullItem;
-import p455w0rd.danknull.integration.jei.DankNullUpgradeWrapper;
-import p455w0rd.danknull.integration.jei.PacketVanllaRecipeTransfer;
+import p455w0rd.danknull.core.integration.jei.DankNullUpgradeWrapper;
+import p455w0rd.danknull.core.integration.jei.PacketVanllaRecipeTransfer;
 import p455w0rd.danknull.inventory.PlayerSlot;
 import p455w0rd.danknull.items.DankItems;
 import p455w0rd.danknull.items.ItemDankNull;

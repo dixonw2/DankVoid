@@ -1,4 +1,4 @@
-package p455w0rd.danknull.integration;
+package p455w0rd.danknull.core.integration;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.resources.I18n;

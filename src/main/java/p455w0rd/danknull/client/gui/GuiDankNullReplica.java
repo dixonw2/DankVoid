@@ -46,7 +46,7 @@ import p455w0rd.danknull.client.KeyBindingsReplica;
 import p455w0rd.danknull.client.render.StackCountRenderer;
 import p455w0rd.danknull.container.ContainerDankNullReplica;
 import p455w0rd.danknull.core.config.Config;
-import p455w0rd.danknull.integration.ChiselReplica;
+import p455w0rd.danknull.core.integration.ChiselReplica;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler.ItemMode;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler.SortMode;

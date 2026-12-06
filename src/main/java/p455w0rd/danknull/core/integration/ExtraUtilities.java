@@ -1,4 +1,4 @@
-package p455w0rd.danknull.integration;
+package p455w0rd.danknull.core.integration;
 
 import com.rwtema.extrautils2.compatibility.CompatHelper;
 import com.rwtema.extrautils2.items.ItemAngelBlock;

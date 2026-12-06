@@ -12,7 +12,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.client.event.MouseEvent;
-import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
@@ -79,31 +78,20 @@ public class ClientProxyReplica extends CommonProxyReplica {
             return;
         }
 
-        if (!KeyBindingsReplica.PICK_BLOCK.isActiveAndMatches(keyCode)) {
+        final Minecraft mc = Minecraft.getMinecraft();
+        final KeyBinding vanillaPickBlock = mc.gameSettings.keyBindPickBlock;
+        if (!vanillaPickBlock.isActiveAndMatches(keyCode)) {
             return;
         }
 
-        // Forge queues only one binding when two actions use the same input.
-        final boolean dankBindingQueued = KeyBindingsReplica.PICK_BLOCK.isPressed();
-        final Minecraft mc = Minecraft.getMinecraft();
         final EntityPlayerSP player = mc.player;
         if (player == null || !mc.inGameHasFocus || player.isSpectator() || player.isHandActive()) {
             return;
         }
 
         final RayTraceResult target = mc.objectMouseOver;
-        if (target == null || target.typeOfHit == RayTraceResult.Type.MISS) {
-            return;
-        }
-
-        final boolean picked = target.typeOfHit == RayTraceResult.Type.BLOCK && tryPickDankBlock(player, target);
-        final KeyBinding vanillaPickBlock = mc.gameSettings.keyBindPickBlock;
-        if (vanillaPickBlock.isActiveAndMatches(keyCode)) {
-            if (picked && !dankBindingQueued) {
-                vanillaPickBlock.isPressed();
-            } else if (!picked && dankBindingQueued) {
-                ForgeHooks.onPickBlock(target, player, player.world);
-            }
+        if (target != null && target.typeOfHit == RayTraceResult.Type.BLOCK && tryPickDankBlock(player, target)) {
+            vanillaPickBlock.isPressed();
         }
     }
 

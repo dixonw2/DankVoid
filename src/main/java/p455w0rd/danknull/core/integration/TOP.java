@@ -1,4 +1,4 @@
-package p455w0rd.danknull.integration;
+package p455w0rd.danknull.core.integration;
 
 import mcjty.theoneprobe.TheOneProbe;
 import mcjty.theoneprobe.Tools;
@@ -58,7 +58,7 @@ public class TOP {
         DankNull.log.info(Mods.TOP.getName() + " Integation: Enabled");
         registered = true;
         FMLInterModComms.sendFunctionMessage("theoneprobe", "getTheOneProbe",
-                "p455w0rd.danknull.integration.TOP$GetTheOneProbe");
+                GetTheOneProbe.class.getName());
     }
 
     public static class GetTheOneProbe implements com.google.common.base.Function<ITheOneProbe, Void> {

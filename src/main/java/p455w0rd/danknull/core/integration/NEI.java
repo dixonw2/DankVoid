@@ -1,8 +1,8 @@
-package p455w0rd.danknull.integration;
+package p455w0rd.danknull.core.integration;
 
 import codechicken.nei.NEIController;
 import codechicken.nei.handler.NEIClientEventHandler;
-import p455w0rd.danknull.integration.nei.NEIControllerOverride;
+import p455w0rd.danknull.core.integration.nei.NEIControllerOverride;
 import p455w0rdslib.LibGlobals.Mods;
 
 /**

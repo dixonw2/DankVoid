@@ -1,4 +1,4 @@
-package p455w0rd.danknull.integration;
+package p455w0rd.danknull.core.integration;
 
 import net.minecraft.inventory.Slot;
 import net.minecraftforge.client.event.GuiOpenEvent;

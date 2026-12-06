@@ -1,4 +1,4 @@
-package p455w0rd.danknull.integration;
+package p455w0rd.danknull.core.integration;
 
 import com.cleanroommc.bogosorter.common.lock.LockSlotCapability;
 import net.minecraft.entity.player.EntityPlayer;

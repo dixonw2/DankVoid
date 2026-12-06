@@ -1,4 +1,4 @@
-package p455w0rd.danknull.integration;
+package p455w0rd.danknull.core.integration;
 
 import com.google.common.collect.Lists;
 import p455w0rdslib.LibGlobals.Mods;

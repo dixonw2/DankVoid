@@ -24,7 +24,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.ItemHandlerHelper;
 import p455w0rd.danknull.blocks.tiles.TileDankNullDockReplica;
-import p455w0rd.danknull.integration.BogoInventoryMoves;
+import p455w0rd.danknull.core.integration.BogoInventoryMoves;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
 import p455w0rd.danknull.inventory.slot.SlotLocked;

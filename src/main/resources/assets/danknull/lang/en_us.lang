@@ -96,7 +96,7 @@ config.dankVoid.legacy.tooltips.tooltip=Use the old /dank/null-style tooltips
 # Misc
 
 config.dankVoid.misc.sneakClickOpening=Sneak-Click Opening
-config.dankVoid.misc.sneakClickOpening.tooltip=Open held Danks by sneaking and right-clicking
+config.dankVoid.misc.sneakClickOpening.tooltip=Open held Dank by sneaking and clicking
 
 # ToolTips
 config.dankVoid.tooltips.formatting.bold=Bold
@@ -244,7 +244,6 @@ key.dankVoid.extractAction=Extract Action
 key.dankVoid.placeAction=Place Action
 key.dankVoid.oreDictAction=Ore Dictionary Action
 key.dankVoid.selectAction=Select Action
-key.dankVoid.pickBlock=Pick Block from Dank
 key.dankVoid.toggleSneakClickOpening=Toggle Sneak-Click Opening
 key.dankVoid.sort=Sort Dank
 key.dankVoid.sortAction=Sort Action

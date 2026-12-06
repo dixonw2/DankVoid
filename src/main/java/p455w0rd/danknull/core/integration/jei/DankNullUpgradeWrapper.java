@@ -1,4 +1,4 @@
-package p455w0rd.danknull.integration.jei;
+package p455w0rd.danknull.core.integration.jei;
 
 import mezz.jei.api.IJeiHelpers;
 import mezz.jei.api.recipe.wrapper.IShapedCraftingRecipeWrapper;

@@ -1,4 +1,4 @@
-package p455w0rd.danknull.integration.nei;
+package p455w0rd.danknull.core.integration.nei;
 
 import codechicken.nei.NEIController;
 import net.minecraft.client.gui.GuiScreen;

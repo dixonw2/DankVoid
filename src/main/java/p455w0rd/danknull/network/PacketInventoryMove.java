@@ -9,7 +9,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import p455w0rd.danknull.container.ContainerDankNull;
 import p455w0rd.danknull.container.ContainerDankNullReplica;
-import p455w0rd.danknull.integration.BogoInventoryMoves;
+import p455w0rd.danknull.core.integration.BogoInventoryMoves;
 
 /**
  * The server derives the source item and destination from the open container.

@@ -3,11 +3,11 @@ package p455w0rd.danknull.init;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Loader;
 import p455w0rd.danknull.DankNull;
-import p455w0rd.danknull.integration.BogoSorter;
-import p455w0rd.danknull.integration.ItemScroller;
-import p455w0rd.danknull.integration.MouseTweaks;
-import p455w0rd.danknull.integration.TOP;
-import p455w0rd.danknull.integration.WAILA;
+import p455w0rd.danknull.core.integration.BogoSorter;
+import p455w0rd.danknull.core.integration.ItemScroller;
+import p455w0rd.danknull.core.integration.MouseTweaks;
+import p455w0rd.danknull.core.integration.TOP;
+import p455w0rd.danknull.core.integration.WAILA;
 import p455w0rdslib.LibGlobals.Mods;
 
 import net.minecraftforge.fml.common.event.FMLInterModComms;
