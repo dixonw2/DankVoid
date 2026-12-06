@@ -167,14 +167,18 @@ public class ItemDankNullReplica extends Item {
         return hit == null || hit.typeOfHit != RayTraceResult.Type.BLOCK;
     }
 
-    public static void openHeldDank(final EntityPlayer player, final int slot) {
+    public static boolean isDankInventorySlot(final EntityPlayer player, final int slot) {
+        return (slot >= 0 && slot < player.inventory.mainInventory.size()) || slot == OFFHAND_SLOT;
+    }
+
+    public static void openDank(final EntityPlayer player, final int slot) {
         if (player.world.isRemote || player.isSpectator() || !player.isEntityAlive()
                 || !player.inventory.getItemStack().isEmpty() || !player.openContainer.getCanCraft(player)
-                || (slot != player.inventory.currentItem && slot != OFFHAND_SLOT)) {
+                || !isDankInventorySlot(player, slot)) {
             return;
         }
-        final ItemStack held = player.inventory.getStackInSlot(slot);
-        if (getHandler(held) == null || player.getCooldownTracker().hasCooldown(held.getItem())) {
+        final ItemStack dank = player.inventory.getStackInSlot(slot);
+        if (getHandler(dank) == null || player.getCooldownTracker().hasCooldown(dank.getItem())) {
             return;
         }
         player.openGui(DankNull.instance, GUIType.DANKNULL_REPLICA.ordinal(), player.world, slot, 0, 0);

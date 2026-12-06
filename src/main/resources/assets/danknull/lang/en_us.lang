@@ -210,8 +210,19 @@ gui.dankVoid.title=/dank/null
 ##### HUD #####
 
 hud.dankVoid.legacy.selectedItem=Selected Item: %s
-hud.dankVoid.legacy.open=Sneak + Use to open (CHANGE DIS)
-hud.dankVoid.legacy.oreDictUnavailable=Item has no Ore Dictionary conversions (TEST DIS)
+hud.dankVoid.legacy.count=Count: %s
+hud.dankVoid.legacy.infinite=∞
+hud.dankVoid.legacy.placement.all=Place: Place all
+hud.dankVoid.legacy.placement.partial=Place: Place all but %s
+hud.dankVoid.legacy.placement.none=Place: Place none
+hud.dankVoid.legacy.extraction.all=Extract: Extract all
+hud.dankVoid.legacy.extraction.partial=Extract: Extract all but %s
+hud.dankVoid.legacy.extraction.none=Extract: Extract none
+hud.dankVoid.legacy.open=Open with %s
+hud.dankVoid.legacy.openUnbound=No open keybind set
+hud.dankVoid.legacy.oreDictEnabled=Ore Dictionary: Enabled
+hud.dankVoid.legacy.oreDictDisabled=Ore Dictionary: Disabled
+hud.dankVoid.legacy.oreDictUnavailable=Item not OreDicted
 
 ##### Integration #####
 
@@ -244,6 +255,7 @@ key.dankVoid.extractAction=Extract Action
 key.dankVoid.placeAction=Place Action
 key.dankVoid.oreDictAction=Ore Dictionary Action
 key.dankVoid.selectAction=Select Action
+key.dankVoid.openDank=Open Dank
 key.dankVoid.toggleSneakClickOpening=Toggle Sneak-Click Opening
 key.dankVoid.sort=Sort Dank
 key.dankVoid.sortAction=Sort Action

@@ -1,5 +1,7 @@
 package p455w0rd.danknull.client.render;
 
+import org.lwjgl.input.Keyboard;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
@@ -7,6 +9,7 @@ import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
@@ -14,6 +17,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import p455w0rd.danknull.DankNull;
+import p455w0rd.danknull.client.KeyBindingsReplica;
 import p455w0rd.danknull.client.gui.DankNullReplicaToolTip;
 import p455w0rd.danknull.client.render.HudLayout.Bounds;
 import p455w0rd.danknull.client.render.HudLayout.Position;
@@ -171,21 +175,24 @@ public final class HUDRendererReplica {
             drawLegacyText(font, I18n.format("hud.dankVoid.legacy.selectedItem", selected.getDisplayName()), 45, 18,
                     0xFFFFFF);
             final String quantity = item.tier.isCreative() && count > 0
-                    ? I18n.format("tooltip.dankVoid.value.infinite")
+                    ? I18n.format("hud.dankVoid.legacy.infinite")
                     : Integer.toString(count);
-            drawLegacyText(font, I18n.format("tooltip.dankVoid.misc.count", quantity), 45, 29, 0xFFFFFF);
+            drawLegacyText(font, I18n.format("hud.dankVoid.legacy.count", quantity), 45, 29, 0xFFFFFF);
             if (DankNullReplicaHandler.supportsPlacement(selected)) {
-                drawLegacyText(font, DankNullReplicaToolTip.getLegacyModeText("tooltip.dankVoid.legacy.placement",
+                drawLegacyText(font, DankNullReplicaToolTip.getLegacyModeText("hud.dankVoid.legacy.placement",
                         handler.getPlacementMode(selected)), 45, 40, 0xFFFFFF);
             }
-            drawLegacyText(font, DankNullReplicaToolTip.getLegacyModeText("tooltip.dankVoid.legacy.extraction",
+            drawLegacyText(font, DankNullReplicaToolTip.getLegacyModeText("hud.dankVoid.legacy.extraction",
                     handler.getExtractionMode(selected)), 45, 50, 0xFFFFFF);
-            drawLegacyText(font, I18n.format("hud.dankVoid.legacy.open"), 45, 61, 0xFFFFFF);
+            final KeyBinding openDank = KeyBindingsReplica.OPEN_DANK;
+            final String openHint = openDank.getKeyCode() == Keyboard.KEY_NONE
+                    ? I18n.format("hud.dankVoid.legacy.openUnbound")
+                    : I18n.format("hud.dankVoid.legacy.open", openDank.getDisplayName());
+            drawLegacyText(font, openHint, 45, 61, 0xFFFFFF);
             final String oreDict = Config.Client.getOreDict().getNames(selected).isEmpty()
                     ? I18n.format("hud.dankVoid.legacy.oreDictUnavailable")
-                    : I18n.format("tooltip.dankVoid.header.oreDict", I18n.format(handler.isOreDictEnabled(selected)
-                            ? "tooltip.dankVoid.value.enabled"
-                            : "tooltip.dankVoid.value.disabled"));
+                    : I18n.format(handler.isOreDictEnabled(selected)
+                            ? "hud.dankVoid.legacy.oreDictEnabled" : "hud.dankVoid.legacy.oreDictDisabled");
             drawLegacyText(font, oreDict, 45, 72, 0xFFFFFF);
         } finally {
             GlStateManager.popMatrix();

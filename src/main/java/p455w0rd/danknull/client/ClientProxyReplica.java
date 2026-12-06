@@ -25,6 +25,7 @@ import p455w0rd.danknull.items.ItemDankNullReplica;
 import p455w0rd.danknull.network.PacketHandler;
 import p455w0rd.danknull.network.PacketHeldSelectionReplica;
 import p455w0rd.danknull.network.PacketHeldSelectionReplica.Action;
+import p455w0rd.danknull.network.PacketOpenGuiReplica;
 
 @Mod.EventBusSubscriber(modid = DankNull.MOD_ID, value = Side.CLIENT)
 public class ClientProxyReplica extends CommonProxyReplica {
@@ -65,6 +66,18 @@ public class ClientProxyReplica extends CommonProxyReplica {
     }
 
     private static void handleInput(final int keyCode) {
+        if (KeyBindingsReplica.OPEN_DANK.isActiveAndMatches(keyCode) && KeyBindingsReplica.OPEN_DANK.isPressed()) {
+            final Minecraft mc = Minecraft.getMinecraft();
+            final EntityPlayerSP player = mc.player;
+            if (player != null && mc.currentScreen == null && mc.inGameHasFocus) {
+                final int slot = getOpenDankSlot(player);
+                if (slot >= 0) {
+                    PacketHandler.sendToServer(new PacketOpenGuiReplica(slot, player.inventoryContainer.windowId));
+                }
+            }
+            return;
+        }
+
         if (KeyBindingsReplica.TOGGLE_SNEAK_CLICK_OPENING.isActiveAndMatches(keyCode)
                 && KeyBindingsReplica.TOGGLE_SNEAK_CLICK_OPENING.isPressed()) {
             final EntityPlayerSP player = Minecraft.getMinecraft().player;
@@ -112,6 +125,19 @@ public class ClientProxyReplica extends CommonProxyReplica {
 
         PacketHandler.sendToServer(new PacketHeldSelectionReplica(heldSlot, Action.PICK_BLOCK, slot));
         return true;
+    }
+
+    private static int getOpenDankSlot(final EntityPlayerSP player) {
+        final int heldSlot = getHeldDankSlot(player);
+        if (player.inventory.getStackInSlot(heldSlot).getItem() instanceof ItemDankNullReplica) {
+            return heldSlot;
+        }
+        for (int slot = 0; slot < player.inventory.mainInventory.size(); slot++) {
+            if (player.inventory.getStackInSlot(slot).getItem() instanceof ItemDankNullReplica) {
+                return slot;
+            }
+        }
+        return -1;
     }
 
     private static int getHeldDankSlot(final EntityPlayerSP player) {

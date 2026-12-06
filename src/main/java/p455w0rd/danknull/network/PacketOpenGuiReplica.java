@@ -47,8 +47,10 @@ public class PacketOpenGuiReplica implements IMessage {
                 final boolean worldUse = message.windowId == WORLD_USE;
                 final boolean mayOpen = worldUse ? ItemDankNullReplica.canOpenInWorld(player)
                         : player.openContainer.windowId == message.windowId;
-                if (mayOpen) {
-                    ItemDankNullReplica.openHeldDank(player, message.inventorySlot);
+                final boolean heldSlot = message.inventorySlot == player.inventory.currentItem
+                        || message.inventorySlot == ItemDankNullReplica.OFFHAND_SLOT;
+                if (mayOpen && (heldSlot || (!worldUse && player.openContainer == player.inventoryContainer))) {
+                    ItemDankNullReplica.openDank(player, message.inventorySlot);
                 }
             });
             return null;

@@ -61,9 +61,7 @@ public class GuiHandler implements IGuiHandler {
 
     private static ItemStack getReplicaStack(final EntityPlayer player,
             final int inventorySlot) {
-        // Accept hotbar slots and the offhand slot
-        if (!((inventorySlot >= 0 && inventorySlot < 9)
-                || inventorySlot == 40)) {
+        if (!ItemDankNullReplica.isDankInventorySlot(player, inventorySlot)) {
             return ItemStack.EMPTY;
         }
 

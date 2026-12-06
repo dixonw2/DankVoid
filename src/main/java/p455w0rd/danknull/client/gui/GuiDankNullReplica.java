@@ -97,10 +97,14 @@ public class GuiDankNullReplica extends GuiContainer
         this.tier = tier;
         this.xSize = 210;
         this.ySize = tier.getGuiHeight();
-        if (container.getInventorySlot() >= 0 && Minecraft.getMinecraft().currentScreen == null) {
-            this.openingHand = container.getInventorySlot() == ItemDankNullReplica.OFFHAND_SLOT
-                    ? EnumHand.OFF_HAND
-                    : EnumHand.MAIN_HAND;
+        final Minecraft mc = Minecraft.getMinecraft();
+        final int slot = container.getInventorySlot();
+        if (mc.currentScreen == null) {
+            if (slot == ItemDankNullReplica.OFFHAND_SLOT) {
+                this.openingHand = EnumHand.OFF_HAND;
+            } else if (mc.player != null && slot == mc.player.inventory.currentItem) {
+                this.openingHand = EnumHand.MAIN_HAND;
+            }
         }
     }
 

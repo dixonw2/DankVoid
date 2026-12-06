@@ -99,23 +99,24 @@ public class ContainerDankNullReplica extends Container {
             final int x = SLOTS_START_X + column * SLOT_SPACING;
             final int y = HOTBAR_Y_OFFSET + rows * SLOT_SPACING;
 
-            if (column == this.inventorySlot) {
-                this.addSlotToContainer(new SlotLocked(player.inventory, column, x, y));
-            } else {
-                this.addSlotToContainer(new Slot(player.inventory, column, x, y));
-            }
+            this.addPlayerSlot(column, x, y);
         }
 
         // create player inv slots
         for (int row = 0; row < PLAYER_INVENTORY_ROWS; row++) {
             for (int column = 0; column < SLOTS_PER_ROW; column++) {
-                this.addSlotToContainer(new Slot(
-                        player.inventory,
-                        SLOTS_PER_ROW + row * SLOTS_PER_ROW + column,
-                        SLOTS_START_X + column * SLOT_SPACING,
-                        PLAYER_INVENTORY_Y_OFFSET + (rows + row) * SLOT_SPACING));
+                final int slot = SLOTS_PER_ROW + row * SLOTS_PER_ROW + column;
+                final int x = SLOTS_START_X + column * SLOT_SPACING;
+                final int y = PLAYER_INVENTORY_Y_OFFSET + (rows + row) * SLOT_SPACING;
+                this.addPlayerSlot(slot, x, y);
             }
         }
+    }
+
+    private void addPlayerSlot(final int slot, final int x, final int y) {
+        this.addSlotToContainer(slot == this.inventorySlot
+                ? new SlotLocked(this.player.inventory, slot, x, y)
+                : new Slot(this.player.inventory, slot, x, y));
     }
 
     @Optional.Method(modid = "inventorytweaks")
