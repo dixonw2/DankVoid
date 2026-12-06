@@ -11,6 +11,8 @@ import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -19,6 +21,9 @@ import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.util.Constants;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidUtil;
+import net.minecraftforge.fluids.UniversalBucket;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
@@ -198,7 +203,14 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     }
 
     public static boolean supportsPlacement(final ItemStack stack) {
-        return Block.getBlockFromItem(stack.getItem()) != Blocks.AIR;
+        return Block.getBlockFromItem(stack.getItem()) != Blocks.AIR || getBucketFluid(stack) != null;
+    }
+
+    @Nullable
+    public static FluidStack getBucketFluid(final ItemStack stack) {
+        final Item item = stack.getItem();
+        return item == Items.WATER_BUCKET || item == Items.LAVA_BUCKET || item instanceof UniversalBucket
+                ? FluidUtil.getFluidContained(stack) : null;
     }
 
     public void cycleExtractionMode(final ItemStack stack, final boolean forward) {
@@ -481,7 +493,7 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         return Config.General.Capacity.getMax(this.tier);
     }
 
-    public void consumePlacedBlock(final int slot) {
+    public void consumePlacedItem(final int slot) {
         final ItemStack stored = this.getStackInSlot(slot);
         this.autoSortPending = false;
         this.setStackInSlot(slot, ItemHandlerHelper.copyStackWithSize(stored, stored.getCount() - 1));

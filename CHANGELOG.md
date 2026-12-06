@@ -26,6 +26,7 @@ THE CONFIG FILE HAS BEEN OVERHAULED! DELETE AND RECREATE IT.
 - Danks' frames can be dyed
   - Similar to Leather armor; undye in a cauldron with water
   - Intended to make danks easier to differentiate at a glance in the inventory
+- Using a filled bucket will put the empty bucket in the dank if it contains empty buckets
 
 ### Client
 
