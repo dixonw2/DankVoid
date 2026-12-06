@@ -37,6 +37,7 @@ public final class HUDRendererReplica {
     private static final int HOTBAR_HEIGHT = 22;
     private static final int LEGACY_WIDTH = 106;
     private static final int LEGACY_HEIGHT = 45;
+    private static final int LEGACY_TOP_PADDING = 3;
 
     @SubscribeEvent
     public static void onPostRenderOverlay(final RenderGameOverlayEvent.Post event) {
@@ -79,7 +80,7 @@ public final class HUDRendererReplica {
 
     public static Bounds getBounds(final boolean legacy) {
         if (legacy) {
-            return new Bounds(0, 0, LEGACY_WIDTH, LEGACY_HEIGHT);
+            return new Bounds(0, LEGACY_TOP_PADDING, LEGACY_WIDTH, LEGACY_HEIGHT);
         }
 
         final int halfWidth = HOTBAR_SLOT_SPACING + 11;

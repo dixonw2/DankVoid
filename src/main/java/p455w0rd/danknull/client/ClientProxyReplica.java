@@ -39,15 +39,21 @@ public class ClientProxyReplica extends CommonProxyReplica {
             return;
         }
 
-        final int slot = getHeldDankSlot(player);
-        final DankNullReplicaHandler handler = ItemDankNullReplica.getHandler(player.inventory.getStackInSlot(slot));
-        final boolean forward = wheel < 0;
-        final boolean onlyCycleBlocks = Config.Legacy.onlyCycleBlocks;
-        if (handler != null && handler.getNextSelectedSlot(forward, onlyCycleBlocks) >= 0) {
-            PacketHandler.sendToServer(new PacketHeldSelectionReplica(slot, forward ? Action.NEXT : Action.PREVIOUS,
-                    onlyCycleBlocks));
+        if (cycleSelection(player, wheel < 0)) {
             event.setCanceled(true);
         }
+    }
+
+    private static boolean cycleSelection(final EntityPlayerSP player, final boolean forward) {
+        final int slot = getHeldDankSlot(player);
+        final DankNullReplicaHandler handler = ItemDankNullReplica.getHandler(player.inventory.getStackInSlot(slot));
+        final boolean onlyCycleBlocks = Config.Legacy.onlyCycleBlocks;
+        if (handler == null || handler.getNextSelectedSlot(forward, onlyCycleBlocks) < 0) {
+            return false;
+        }
+        PacketHandler.sendToServer(new PacketHeldSelectionReplica(slot, forward ? Action.NEXT : Action.PREVIOUS,
+                onlyCycleBlocks));
+        return true;
     }
 
     @SubscribeEvent
@@ -66,6 +72,22 @@ public class ClientProxyReplica extends CommonProxyReplica {
     }
 
     private static void handleInput(final int keyCode) {
+        if (KeyBindingsReplica.TOGGLE_HUD.isActiveAndMatches(keyCode) && KeyBindingsReplica.TOGGLE_HUD.isPressed()) {
+            Config.Hud.setShow(!Config.Hud.show);
+            return;
+        }
+
+        final boolean next = KeyBindingsReplica.NEXT_ITEM.isActiveAndMatches(keyCode)
+                && KeyBindingsReplica.NEXT_ITEM.isPressed();
+        if (next || (KeyBindingsReplica.PREVIOUS_ITEM.isActiveAndMatches(keyCode)
+                && KeyBindingsReplica.PREVIOUS_ITEM.isPressed())) {
+            final EntityPlayerSP player = Minecraft.getMinecraft().player;
+            if (player != null && !player.isSpectator()) {
+                cycleSelection(player, next);
+            }
+            return;
+        }
+
         if (KeyBindingsReplica.OPEN_DANK.isActiveAndMatches(keyCode) && KeyBindingsReplica.OPEN_DANK.isPressed()) {
             final Minecraft mc = Minecraft.getMinecraft();
             final EntityPlayerSP player = mc.player;

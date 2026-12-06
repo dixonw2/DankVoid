@@ -37,6 +37,12 @@ public final class KeyBindingsReplica {
             "key.dankVoid.selectAction", KeyConflictContext.GUI, Keyboard.KEY_C, "key.categories.dankVoid");
     public static final KeyBinding OPEN_DANK = new KeyBinding("key.dankVoid.openDank", KeyConflictContext.IN_GAME,
             Keyboard.KEY_NONE, "key.categories.dankVoid");
+    public static final KeyBinding NEXT_ITEM = new KeyBinding("key.dankVoid.nextItem", KeyConflictContext.IN_GAME,
+            Keyboard.KEY_NONE, "key.categories.dankVoid");
+    public static final KeyBinding PREVIOUS_ITEM = new KeyBinding("key.dankVoid.previousItem", KeyConflictContext.IN_GAME,
+            Keyboard.KEY_NONE, "key.categories.dankVoid");
+    public static final KeyBinding TOGGLE_HUD = new KeyBinding("key.dankVoid.toggleHud", KeyConflictContext.IN_GAME,
+            Keyboard.KEY_NONE, "key.categories.dankVoid");
     public static final KeyBinding TOGGLE_SNEAK_CLICK_OPENING = new KeyBinding("key.dankVoid.toggleSneakClickOpening",
             KeyConflictContext.IN_GAME, Keyboard.KEY_NONE, "key.categories.dankVoid");
     public static final KeyBinding SORT = new KeyBinding("key.dankVoid.sort", SORT_CONTEXT,
@@ -53,6 +59,9 @@ public final class KeyBindingsReplica {
         ClientRegistry.registerKeyBinding(ORE_DICT);
         ClientRegistry.registerKeyBinding(SELECTION);
         ClientRegistry.registerKeyBinding(OPEN_DANK);
+        ClientRegistry.registerKeyBinding(NEXT_ITEM);
+        ClientRegistry.registerKeyBinding(PREVIOUS_ITEM);
+        ClientRegistry.registerKeyBinding(TOGGLE_HUD);
         ClientRegistry.registerKeyBinding(TOGGLE_SNEAK_CLICK_OPENING);
         ClientRegistry.registerKeyBinding(SORT);
         ClientRegistry.registerKeyBinding(SORT_ACTION);

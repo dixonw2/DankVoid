@@ -83,7 +83,7 @@ public class PacketHeldSelectionReplica implements IMessage {
                     if (slot >= 0 && slot < handler.getSlots() && !handler.getSlotItem(slot).isEmpty()) {
                         handler.setSelected(slot);
                     }
-                } else if (player.isSneaking()) {
+                } else {
                     handler.setSelected(handler.getNextSelectedSlot(message.action == Action.NEXT,
                             message.onlyCycleBlocks));
                 }

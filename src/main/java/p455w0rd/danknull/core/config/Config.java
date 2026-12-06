@@ -171,6 +171,7 @@ public final class Config {
     }
 
     public static final class Hud {
+        private static final String SHOW = "show";
         public static final String CATEGORY = Configuration.CATEGORY_CLIENT
                 + Configuration.CATEGORY_SPLITTER + "hud";
         public static final String POSITION_CATEGORY = CATEGORY + Configuration.CATEGORY_SPLITTER + "position";
@@ -181,6 +182,12 @@ public final class Config {
         private static double modernY;
         private static double legacyX;
         private static double legacyY;
+
+        public static void setShow(final boolean enabled) {
+            show = enabled;
+            config.getCategory(CATEGORY).get(SHOW).set(enabled);
+            config.save();
+        }
 
         public static double getX(final boolean legacy) {
             return legacy ? legacyX : modernX;
@@ -509,7 +516,7 @@ public final class Config {
         Misc.sneakClickOpening = config.getBoolean(Misc.SNEAK_CLICK_OPENING, Misc.CATEGORY, true,
                 "Open held Danks by sneaking and right-clicking", "config.dankVoid.misc.sneakClickOpening");
 
-        Hud.show = config.getBoolean("show", Hud.CATEGORY, true,
+        Hud.show = config.getBoolean(Hud.SHOW, Hud.CATEGORY, true,
                 "Show the HUD while holding a Dank", "config.dankVoid.hud.show");
         Hud.loadPositions();
 

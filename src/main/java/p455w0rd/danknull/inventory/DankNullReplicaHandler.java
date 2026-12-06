@@ -203,7 +203,8 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     }
 
     public static boolean supportsPlacement(final ItemStack stack) {
-        return Block.getBlockFromItem(stack.getItem()) != Blocks.AIR || getBucketFluid(stack) != null;
+        return Block.getBlockFromItem(stack.getItem()) != Blocks.AIR
+                || stack.getItem() == Items.BUCKET || getBucketFluid(stack) != null;
     }
 
     @Nullable

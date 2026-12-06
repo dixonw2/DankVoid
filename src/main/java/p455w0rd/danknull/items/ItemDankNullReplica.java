@@ -15,6 +15,7 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
@@ -24,6 +25,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
@@ -32,11 +34,13 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.IRarity;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.Constants;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
@@ -120,10 +124,33 @@ public class ItemDankNullReplica extends Item {
     @Override
     public ActionResult<ItemStack> onItemRightClick(
             final World world, final EntityPlayer player, final EnumHand hand) {
+        final ItemStack dank = player.getHeldItem(hand);
+        final DankNullReplicaHandler handler = getHandler(dank);
+        if (handler != null && !player.isSpectator()) {
+            final int slot = handler.getSelected();
+            final ItemStack selected = getSelectedStack(handler, slot);
+            if (selected.getItem() == Items.BUCKET && this.canPlaceSelected(player, handler, selected)) {
+                final ActionResult<ItemStack> pickup;
+                player.setHeldItem(hand, ItemHandlerHelper.copyStackWithSize(selected, 1));
+                try {
+                    pickup = Items.BUCKET.onItemRightClick(world, player, hand);
+                } finally {
+                    player.setHeldItem(hand, dank);
+                }
+                final ItemStack filled = pickup.getResult();
+                if (pickup.getType() == EnumActionResult.SUCCESS && !filled.isEmpty()
+                        && !ItemHandlerHelper.canItemStacksStack(selected, filled)) {
+                    this.exchangeBucket(player, handler, slot, filled);
+                }
+                if (pickup.getType() != EnumActionResult.PASS) {
+                    return ActionResult.newResult(pickup.getType(), dank);
+                }
+            }
+        }
         if (world.isRemote) {
             requestGuiOpen(player, hand);
         }
-        return ActionResult.newResult(EnumActionResult.PASS, player.getHeldItem(hand));
+        return ActionResult.newResult(EnumActionResult.PASS, dank);
     }
 
     @SideOnly(Side.CLIENT)
@@ -222,21 +249,55 @@ public class ItemDankNullReplica extends Item {
         }
 
         final int slot = handler.getSelected();
-        final ItemStack selected = slot >= 0 && slot < handler.getSlots()
-                ? handler.getStackInSlot(slot) : ItemStack.EMPTY;
-        final FluidStack fluid = DankNullReplicaHandler.getBucketFluid(selected);
-        if (fluid == null || !this.canPlaceSelected(player, handler, selected)
-                || !world.isBlockModifiable(player, pos) || !player.canPlayerEdit(pos, side, selected)
-                || tank.fill(fluid, false) != fluid.amount) {
+        final ItemStack selected = getSelectedStack(handler, slot);
+        if (!this.canPlaceSelected(player, handler, selected)
+                || !world.isBlockModifiable(player, pos) || !player.canPlayerEdit(pos, side, selected)) {
             return EnumActionResult.PASS;
         }
+        return this.transferBucket(player, handler, slot, selected, tank)
+                ? EnumActionResult.SUCCESS : EnumActionResult.PASS;
+    }
 
-        final FluidActionResult transfer = FluidUtil.tryEmptyContainer(selected, tank, fluid.amount, player, !world.isRemote);
-        if (!transfer.isSuccess()) {
-            return EnumActionResult.PASS;
+    private boolean transferBucket(final EntityPlayer player, final DankNullReplicaHandler handler,
+            final int slot, final ItemStack selected, final IFluidHandler tank) {
+        if (selected.getItem() == Items.BUCKET) {
+            return this.fillBucket(player, handler, slot, selected, tank);
         }
-        this.consumeBucket(player, handler, slot, transfer.getResult());
-        return EnumActionResult.SUCCESS;
+        final FluidStack fluid = DankNullReplicaHandler.getBucketFluid(selected);
+        if (fluid == null || tank.fill(fluid, false) != fluid.amount) {
+            return false;
+        }
+        final FluidActionResult result = FluidUtil.tryEmptyContainer(selected, tank, fluid.amount, player,
+                !player.world.isRemote);
+        if (!result.isSuccess() || ItemHandlerHelper.canItemStacksStack(selected, result.getResult())) {
+            return false;
+        }
+        this.exchangeBucket(player, handler, slot, result.getResult());
+        return true;
+    }
+
+    private boolean fillBucket(final EntityPlayer player, final DankNullReplicaHandler handler,
+            final int slot, final ItemStack selected, final IFluidHandler source) {
+        final IFluidHandlerItem bucket = FluidUtil.getFluidHandler(ItemHandlerHelper.copyStackWithSize(selected, 1));
+        if (bucket == null) {
+            return false;
+        }
+        final World world = player.world;
+        final FluidStack filled = FluidUtil.tryFluidTransfer(bucket, source, Fluid.BUCKET_VOLUME, !world.isRemote);
+        if (filled == null || filled.amount != Fluid.BUCKET_VOLUME
+                || (world.isRemote && bucket.fill(filled, true) != filled.amount)) {
+            return false;
+        }
+        final ItemStack result = bucket.getContainer();
+        if (result.isEmpty() || ItemHandlerHelper.canItemStacksStack(selected, result)) {
+            return false;
+        }
+        if (!world.isRemote) {
+            this.exchangeBucket(player, handler, slot, result);
+        }
+        world.playSound(player, player.posX, player.posY + 0.5, player.posZ,
+                filled.getFluid().getFillSound(filled), SoundCategory.BLOCKS, 1.0F, 1.0F);
+        return true;
     }
 
     @Override
@@ -249,8 +310,7 @@ public class ItemDankNullReplica extends Item {
         }
 
         final int slot = handler.getSelected();
-        final ItemStack selected = slot >= 0 && slot < handler.getSlots()
-                ? handler.getStackInSlot(slot) : ItemStack.EMPTY;
+        final ItemStack selected = getSelectedStack(handler, slot);
         final FluidStack fluid = DankNullReplicaHandler.getBucketFluid(selected);
         if (fluid == null && !(selected.getItem() instanceof ItemBlock)) {
             return EnumActionResult.PASS;
@@ -276,7 +336,7 @@ public class ItemDankNullReplica extends Item {
                 }
                 if (activated) {
                     if (!ItemHandlerHelper.canItemStacksStack(selected, result)) {
-                        this.consumeBucket(player, handler, slot, result);
+                        this.exchangeBucket(player, handler, slot, result);
                     }
                     return EnumActionResult.SUCCESS;
                 }
@@ -289,7 +349,7 @@ public class ItemDankNullReplica extends Item {
             if (!placed.isSuccess()) {
                 return EnumActionResult.FAIL;
             }
-            this.consumeBucket(player, handler, slot, placed.getResult());
+            this.exchangeBucket(player, handler, slot, placed.getResult());
             return EnumActionResult.SUCCESS;
         }
 
@@ -314,6 +374,10 @@ public class ItemDankNullReplica extends Item {
         return result;
     }
 
+    private static ItemStack getSelectedStack(final DankNullReplicaHandler handler, final int slot) {
+        return slot >= 0 && slot < handler.getSlots() ? handler.getStackInSlot(slot) : ItemStack.EMPTY;
+    }
+
     private boolean canPlaceSelected(final EntityPlayer player, final DankNullReplicaHandler handler,
             final ItemStack selected) {
         final ItemMode mode = handler.getPlacementMode(selected);
@@ -321,15 +385,17 @@ public class ItemDankNullReplica extends Item {
                 && (this.tier.isCreative() || selected.getCount() > mode.getKeepCount()));
     }
 
-    private void consumeBucket(final EntityPlayer player, final DankNullReplicaHandler handler,
-            final int slot, final ItemStack emptyBucket) {
+    private void exchangeBucket(final EntityPlayer player, final DankNullReplicaHandler handler,
+            final int slot, final ItemStack result) {
         if (player.world.isRemote || player.capabilities.isCreativeMode || this.tier.isCreative()) {
             return;
         }
         handler.consumePlacedItem(slot);
-        final int bucketSlot = handler.findSlot(emptyBucket);
-        final ItemStack remainder = bucketSlot < 0 ? emptyBucket : handler.insertItem(bucketSlot, emptyBucket, false);
-        ItemHandlerHelper.giveItemToPlayer(player, remainder);
+        final int bucketSlot = handler.findSlot(result);
+        final ItemStack remainder = bucketSlot < 0 ? result : handler.insertItem(bucketSlot, result, false);
+        if (!remainder.isEmpty() && !player.inventory.addItemStackToInventory(remainder)) {
+            player.dropItem(remainder, false);
+        }
     }
 
     @Override
