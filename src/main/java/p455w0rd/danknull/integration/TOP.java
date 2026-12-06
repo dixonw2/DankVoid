@@ -29,8 +29,10 @@ import p455w0rd.danknull.api.DankNullItemModes.ItemExtractionMode;
 import p455w0rd.danknull.api.IDankNullHandler;
 import p455w0rd.danknull.blocks.DankBlocks;
 import p455w0rd.danknull.blocks.tiles.TileDankNullDock;
+import p455w0rd.danknull.blocks.tiles.TileDankNullDockReplica;
 import p455w0rd.danknull.util.Tags;
 import p455w0rd.danknull.items.ItemDankNullReplica;
+import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 import p455w0rd.danknull.init.ModConfig.Options;
 import p455w0rd.danknull.inventory.cap.CapabilityDankNull;
 import p455w0rd.danknull.items.ItemDankNull;
@@ -84,7 +86,22 @@ public class TOP {
             final Block block = blockState.getBlock();
             final BlockPos pos = data.getPos();
             final TileEntity tile = world.getTileEntity(pos);
-            if (tile instanceof TileDankNullDock) {
+            if (tile instanceof TileDankNullDockReplica) {
+                DEFAULT_PROVIDER.addProbeInfo(mode, probeInfo, player, world, blockState, data);
+                final ItemStack dank = ((TileDankNullDockReplica) tile).getDank();
+                final DankNullReplicaHandler handler = ItemDankNullReplica.getHandler(dank);
+                if (handler != null) {
+                    probeInfo.text(handler.tier.getColor() + dank.getDisplayName() + TextFormatting.WHITE + " "
+                            + IProbeInfo.STARTLOC + "dankVoid.integration.top.docked" + IProbeInfo.ENDLOC);
+                    final List<ItemStack> stacks = new ArrayList<>();
+                    for (int slot = 0; slot < handler.getSlots(); slot++) {
+                        DockInfoTools.addItemStack(stacks, null, handler.getStackInSlot(slot));
+                    }
+                    if (!stacks.isEmpty()) {
+                        DockInfoTools.showDockContents(dank, probeInfo, stacks, Tools.show(mode, ConfigMode.EXTENDED));
+                    }
+                }
+            } else if (tile instanceof TileDankNullDock) {
                 final TileDankNullDock dankDock = (TileDankNullDock) tile;
                 final ItemStack stack = new ItemStack(DankBlocks.DANKNULL_DOCK);
                 if (tile instanceof TileDankNullDock) {

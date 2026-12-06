@@ -55,12 +55,18 @@ public class DankNullReplicaHandler extends ItemStackHandler {
     private NBTTagCompound syncState;
     private int contentsUpdateDepth;
     private boolean contentsChanged;
+    @Nullable
+    private Runnable onSaved;
 
     public DankNullReplicaHandler(final DankNullTier tier, final ItemStack dank) {
         super(0);
         this.tier = tier;
         this.dank = dank;
         this.setSize(tier.getNumSlots());
+    }
+
+    public void setOnSaved(@Nullable final Runnable onSaved) {
+        this.onSaved = onSaved;
     }
 
     @Override
@@ -162,9 +168,13 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
     public void setAutoSortPaused(final boolean paused) {
         this.autoSortPaused = paused;
-        if (!paused && this.autoSortPending) {
+        if (this.hasReadyAutoSort()) {
             this.sortContents();
         }
+    }
+
+    public boolean hasReadyAutoSort() {
+        return this.autoSortPending && !this.autoSortPaused;
     }
 
     public SortMode getSortMode() {
@@ -491,6 +501,10 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         return this.extractItem(slot, amount, false, this.autoSortPaused);
     }
 
+    public ItemStack extractItemForAutomation(final int slot, final int amount, final boolean simulate) {
+        return this.extractItem(slot, amount, simulate, true);
+    }
+
     private ItemStack extractItem(final int slot, final int amount, final boolean simulate, final boolean deferSort) {
         if (amount <= 0) {
             return ItemStack.EMPTY;
@@ -537,6 +551,26 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         }
 
         return this.insertMatchingSlot(slot, stack, simulate);
+    }
+
+    public boolean canInsertFromAutomation(final int slot, final ItemStack stack) {
+        return this.isItemValid(slot, stack) && ItemHandlerHelper.canItemStacksStack(this.getSlotItem(slot), stack);
+    }
+
+    public ItemStack insertItemFromAutomation(final int slot, final ItemStack stack, final boolean simulate) {
+        if (!this.canInsertFromAutomation(slot, stack)) {
+            return stack;
+        }
+        this.beginContentsUpdate();
+        try {
+            super.insertItem(slot, stack, simulate);
+            return ItemStack.EMPTY;
+        } finally {
+            if (this.contentsChanged && this.autoSort) {
+                this.autoSortPending = true;
+            }
+            this.endContentsUpdate();
+        }
     }
 
     private ItemStack insertMatchingSlot(final int slot, final ItemStack stack, final boolean simulate) {
@@ -909,6 +943,9 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
         root.setTag(Tags.DATA_TAG, data);
         this.loadedData = data;
+        if (this.onSaved != null) {
+            this.onSaved.run();
+        }
     }
 
     public enum ItemMode {

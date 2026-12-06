@@ -207,6 +207,17 @@ itemGroup.danknull=/dank/void
 gui.config.dankVoid.title=/dank/void Config
 gui.dankVoid.title=/dank/null
 
+##### HUD #####
+
+hud.dankVoid.legacy.selectedItem=Selected Item: %s
+hud.dankVoid.legacy.open=Sneak + Use to open (CHANGE DIS)
+hud.dankVoid.legacy.oreDictUnavailable=Item has no Ore Dictionary conversions (TEST DIS)
+
+##### Integration #####
+
+dankVoid.integration.jei.dock.desc=The Docking Station can be used to place a /dank/null in the world.
+dankVoid.integration.top.docked=Docked
+
 ##### Items #####
 
 item.dankVoid.dankRedstone.name=/dank/null/Mk. I
@@ -226,7 +237,6 @@ item.dankVoid.panelEmerald.name=Emerald /dank/null Panel
 
 item.dankVoid.panelCore.name=/dank/null Panel Core
 
-
 ##### KeyBindings #####
 
 key.categories.dankVoid=/dank/void
@@ -241,6 +251,10 @@ key.dankVoid.sortAction=Sort Action
 key.dankVoid.reorder=Reorder Dank Slots
 
 message.dankVoid.sneakClickOpening=Sneak-Click Opening: %s
+
+##### Tiles #####
+
+tile.dankVoid.dock.name=/dank/null Docking Station
 
 ##### Tooltips #####
 
@@ -308,10 +322,6 @@ tooltip.dankVoid.value.enabled=On
 tooltip.dankVoid.value.disabled=Off
 tooltip.dankVoid.value.unbound=Unbound
 tooltip.dankVoid.value.drag=Drag
-
-hud.dankVoid.legacy.selectedItem=Selected Item: %s
-hud.dankVoid.legacy.open=Sneak + Right-click to open (CHANGE DIS)
-hud.dankVoid.legacy.oreDictUnavailable=Item has no Ore Dictionary conversions (TEST DIS)
 
 # DEPRECATED LISTINGS
 

@@ -24,7 +24,7 @@ THE CONFIG FILE HAS BEEN OVERHAULED! DELETE AND RECREATE IT.
   - Also to hopefully prevent so many leftover crafting items
   - Add config setting that restores the old recipes
 - Danks' frames can be dyed
-  - Similar to Leather armor; undye in a cauldron with water in it
+  - Similar to Leather armor; undye in a cauldron with water
   - Intended to make danks easier to differentiate at a glance in the inventory
 
 ### Client
@@ -47,3 +47,4 @@ THE CONFIG FILE HAS BEEN OVERHAULED! DELETE AND RECREATE IT.
 ## Bug Fixes
 
 - Glass pane Z fights with the frame of the model while looking in F5
+- Docked danks won't void overflow when inserting through automation (AE2, etc.)

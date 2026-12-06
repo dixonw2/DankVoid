@@ -1,10 +1,12 @@
 package p455w0rd.danknull.items;
 
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import p455w0rd.danknull.DankNull;
+import p455w0rd.danknull.blocks.DankBlocks;
 import p455w0rdslib.api.client.IModelHolder;
 import p455w0rdslib.api.client.ItemRenderingRegistry;
 
@@ -49,6 +51,8 @@ public class DankItems {
             DankNullTier.EMERALD);
 
     public static final ItemBlockDankNullDock DANK_NULL_DOCK_ITEM = new ItemBlockDankNullDock();
+    public static final Item DANKNULL_DOCK_REPLICA_ITEM = new ItemBlock(DankBlocks.DANKNULL_DOCK_REPLICA)
+            .setRegistryName(DankBlocks.DANKNULL_DOCK_REPLICA.getRegistryName());
 
     private static final Item[] ITEM_ARRAY = new Item[] {
             //@formatter:off
@@ -56,7 +60,7 @@ public class DankItems {
             REDSTONE_PANEL, LAPIS_PANEL, IRON_PANEL, GOLD_PANEL, DIAMOND_PANEL, EMERALD_PANEL,
             REDSTONE_REPLICA, LAPIS_REPLICA, IRON_REPLICA, GOLD_REPLICA, DIAMOND_REPLICA, EMERALD_REPLICA, CREATIVE_REPLICA,
             PANEL_CORE, REDSTONE_PANEL_REPLICA, LAPIS_PANEL_REPLICA, IRON_PANEL_REPLICA, GOLD_PANEL_REPLICA, DIAMOND_PANEL_REPLICA, EMERALD_PANEL_REPLICA,
-            DANK_NULL_DOCK_ITEM
+            DANK_NULL_DOCK_ITEM, DANKNULL_DOCK_REPLICA_ITEM
             //@formatter:on
     };
 

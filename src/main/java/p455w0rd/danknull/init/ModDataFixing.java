@@ -126,6 +126,9 @@ public class ModDataFixing {
         }
 
         private NBTTagCompound getNewDankNull(final NBTTagCompound dankNullNBT) {
+            if (!isDankNullItem(dankNullNBT)) {
+                return dankNullNBT;
+            }
             final ResourceLocation regName = new ResourceLocation(dankNullNBT.getString(Tags.ID));
             final int dmg = dankNullNBT.getShort(Tags.DAMAGE);
             final String newName = regName.equals(oldDankNull) ? getNewDNRegName(dmg) : getNewPanelRegName(dmg);

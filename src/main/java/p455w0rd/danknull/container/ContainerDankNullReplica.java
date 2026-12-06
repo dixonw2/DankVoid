@@ -22,13 +22,13 @@ import net.minecraft.util.NonNullList;
 import net.minecraftforge.fml.common.Optional;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import net.minecraftforge.items.CapabilityItemHandler;
-import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
+import p455w0rd.danknull.blocks.tiles.TileDankNullDockReplica;
 import p455w0rd.danknull.integration.BogoInventoryMoves;
 import p455w0rd.danknull.inventory.DankNullReplicaHandler;
 import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
 import p455w0rd.danknull.inventory.slot.SlotLocked;
+import p455w0rd.danknull.items.ItemDankNullReplica;
 import p455w0rd.danknull.network.PacketDankUpdateReplica;
 import p455w0rd.danknull.network.PacketHandler;
 import p455w0rd.danknull.network.PacketUpdateSlotReplica;
@@ -56,20 +56,29 @@ public class ContainerDankNullReplica extends Container {
 
     private final EntityPlayer player;
     private final int inventorySlot;
+    private final TileDankNullDockReplica dock;
     private final ItemStack dank;
     private final DankNullReplicaHandler handler;
     private NBTTagCompound lastSentDank;
 
     public ContainerDankNullReplica(final EntityPlayer player, final int inventorySlot) {
+        this(player, inventorySlot, null);
+    }
+
+    public ContainerDankNullReplica(final EntityPlayer player, final TileDankNullDockReplica dock) {
+        this(player, -1, dock);
+    }
+
+    private ContainerDankNullReplica(final EntityPlayer player, final int inventorySlot, final TileDankNullDockReplica dock) {
         this.player = player;
         this.inventorySlot = inventorySlot;
-        this.dank = player.inventory.getStackInSlot(inventorySlot);
+        this.dock = dock;
+        this.dank = dock == null ? player.inventory.getStackInSlot(inventorySlot) : dock.getDank();
 
-        final IItemHandler itemHandler = this.dank.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, null);
-        if (!(itemHandler instanceof DankNullReplicaHandler)) {
+        this.handler = ItemDankNullReplica.getHandler(this.dank);
+        if (this.handler == null) {
             throw new IllegalStateException("The open Dank must provide a DankNullReplicaHandler");
         }
-        this.handler = (DankNullReplicaHandler) itemHandler;
         final int rows = this.handler.getSlots() / SLOTS_PER_ROW;
 
         // create dank slots
@@ -166,8 +175,23 @@ public class ContainerDankNullReplica extends Container {
 
     @Override
     public boolean canInteractWith(final EntityPlayer player) {
-        return player == this.player && !this.dank.isEmpty()
-                && player.inventory.getStackInSlot(this.inventorySlot) == this.dank;
+        if (player != this.player || this.dank.isEmpty()) {
+            return false;
+        }
+        if (this.dock == null) {
+            return player.inventory.getStackInSlot(this.inventorySlot) == this.dank;
+        }
+        return this.dock.getWorld() == player.world && this.dock.canAccessDank()
+                && this.dock.getDank() == this.dank
+                && this.dock.getDistanceSq(player.posX, player.posY, player.posZ) <= 64D;
+    }
+
+    public void setAutoSortPaused(final boolean paused) {
+        if (this.dock == null) {
+            this.handler.setAutoSortPaused(paused);
+        } else if (this.dock.getDank() == this.dank) {
+            this.dock.setAutoSortPaused(this.player, paused);
+        }
     }
 
     @Override
@@ -202,9 +226,9 @@ public class ContainerDankNullReplica extends Container {
     public void onContainerClosed(final EntityPlayer player) {
         super.onContainerClosed(player);
         if (!player.world.isRemote) {
-            this.handler.setAutoSortPaused(false);
+            this.setAutoSortPaused(false);
         }
-        if (player instanceof EntityPlayerMP && this.canInteractWith(player)) {
+        if (this.dock == null && player instanceof EntityPlayerMP && this.canInteractWith(player)) {
             // A client that closed the screen may have ignored the last window update.
             this.setPlayerInventoryDankSnapshot(ItemStack.EMPTY);
         }
@@ -304,7 +328,9 @@ public class ContainerDankNullReplica extends Container {
             PacketHandler.sendTo(player, new PacketDankUpdateReplica(this.windowId, update, full, manualMoveComplete));
         }
         // The open window has synced this state. Keep vanilla's player-inventory snapshot in step.
-        this.setPlayerInventoryDankSnapshot(this.dank.copy());
+        if (this.dock == null) {
+            this.setPlayerInventoryDankSnapshot(this.dank.copy());
+        }
         this.lastSentDank = current;
     }
 

@@ -25,4 +25,8 @@ public final class Tags {
     public static final String ORE_DICT_ENABLED_ITEMS = "OreDictEnabledItems";
     public static final String LOCKED = "Locked";
     public static final String MANUAL_ORDER = "ManualOrder";
+
+    // dank dock
+    public static final String DISPLAY_ITEM = "DisplayItem";
+    public static final String DISPLAY_GHOST = "DisplayGhost";
 }

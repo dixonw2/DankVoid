@@ -28,6 +28,8 @@ public final class Config {
         public static final String CATEGORY = Configuration.CATEGORY_GENERAL;
         public static boolean legacyRecipes;
         public static boolean disableDankDyeing;
+        public static boolean disableDock;
+        public static boolean allowDockInsertion;
         private static OreDict oreDict = new OreDict(false, OreDict.DEFAULT_BLACKLIST,
                 OreDict.DEFAULT_WHITELIST);
 
@@ -405,6 +407,10 @@ public final class Config {
                 "Use the original crafting recipes");
         General.disableDankDyeing = config.getBoolean("disableDankDyeing", General.CATEGORY, false,
                 "Disables dyeing Danks");
+        General.disableDock = config.getBoolean("disableDock", General.CATEGORY, false,
+                "Disable docking replica Danks and accessing docked replicas");
+        General.allowDockInsertion = config.getBoolean("allowDockInsertion", General.CATEGORY, true,
+                "Allow automation to insert items into docked replica Danks");
         General.oreDict = new OreDict(
                 config.getBoolean("disableOreDictMode", General.CATEGORY, false,
                         "Disable Ore Dictionary conversions"),

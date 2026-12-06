@@ -14,8 +14,9 @@ import p455w0rdslib.api.client.IModelHolder;
 public class DankBlocks {
 
     public static final BlockDankNullDock DANKNULL_DOCK = new BlockDankNullDock();
+    public static final BlockDankNullDockReplica DANKNULL_DOCK_REPLICA = new BlockDankNullDockReplica();
     private static final Block[] BLOCK_ARRAY = new Block[]{
-            DANKNULL_DOCK
+            DANKNULL_DOCK, DANKNULL_DOCK_REPLICA
     };
 
     public static void registerModels() {

@@ -178,7 +178,7 @@ public class PacketDankActionReplica implements IMessage {
                         handler.setAutoSort(!handler.getAutoSort());
                         break;
                     case SET_AUTO_SORT_PAUSED:
-                        handler.setAutoSortPaused(message.autoSortPaused);
+                        dank.setAutoSortPaused(message.autoSortPaused);
                         break;
                     case SORT:
                         handler.sortContents();

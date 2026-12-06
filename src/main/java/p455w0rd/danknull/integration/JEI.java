@@ -96,7 +96,10 @@ public class JEI implements IModPlugin {
                 new ItemStack(DankItems.DIAMOND_DANKNULL),
                 new ItemStack(DankItems.EMERALD_DANKNULL)));
         registry.addIngredientInfo(dankNulls, VanillaTypes.ITEM, "jei.danknull.desc");
-        registry.addIngredientInfo(new ItemStack(DankBlocks.DANKNULL_DOCK), VanillaTypes.ITEM, "jei.danknull_dock.desc");
+        registry.addIngredientInfo(new ItemStack(DankBlocks.DANKNULL_DOCK), VanillaTypes.ITEM,
+                "jei.danknull_dock.desc");
+        registry.addIngredientInfo(new ItemStack(DankBlocks.DANKNULL_DOCK_REPLICA), VanillaTypes.ITEM,
+                "dankVoid.integration.jei.dock.desc");
         registry.handleRecipes(RecipeDankNullUpgrade.class,
                 recipe -> new DankNullUpgradeWrapper(registry.getJeiHelpers(), recipe),
                 VanillaRecipeCategoryUid.CRAFTING);

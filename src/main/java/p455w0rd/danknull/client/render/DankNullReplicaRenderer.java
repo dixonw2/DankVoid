@@ -4,6 +4,7 @@ import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nullable;
 import javax.vecmath.Matrix4f;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -31,6 +32,7 @@ import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.client.ForgeHooksClient;
+import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.client.event.ColorHandlerEvent;
 import net.minecraftforge.client.event.ModelBakeEvent;
 import net.minecraftforge.client.model.BakedModelWrapper;
@@ -61,6 +63,9 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
     private final List<BakedQuad> frame = new ArrayList<>();
     private final List<BakedQuad> glass = new ArrayList<>();
     private TransformType transform = TransformType.NONE;
+    @Nullable
+    private ItemStack dockDisplayItem;
+    private boolean dockDisplayGhost;
 
     private DankNullReplicaRenderer(final IBakedModel model, final DankNullTier tier, final boolean dank) {
         this.model = model;
@@ -118,7 +123,7 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
         event.getModelRegistry().putObject(location, new BakedModelWrapper<IBakedModel>(model) {
             @Override
             public boolean isBuiltInRenderer() {
-                return isHeld(renderer.transform) || Config.Legacy.itemGlint;
+                return renderer.dockDisplayItem != null || showsSelectedItem(renderer.transform) || Config.Legacy.itemGlint;
             }
 
             @Override
@@ -129,12 +134,44 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
         });
     }
 
+    public void renderDocked(final ItemStack stack, final ItemStack displayItem, final boolean ghost) {
+        this.dockDisplayItem = displayItem;
+        this.dockDisplayGhost = ghost;
+        final boolean restoreBlend = MinecraftForgeClient.getRenderPass() == 1 && GL11.glIsEnabled(GL11.GL_BLEND);
+        try {
+            Minecraft.getMinecraft().getRenderItem().renderItem(stack, TransformType.NONE);
+        } finally {
+            this.dockDisplayItem = null;
+            if (restoreBlend) {
+                GlStateManager.enableBlend();
+            }
+        }
+    }
+
     @Override
     public void renderByItem(final ItemStack stack, final float partialTicks) {
         final TransformType perspective = this.transform;
         this.transform = TransformType.NONE;
-        if (isHeld(perspective)) {
-            this.drawHeldModel(stack, isFirstPerson(perspective));
+        if (this.dockDisplayItem != null) {
+            if (MinecraftForgeClient.getRenderPass() == 1) {
+                // Water is already in the framebuffer when the dock's glass is drawn.
+                final boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+                GlStateManager.depthMask(false);
+                try {
+                    this.drawGlassAndContents(null, this.dockDisplayGhost ? this.dockDisplayItem : ItemStack.EMPTY,
+                            this.dockDisplayGhost, perspective);
+                } finally {
+                    GlStateManager.depthMask(depthMask);
+                }
+                return;
+            }
+
+            this.drawQuads(this.frame, stack);
+            if (!this.dockDisplayGhost && !this.dockDisplayItem.isEmpty()) {
+                drawSelectedItem(this.dockDisplayItem, false, perspective);
+            }
+        } else if (showsSelectedItem(perspective)) {
+            this.drawContentsModel(stack, perspective);
         } else {
             RenderModel.render(this.model, stack);
         }
@@ -152,12 +189,16 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
         return transform == TransformType.FIRST_PERSON_LEFT_HAND || transform == TransformType.FIRST_PERSON_RIGHT_HAND;
     }
 
-    private static boolean isHeld(final TransformType transform) {
-        return isFirstPerson(transform) || transform == TransformType.THIRD_PERSON_LEFT_HAND
-                || transform == TransformType.THIRD_PERSON_RIGHT_HAND;
+    private static boolean showsSelectedItem(final TransformType transform) {
+        return usesDisplayPosition(transform) || isFirstPerson(transform)
+                || transform == TransformType.THIRD_PERSON_LEFT_HAND || transform == TransformType.THIRD_PERSON_RIGHT_HAND;
     }
 
-    private void drawHeldModel(final ItemStack dank, final boolean firstPerson) {
+    private static boolean usesDisplayPosition(final TransformType transform) {
+        return transform == TransformType.GUI || transform == TransformType.GROUND || transform == TransformType.FIXED;
+    }
+
+    private void drawContentsModel(final ItemStack dank, final TransformType perspective) {
         final DankNullReplicaHandler handler = ItemDankNullReplica.getHandler(dank);
         if (handler != null) {
             final int slot = handler.getSelected();
@@ -166,63 +207,86 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
                 if (!selected.isEmpty()) {
                     final boolean ghost = handler.getStackInSlot(slot).isEmpty();
                     if (!this.glass.isEmpty()) {
-                        this.drawCageWithSelectedItem(dank, selected, ghost, firstPerson);
+                        this.drawGlassAndContents(dank, selected, ghost, perspective);
                         return;
                     }
-                    drawSelectedItem(selected, ghost, firstPerson);
+                    drawSelectedItem(selected, ghost, perspective);
                 }
             }
         }
         RenderModel.render(this.model, dank);
     }
 
-    private void drawCageWithSelectedItem(final ItemStack dank, final ItemStack selected, final boolean ghost,
-            final boolean firstPerson) {
+    private void drawQuads(final List<BakedQuad> quads, final ItemStack stack) {
+        final Tessellator tessellator = Tessellator.getInstance();
+        final BufferBuilder buffer = tessellator.getBuffer();
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
+        RenderModel.renderQuads(buffer, quads, -1, stack);
+        tessellator.draw();
+    }
+
+    private void drawGlassAndContents(@Nullable final ItemStack frameStack, final ItemStack selected,
+            final boolean ghost, final TransformType perspective) {
         MODEL_VIEW.clear();
         GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, MODEL_VIEW);
         final org.lwjgl.util.vector.Matrix4f view = new org.lwjgl.util.vector.Matrix4f();
         view.load(MODEL_VIEW);
         if (view.invert() == null) {
-            drawSelectedItem(selected, ghost, firstPerson);
-            RenderModel.render(this.model, dank);
+            if (!selected.isEmpty()) {
+                drawSelectedItem(selected, ghost, perspective);
+            }
+            if (frameStack == null) {
+                this.drawQuads(this.glass, ItemStack.EMPTY);
+            } else {
+                RenderModel.render(this.model, frameStack);
+            }
             return;
         }
 
         final Tessellator tessellator = Tessellator.getInstance();
         final BufferBuilder buffer = tessellator.getBuffer();
+        final boolean gui = perspective == TransformType.GUI;
+        final float viewX = gui ? view.m20 : view.m30;
+        final float viewZ = gui ? view.m22 : view.m32;
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
-        RenderModel.renderQuads(buffer, this.frame, -1, dank);
-        this.drawGlassQuads(buffer, view.m30, view.m32, false);
+        if (frameStack != null) {
+            RenderModel.renderQuads(buffer, this.frame, -1, frameStack);
+        }
+        this.drawGlassQuads(buffer, viewX, viewZ, gui, false);
         tessellator.draw();
 
-        drawSelectedItem(selected, ghost, firstPerson);
+        if (!selected.isEmpty()) {
+            drawSelectedItem(selected, ghost, perspective);
+        }
 
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
-        this.drawGlassQuads(buffer, view.m30, view.m32, true);
+        this.drawGlassQuads(buffer, viewX, viewZ, gui, true);
         tessellator.draw();
     }
 
-    private void drawGlassQuads(final BufferBuilder buffer, final float eyeX, final float eyeZ,
-            final boolean foreground) {
+    private void drawGlassQuads(final BufferBuilder buffer, final float viewX, final float viewZ,
+            final boolean gui, final boolean foreground) {
         for (final BakedQuad quad : this.glass) {
             final boolean xAxis = quad.getFace().getAxis() == EnumFacing.Axis.X;
             final float plane = Float.intBitsToFloat(quad.getVertexData()[xAxis ? 0 : 2]);
-            final float eye = xAxis ? eyeX : eyeZ;
-            final boolean inFrontOfItem = plane < 0.5F ? eye < plane : eye > plane;
+            final float view = xAxis ? viewX : viewZ;
+            final float boundary = gui ? 0F : plane;
+            final boolean inFrontOfItem = plane < 0.5F ? view < boundary : view > boundary;
             if (inFrontOfItem == foreground) {
                 LightUtil.renderQuadColor(buffer, quad, -1);
             }
         }
     }
 
-    private static void drawSelectedItem(final ItemStack selected, final boolean ghost, final boolean firstPerson) {
+    private static void drawSelectedItem(final ItemStack selected, final boolean ghost, final TransformType perspective) {
         final Minecraft mc = Minecraft.getMinecraft();
         final RenderItem renderItem = mc.getRenderItem();
         final Item item = selected.getItem();
         final boolean block = item instanceof ItemBlock && !(((ItemBlock) item).getBlock() instanceof BlockTorch);
+        final boolean firstPerson = isFirstPerson(perspective);
         final float scale = block ? 0.4F : 0.5F;
-        // The original held model raises flat items farther than blocks.
-        final float height = block ? (firstPerson ? 0.8F : 0.56F) : (firstPerson ? 1.0F : 0.7F);
+        final float height = perspective == TransformType.NONE || usesDisplayPosition(perspective) ? (block ? 0.64F : 0.72F)
+                : block ? (firstPerson ? 0.8F : 0.56F) : (firstPerson ? 1.0F : 0.7F);
         final float angle = 360.0F * (Minecraft.getSystemTime() % ROTATION_PERIOD_MILLIS) / ROTATION_PERIOD_MILLIS;
         GlStateManager.pushMatrix();
         try {

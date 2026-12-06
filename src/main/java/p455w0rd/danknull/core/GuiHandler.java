@@ -13,6 +13,8 @@ import net.minecraftforge.fml.common.network.IGuiHandler;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.blocks.tiles.TileDankNullDock;
+import p455w0rd.danknull.blocks.BlockDankNullDockReplica;
+import p455w0rd.danknull.blocks.tiles.TileDankNullDockReplica;
 import p455w0rd.danknull.client.gui.GuiDankNull;
 import p455w0rd.danknull.client.gui.GuiDankNullReplica;
 import p455w0rd.danknull.container.ContainerDankNullDock;
@@ -35,9 +37,8 @@ public class GuiHandler implements IGuiHandler {
     @Override
     public Object getServerGuiElement(final int id, final EntityPlayer player,
             final World world, final int x, final int y, final int z) {
-        // TODO: Change from hardcoded 2 once dank replica is migrated to dank
-        if (id == 2) {
-            return getReplicaServerGuiElement(player, x);
+        if (id == GUIType.DANKNULL_REPLICA.ordinal() || id == GUIType.DANKNULL_DOCK_REPLICA.ordinal()) {
+            return getReplicaContainer(id, player, world, x, y, z);
         }
 
         return getLegacyServerGuiElement(id, player, world, x, y, z);
@@ -46,9 +47,9 @@ public class GuiHandler implements IGuiHandler {
     @Override
     public Object getClientGuiElement(final int id, final EntityPlayer player,
             final World world, final int x, final int y, final int z) {
-        // TODO: Change from hardcoded 2 once dank replica is migrated to dank
-        if (id == 2) {
-            return getReplicaClientGuiElement(player, x);
+        if (id == GUIType.DANKNULL_REPLICA.ordinal() || id == GUIType.DANKNULL_DOCK_REPLICA.ordinal()) {
+            final ContainerDankNullReplica container = getReplicaContainer(id, player, world, x, y, z);
+            return container == null ? null : new GuiDankNullReplica(container, container.getHandler().tier);
         }
 
         return getLegacyClientGuiElement(id, player, world, x, y, z);
@@ -73,27 +74,18 @@ public class GuiHandler implements IGuiHandler {
                 : ItemStack.EMPTY;
     }
 
-    private static Object getReplicaServerGuiElement(
-            final EntityPlayer player, final int inventorySlot) {
-        if (getReplicaStack(player, inventorySlot).isEmpty()) {
-            return null;
+    private static ContainerDankNullReplica getReplicaContainer(final int id, final EntityPlayer player,
+            final World world, final int x, final int y, final int z) {
+        if (id == GUIType.DANKNULL_REPLICA.ordinal()) {
+            return getReplicaStack(player, x).isEmpty() ? null : new ContainerDankNullReplica(player, x);
         }
 
-        return new ContainerDankNullReplica(player, inventorySlot);
-    }
-
-    private static Object getReplicaClientGuiElement(
-            final EntityPlayer player, final int inventorySlot) {
-        final ItemStack stack = getReplicaStack(player, inventorySlot);
-        if (stack.isEmpty()) {
+        final BlockPos pos = new BlockPos(x, y, z);
+        if (!world.isBlockLoaded(pos) || player.getDistanceSqToCenter(pos) > 64D) {
             return null;
         }
-
-        final ItemDankNullReplica item = (ItemDankNullReplica) stack.getItem();
-
-        return new GuiDankNullReplica(
-                new ContainerDankNullReplica(player, inventorySlot),
-                item.tier);
+        final TileDankNullDockReplica dock = BlockDankNullDockReplica.getDock(world, pos);
+        return dock != null && dock.canAccessDank() ? new ContainerDankNullReplica(player, dock) : null;
     }
 
     // #endregion
@@ -203,7 +195,8 @@ public class GuiHandler implements IGuiHandler {
     public enum GUIType {
         DANKNULL,
         DANKNULL_TE,
-        DANKNULL_REPLICA;
+        DANKNULL_REPLICA,
+        DANKNULL_DOCK_REPLICA;
 
         public static final GUIType[] VALUES = values();
     }
