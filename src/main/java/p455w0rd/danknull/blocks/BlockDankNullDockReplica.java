@@ -12,12 +12,15 @@ import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -32,6 +35,7 @@ import p455w0rd.danknull.core.GuiHandler;
 import p455w0rd.danknull.core.GuiHandler.GUIType;
 import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.items.ItemDankNullReplica;
+import p455w0rd.danknull.util.Tags;
 
 public class BlockDankNullDockReplica extends BlockContainer {
 
@@ -159,14 +163,60 @@ public class BlockDankNullDockReplica extends BlockContainer {
     }
 
     @Override
-    public void breakBlock(final World world, final BlockPos pos, final IBlockState state) {
+    public boolean removedByPlayer(final IBlockState state, final World world, final BlockPos pos,
+            final EntityPlayer player, final boolean willHarvest) {
+        // Keep the tile available until Forge collects the harvest drops.
+        if (willHarvest) {
+            return true;
+        }
+        final TileDankNullDockReplica dock = world.isRemote || player.isCreative() ? null : getDock(world, pos);
+        final boolean removed = super.removedByPlayer(state, world, pos, player, false);
+        if (removed && dock != null && !dock.getDank().isEmpty()) {
+            spawnAsEntity(world, pos, dock.undock());
+        }
+        return removed;
+    }
+
+    @Override
+    public void harvestBlock(final World world, final EntityPlayer player, final BlockPos pos,
+            final IBlockState state, @Nullable final TileEntity tile, final ItemStack tool) {
+        super.harvestBlock(world, player, pos, state, tile, tool);
+        world.setBlockToAir(pos);
+    }
+
+    @Override
+    public void onBlockPlacedBy(final World world, final BlockPos pos, final IBlockState state,
+            final EntityLivingBase placer, final ItemStack stack) {
+        super.onBlockPlacedBy(world, pos, state, placer, stack);
         if (!world.isRemote) {
             final TileDankNullDockReplica dock = getDock(world, pos);
             if (dock != null && !dock.getDank().isEmpty()) {
-                spawnAsEntity(world, pos, dock.undock());
+                dock.notifyDockChanged();
             }
         }
-        super.breakBlock(world, pos, state);
+    }
+
+    @Override
+    public void getDrops(final NonNullList<ItemStack> drops, final IBlockAccess world, final BlockPos pos,
+            final IBlockState state, final int fortune) {
+        drops.add(this.getDockStack(world, pos));
+    }
+
+    @Override
+    public ItemStack getPickBlock(final IBlockState state, final RayTraceResult target, final World world,
+            final BlockPos pos, final EntityPlayer player) {
+        return this.getDockStack(world, pos);
+    }
+
+    private ItemStack getDockStack(final IBlockAccess world, final BlockPos pos) {
+        final ItemStack stack = new ItemStack(this);
+        final TileDankNullDockReplica dock = getDock(world, pos);
+        if (dock != null && !dock.getDank().isEmpty()) {
+            final NBTTagCompound data = new NBTTagCompound();
+            data.setTag(Tags.DOCKED_STACK, dock.getDank().serializeNBT());
+            stack.setTagInfo(Tags.BLOCK_ENTITY_TAG, data);
+        }
+        return stack;
     }
 
     @Override

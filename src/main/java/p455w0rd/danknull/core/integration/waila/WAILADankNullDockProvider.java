@@ -14,10 +14,13 @@ import net.minecraft.world.World;
 import p455w0rd.danknull.api.IDankNullHandler;
 import p455w0rd.danknull.blocks.DankBlocks;
 import p455w0rd.danknull.blocks.tiles.TileDankNullDock;
+import p455w0rd.danknull.blocks.tiles.TileDankNullDockReplica;
 import p455w0rd.danknull.core.integration.WAILA;
 import p455w0rd.danknull.inventory.cap.CapabilityDankNull;
 import p455w0rd.danknull.items.DankNullTier;
 import p455w0rd.danknull.items.ItemDankNull;
+import p455w0rd.danknull.items.ItemDankNullReplica;
+import p455w0rd.danknull.util.Tags;
 
 import java.util.List;
 
@@ -48,6 +51,16 @@ public class WAILADankNullDockProvider implements IWailaDataProvider {
     @Override
     public List<String> getWailaBody(final ItemStack itemStack, final List<String> currenttip,
             final IWailaDataAccessor accessor, final IWailaConfigHandler config) {
+        if (accessor.getTileEntity() instanceof TileDankNullDockReplica) {
+            final NBTTagCompound tag = accessor.getNBTData();
+            final ItemStack dank = new ItemStack(tag.getCompoundTag(Tags.DOCKED_STACK));
+            if (dank.getItem() instanceof ItemDankNullReplica) {
+                final DankNullTier tier = ((ItemDankNullReplica) dank.getItem()).tier;
+                currenttip.add(tier.getColor() + dank.getDisplayName() + TextFormatting.GRAY + " "
+                        + I18n.format("dankVoid.integration.top.docked"));
+            }
+            return currenttip;
+        }
         final TileDankNullDock dankDock = (TileDankNullDock) accessor.getTileEntity();
         if (!dankDock.getDankNull().isEmpty()) {
             final ItemStack dockedDankNull = dankDock.getDankNull();
@@ -87,7 +100,17 @@ public class WAILADankNullDockProvider implements IWailaDataProvider {
     @Override
     public NBTTagCompound getNBTData(final EntityPlayerMP player, final TileEntity te, final NBTTagCompound tag,
             final World world, final BlockPos pos) {
-        return null;
+        if (te instanceof TileDankNullDockReplica) {
+            final ItemStack dank = ((TileDankNullDockReplica) te).getDank();
+            if (!dank.isEmpty()) {
+                final ItemStack displayDank = new ItemStack(dank.getItem());
+                if (dank.hasDisplayName()) {
+                    displayDank.setStackDisplayName(dank.getDisplayName());
+                }
+                tag.setTag(Tags.DOCKED_STACK, displayDank.serializeNBT());
+            }
+        }
+        return tag;
     }
 
 }

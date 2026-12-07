@@ -175,6 +175,15 @@ public final class DankNullReplicaRenderer extends TileEntityItemStackRenderer {
         } else {
             RenderModel.render(this.model, stack);
         }
+        this.drawGlint();
+    }
+
+    void renderDockItemContents(final ItemStack dank, final TransformType perspective) {
+        this.drawContentsModel(dank, perspective);
+        this.drawGlint();
+    }
+
+    private void drawGlint() {
         if (Config.Legacy.itemGlint) {
             final long period = Config.Legacy.itemGlintSlow ? 9000L : 3000L;
             if (Config.Legacy.superShine) {

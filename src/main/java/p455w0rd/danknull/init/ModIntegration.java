@@ -1,6 +1,5 @@
 package p455w0rd.danknull.init;
 
-import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Loader;
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.core.integration.BogoSorter;
@@ -44,12 +43,10 @@ public class ModIntegration {
     }
 
     public static void init() {
-        if (FMLCommonHandler.instance().getSide().isClient()) {
-            if (Mods.WAILA.isLoaded()) {
-                WAILA.init();
-            } else {
-                DankNull.log.info("Waila Integation: Disabled");
-            }
+        if (Mods.WAILA.isLoaded()) {
+            WAILA.init();
+        } else {
+            DankNull.log.info("Waila Integation: Disabled");
         }
     }
 
