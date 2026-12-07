@@ -28,6 +28,7 @@ public final class Config {
         public static final String CATEGORY = Configuration.CATEGORY_GENERAL;
         public static boolean legacyRecipes;
         public static boolean disableDankDyeing;
+        public static boolean disableBucketInteractions;
         public static boolean disableDock;
         public static boolean allowDockInsertion;
         private static OreDict oreDict = new OreDict(false, OreDict.DEFAULT_BLACKLIST,
@@ -104,6 +105,7 @@ public final class Config {
         private static NetworkManager serverConnection;
         private static int[] serverMaxStackSizes;
         private static OreDict serverOreDict;
+        private static boolean serverDisableBucketInteractions;
 
         public static int getCapacity(final DankNullTier tier) {
             final int maxStackSize = serverMaxStackSizes == null ? 0 : serverMaxStackSizes[tier.ordinal()];
@@ -114,11 +116,16 @@ public final class Config {
             return serverOreDict == null ? General.getOreDict() : serverOreDict;
         }
 
+        public static boolean areBucketInteractionsDisabled() {
+            return serverConnection == null ? General.disableBucketInteractions : serverDisableBucketInteractions;
+        }
+
         public static void setServerSettings(final NetworkManager connection, final int[] maxStackSizes,
-                final OreDict oreDict) {
+                final OreDict oreDict, final boolean disableBucketInteractions) {
             serverConnection = connection;
             serverMaxStackSizes = maxStackSizes;
             serverOreDict = oreDict;
+            serverDisableBucketInteractions = disableBucketInteractions;
         }
 
         public static void clearServerSettings(final NetworkManager connection) {
@@ -126,6 +133,7 @@ public final class Config {
                 serverConnection = null;
                 serverMaxStackSizes = null;
                 serverOreDict = null;
+                serverDisableBucketInteractions = false;
             }
         }
     }
@@ -414,10 +422,12 @@ public final class Config {
                 "Use the original crafting recipes");
         General.disableDankDyeing = config.getBoolean("disableDankDyeing", General.CATEGORY, false,
                 "Disables dyeing Danks");
+        General.disableBucketInteractions = config.getBoolean("disableBuckets", General.CATEGORY, false,
+                "Disable bucket interactions within the Dank");
         General.disableDock = config.getBoolean("disableDock", General.CATEGORY, false,
                 "Disable docking replica Danks and accessing docked replicas");
         General.allowDockInsertion = config.getBoolean("allowDockInsertion", General.CATEGORY, true,
-                "Allow automation to insert items into docked replica Danks");
+                "Allow automation for the docked replica Danks");
         General.oreDict = new OreDict(
                 config.getBoolean("disableOreDictMode", General.CATEGORY, false,
                         "Disable Ore Dictionary conversions"),

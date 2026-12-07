@@ -18,13 +18,16 @@ public class PacketDankConfigReplica implements IMessage {
 
     private int[] maxStacks;
     private Config.OreDict oreDict;
+    private boolean disableBucketInteractions;
 
     public PacketDankConfigReplica() {
     }
 
-    public PacketDankConfigReplica(final int[] maxStacks, final Config.OreDict oreDict) {
+    public PacketDankConfigReplica(final int[] maxStacks, final Config.OreDict oreDict,
+            final boolean disableBucketInteractions) {
         this.maxStacks = maxStacks;
         this.oreDict = oreDict;
+        this.disableBucketInteractions = disableBucketInteractions;
     }
 
     @Override
@@ -37,6 +40,7 @@ public class PacketDankConfigReplica implements IMessage {
         }
         final PacketBuffer packet = new PacketBuffer(buf);
         this.oreDict = new Config.OreDict(packet.readBoolean(), readOreNames(packet), readOreNames(packet));
+        this.disableBucketInteractions = packet.readBoolean();
     }
 
     @Override
@@ -50,6 +54,7 @@ public class PacketDankConfigReplica implements IMessage {
         final PacketBuffer packet = new PacketBuffer(buf);
         writeOreNames(packet, this.oreDict.blacklist);
         writeOreNames(packet, this.oreDict.whitelist);
+        packet.writeBoolean(this.disableBucketInteractions);
     }
 
     private static String[] readOreNames(final PacketBuffer packet) {
@@ -80,7 +85,8 @@ public class PacketDankConfigReplica implements IMessage {
                 final NetworkManager connection = ctx.getClientHandler().getNetworkManager();
                 if (Minecraft.getMinecraft().getConnection() == ctx.netHandler
                         && connection.isChannelOpen()) {
-                    Config.Client.setServerSettings(connection, message.maxStacks, message.oreDict);
+                    Config.Client.setServerSettings(connection, message.maxStacks, message.oreDict,
+                            message.disableBucketInteractions);
                 }
             });
             return null;

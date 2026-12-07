@@ -40,7 +40,7 @@ public final class PacketHandler {
             final EntityPlayerMP player = (EntityPlayerMP) event.player;
             if (!player.connection.netManager.isLocalChannel()) {
                 sendTo(player, new PacketDankConfigReplica(Config.General.Capacity.getMaxStackSizes(),
-                        Config.General.getOreDict()));
+                        Config.General.getOreDict(), Config.General.disableBucketInteractions));
             }
         }
     }
