@@ -39,7 +39,8 @@ public final class KeyBindingsReplica {
             Keyboard.KEY_NONE, "key.categories.dankVoid");
     public static final KeyBinding NEXT_ITEM = new KeyBinding("key.dankVoid.nextItem", KeyConflictContext.IN_GAME,
             Keyboard.KEY_NONE, "key.categories.dankVoid");
-    public static final KeyBinding PREVIOUS_ITEM = new KeyBinding("key.dankVoid.previousItem", KeyConflictContext.IN_GAME,
+    public static final KeyBinding PREVIOUS_ITEM = new KeyBinding("key.dankVoid.previousItem",
+            KeyConflictContext.IN_GAME,
             Keyboard.KEY_NONE, "key.categories.dankVoid");
     public static final KeyBinding TOGGLE_HUD = new KeyBinding("key.dankVoid.toggleHud", KeyConflictContext.IN_GAME,
             Keyboard.KEY_NONE, "key.categories.dankVoid");
@@ -52,6 +53,8 @@ public final class KeyBindingsReplica {
             Keyboard.KEY_S, "key.categories.dankVoid");
     public static final KeyBinding REORDER = new KeyBinding("key.dankVoid.reorder", KeyConflictContext.GUI,
             Keyboard.KEY_M, "key.categories.dankVoid");
+    public static final KeyBinding DELETE_SLOT = new KeyBinding("key.dankVoid.deleteSlot", KeyConflictContext.GUI,
+            Keyboard.KEY_DELETE, "key.categories.dankVoid");
 
     public static void register() {
         ClientRegistry.registerKeyBinding(EXTRACTION);
@@ -66,6 +69,7 @@ public final class KeyBindingsReplica {
         ClientRegistry.registerKeyBinding(SORT);
         ClientRegistry.registerKeyBinding(SORT_ACTION);
         ClientRegistry.registerKeyBinding(REORDER);
+        ClientRegistry.registerKeyBinding(DELETE_SLOT);
     }
 
     public static boolean isExtractionHeld() {
@@ -90,6 +94,10 @@ public final class KeyBindingsReplica {
 
     public static boolean isReorderHeld() {
         return isActionHeld(REORDER);
+    }
+
+    public static boolean isDeleteSlotHeld() {
+        return isActionHeld(DELETE_SLOT);
     }
 
     private static boolean isActionHeld(final KeyBinding binding) {

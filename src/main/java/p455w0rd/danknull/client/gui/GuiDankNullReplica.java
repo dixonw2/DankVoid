@@ -586,15 +586,17 @@ public class GuiDankNullReplica extends GuiContainer
         final DankNullReplicaHandler handler = ((SlotDankNullReplica) slot).getItemHandler();
         final boolean reorder = leftClick && handler.getSortMode() == SortMode.MANUAL
                 && KeyBindingsReplica.isReorderHeld();
+        final boolean deleteSlot = leftClick && handler.tier.isCreative() && KeyBindingsReplica.isDeleteSlotHeld();
         final int actions = (sortMode ? 1 : 0) + (selection ? 1 : 0) + (extraction ? 1 : 0)
-                + (placement ? 1 : 0) + (oreDict ? 1 : 0) + (reorder ? 1 : 0);
+                + (placement ? 1 : 0) + (oreDict ? 1 : 0) + (reorder ? 1 : 0) + (deleteSlot ? 1 : 0);
         if (actions != 1) {
             return actions > 1;
         }
 
         final int slotIndex = slot.getSlotIndex();
         final ItemStack slotItem = handler.getSlotItem(slotIndex);
-        if (!sortMode && (slotItem.isEmpty() || selection && !leftClick)) {
+        if (!sortMode && (slotItem.isEmpty() || selection && !leftClick
+                || deleteSlot && handler.getStackInSlot(slotIndex).isEmpty())) {
             return false;
         }
         if (simulate) {
@@ -612,9 +614,10 @@ public class GuiDankNullReplica extends GuiContainer
         }
 
         final Action action = sortMode ? Action.CYCLE_SORT_MODE
-                : selection ? Action.SELECT_SLOT
-                        : extraction ? Action.CYCLE_EXTRACTION_MODE
-                                : oreDict ? Action.TOGGLE_ORE_DICT : Action.CYCLE_PLACEMENT_MODE;
+                : deleteSlot ? Action.DELETE_CREATIVE_SLOT
+                        : selection ? Action.SELECT_SLOT
+                                : extraction ? Action.CYCLE_EXTRACTION_MODE
+                                        : oreDict ? Action.TOGGLE_ORE_DICT : Action.CYCLE_PLACEMENT_MODE;
         this.sendDankAction(new PacketDankActionReplica(this.inventorySlots.windowId, action, slotIndex, leftClick));
         return true;
     }
@@ -736,6 +739,17 @@ public class GuiDankNullReplica extends GuiContainer
                         + Config.ToolTips.Formatting.Ghost.deleteStyle
                         + I18n.format("tooltip.dankVoid.misc.ghost.delete"));
             }
+        } else if (this.tier.isCreative()
+                && DankNullReplicaToolTip.displayToolTip(Config.ToolTips.Visibility.Misc.deleteCreativeSlot,
+                        KeyBindingsReplica.isDeleteSlotHeld())) {
+            final KeyBinding binding = KeyBindingsReplica.DELETE_SLOT;
+            final String shortcut = isBound(binding)
+                    ? I18n.format("tooltip.dankVoid.hint.changeMode.plusClick", binding.getDisplayName())
+                    : I18n.format(UNBOUND_LOCALE_KEY);
+            final String key = "tooltip.dankVoid.hint.deleteCreativeSlot";
+            tooltip.add(tooltipIndex++, legacy ? getLegacyHint(key, shortcut)
+                    : DankNullReplicaToolTip.formatHintText(I18n.format(key,
+                            DankNullReplicaToolTip.formatHintValue(shortcut, valColor, hintColor)), hintColor));
         }
 
         final SlotDankNullReplica dankSlot = (SlotDankNullReplica) slot;

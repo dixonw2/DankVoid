@@ -23,7 +23,8 @@ public class PacketDankActionReplica implements IMessage {
         SORT(false, false),
         SET_AUTO_SORT_PAUSED(false, false),
         MOVE_MANUAL_SLOT(true, false),
-        SCROLL_TRANSFER(true, true);
+        SCROLL_TRANSFER(true, true),
+        DELETE_CREATIVE_SLOT(true, false);
 
         private static final Action[] VALUES = values();
 
@@ -191,6 +192,9 @@ public class PacketDankActionReplica implements IMessage {
                         break;
                     case SCROLL_TRANSFER:
                         dank.scrollTransfer(message.slot, message.scrollAmount, message.forward);
+                        break;
+                    case DELETE_CREATIVE_SLOT:
+                        handler.deleteCreativeSlot(message.slot);
                         break;
                 }
             });

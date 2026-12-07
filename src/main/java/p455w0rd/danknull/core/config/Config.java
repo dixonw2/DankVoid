@@ -336,6 +336,7 @@ public final class Config {
 
                 public static boolean alwaysDisplayToolTips;
                 public static boolean showHiddenToolTipsOnSectionDisplay;
+                public static String deleteCreativeSlot;
                 public static String dyed;
                 public static String itemsPerSlot;
                 public static String numberOfSlots;
@@ -645,6 +646,10 @@ public final class Config {
                 ToolTips.Visibility.Misc.CATEGORY, false,
                 "Always display tooltips regardless of Shift being held",
                 "config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips");
+        ToolTips.Visibility.Misc.deleteCreativeSlot = config.getString("deleteCreativeSlot",
+                ToolTips.Visibility.Misc.CATEGORY, ToolTips.Visibility.DEFAULT,
+                "When the Delete Creative Slot hint is displayed",
+                options, optionTranslationKeys, "config.dankVoid.tooltips.visibility.misc.deleteCreativeSlot");
         ToolTips.Visibility.Misc.dyed = config.getString("dyed",
                 ToolTips.Visibility.Misc.CATEGORY,
                 ToolTips.Visibility.ALWAYS_DISPLAY, "When the Dyed tooltip is displayed",

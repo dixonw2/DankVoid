@@ -94,22 +94,33 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
     public void forgetGhost(final int slot) {
         if (!this.getGhostStack(slot).isEmpty()) {
-            this.ghosts.set(slot, ItemStack.EMPTY);
-            this.manualOrder[slot] = NO_MANUAL_ORDER;
-            if (slot == this.selected) {
-                this.selected = -1;
-                for (int index = 0; index < this.getSlots(); index++) {
-                    if (!this.stacks.get(index).isEmpty()) {
-                        this.selected = index;
-                        if (index > slot) {
-                            break;
-                        }
+            this.clearSlot(slot);
+        }
+    }
+
+    public void deleteCreativeSlot(final int slot) {
+        if (this.tier.isCreative() && !this.getStackInSlot(slot).isEmpty()) {
+            this.clearSlot(slot);
+        }
+    }
+
+    private void clearSlot(final int slot) {
+        this.stacks.set(slot, ItemStack.EMPTY);
+        this.ghosts.set(slot, ItemStack.EMPTY);
+        this.manualOrder[slot] = NO_MANUAL_ORDER;
+        if (slot == this.selected) {
+            this.selected = -1;
+            for (int index = 0; index < this.getSlots(); index++) {
+                if (!this.stacks.get(index).isEmpty()) {
+                    this.selected = index;
+                    if (index > slot) {
+                        break;
                     }
                 }
             }
-            this.compactSlots();
-            this.saveData();
         }
+        this.compactSlots();
+        this.saveData();
     }
 
     public int getSelected() {
@@ -533,6 +544,9 @@ public class DankNullReplicaHandler extends ItemStackHandler {
         if (toExtract <= 0) {
             return ItemStack.EMPTY;
         }
+        if (this.tier.isCreative()) {
+            return ItemHandlerHelper.copyStackWithSize(stored, toExtract);
+        }
         final int remaining = stored.getCount() - toExtract;
         final ItemStack extracted = simulate || remaining > 0
                 ? ItemHandlerHelper.copyStackWithSize(stored, toExtract)
@@ -617,7 +631,11 @@ public class DankNullReplicaHandler extends ItemStackHandler {
 
     @Override
     protected void onContentsChanged(final int slot) {
-        if (!this.stacks.get(slot).isEmpty()) {
+        final ItemStack stored = this.stacks.get(slot);
+        if (!stored.isEmpty()) {
+            if (this.tier.isCreative() && stored.getCount() != Integer.MAX_VALUE) {
+                this.stacks.set(slot, ItemHandlerHelper.copyStackWithSize(stored, Integer.MAX_VALUE));
+            }
             this.ghosts.set(slot, ItemStack.EMPTY);
             if (this.selected == -1) {
                 this.selected = slot;
@@ -743,7 +761,9 @@ public class DankNullReplicaHandler extends ItemStackHandler {
             if (slot >= 0 && slot < slots.size()) {
                 if (item.hasKey("id", Constants.NBT.TAG_STRING)) {
                     final ItemStack stack = new ItemStack(item);
-                    stack.setCount(item.getInteger("Count"));
+                    final int count = item.getInteger("Count");
+                    stack.setCount(this.tier.isCreative() && slots == this.stacks && count > 0
+                            ? Integer.MAX_VALUE : count);
                     slots.set(slot, stack);
                     final int order = item.hasKey(Tags.MANUAL_ORDER, Constants.NBT.TAG_INT)
                             ? item.getInteger(Tags.MANUAL_ORDER) : NO_MANUAL_ORDER;

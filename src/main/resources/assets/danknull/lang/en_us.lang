@@ -146,6 +146,8 @@ config.dankVoid.tooltips.visibility.hide=Hide
 
 config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips=Always Display ToolTips
 config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips.tooltip=Always display tooltips regardless of Shift being held
+config.dankVoid.tooltips.visibility.misc.deleteCreativeSlot=Delete Creative Slot
+config.dankVoid.tooltips.visibility.misc.deleteCreativeSlot.tooltip=When the Delete Creative Slot hint is displayed in the Creative Dank
 config.dankVoid.tooltips.visibility.misc.dyed=Dyed
 config.dankVoid.tooltips.visibility.misc.dyed.tooltip=When the Dyed tooltip is displayed
 config.dankVoid.tooltips.visibility.misc.itemsPerSlot=Items Per Slot
@@ -263,6 +265,7 @@ key.dankVoid.toggleSneakClickOpening=Toggle Sneak-Click Opening
 key.dankVoid.sort=Sort Dank
 key.dankVoid.sortAction=Sort Action
 key.dankVoid.reorder=Reorder Dank Slots
+key.dankVoid.deleteSlot=Delete Creative Slot
 
 message.dankVoid.sneakClickOpening=Sneak-Click Opening: %s
 
@@ -293,6 +296,7 @@ tooltip.dankVoid.hint.changeMode.oreDict=Toggle Ore Dictionary Mode: %s
 tooltip.dankVoid.hint.changeMode.placement=Change Placement Mode: %s
 tooltip.dankVoid.hint.changeMode.sort=Change Sort Mode: %s
 tooltip.dankVoid.hint.changeMode.plusClick=%s + Click
+tooltip.dankVoid.hint.deleteCreativeSlot=Delete Slot: %s
 tooltip.dankVoid.hint.changeMode.plusKeys=%s + %s
 tooltip.dankVoid.hint.changeMode.select=Select: %s
 tooltip.dankVoid.hint.sort=Sort: %s
