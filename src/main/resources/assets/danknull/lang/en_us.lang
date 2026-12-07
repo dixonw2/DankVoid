@@ -228,6 +228,7 @@ hud.dankVoid.legacy.oreDictUnavailable=Item not OreDicted
 
 ##### Integration #####
 
+dankVoid.integration.jei.dank.desc=The /dank/null is a spiritual successor and upgraded version of the OpenBlocks /dev/null/.
 dankVoid.integration.jei.dock.desc=The Docking Station can be used to place a /dank/null in the world.
 dankVoid.integration.top.docked=Docked
 

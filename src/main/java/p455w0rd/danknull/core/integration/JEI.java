@@ -96,6 +96,15 @@ public class JEI implements IModPlugin {
                 new ItemStack(DankItems.DIAMOND_DANKNULL),
                 new ItemStack(DankItems.EMERALD_DANKNULL)));
         registry.addIngredientInfo(dankNulls, VanillaTypes.ITEM, "jei.danknull.desc");
+        registry.addIngredientInfo(Arrays.asList(
+                new ItemStack(DankItems.REDSTONE_REPLICA),
+                new ItemStack(DankItems.LAPIS_REPLICA),
+                new ItemStack(DankItems.IRON_REPLICA),
+                new ItemStack(DankItems.GOLD_REPLICA),
+                new ItemStack(DankItems.DIAMOND_REPLICA),
+                new ItemStack(DankItems.EMERALD_REPLICA),
+                new ItemStack(DankItems.CREATIVE_REPLICA)),
+                VanillaTypes.ITEM, "dankVoid.integration.jei.dank.desc");
         registry.addIngredientInfo(new ItemStack(DankBlocks.DANKNULL_DOCK), VanillaTypes.ITEM,
                 "jei.danknull_dock.desc");
         registry.addIngredientInfo(new ItemStack(DankBlocks.DANKNULL_DOCK_REPLICA), VanillaTypes.ITEM,
