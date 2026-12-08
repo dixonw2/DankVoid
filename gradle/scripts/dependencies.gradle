@@ -1,9 +1,9 @@
 dependencies {
-    // Required
-    deobfCompile("curse.maven:p455w0rds-library-255232:${project.property('p455w0rdsLibraryFile')}")
-
     // Optional integrations
     compileOnly("curse.maven:mouse-tweaks-60089:3359843") {
+        transitive = false
+    }
+    compileOnly("curse.maven:mouse-tweaks-unofficial-461660:5876158") {
         transitive = false
     }
     compileOnly("curse.maven:inventory-tweaks-223094:2923461") {

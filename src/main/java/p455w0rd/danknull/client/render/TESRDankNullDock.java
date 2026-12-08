@@ -1,127 +1,194 @@
 package p455w0rd.danknull.client.render;
 
-import net.minecraft.block.state.IBlockState;
+import java.util.List;
+
+import javax.vecmath.Matrix4f;
+
+import org.apache.commons.lang3.tuple.Pair;
+import org.lwjgl.opengl.GL11;
+
+import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BlockRendererDispatcher;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
+import net.minecraft.client.renderer.RenderGlobal;
+import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType;
-import net.minecraft.client.renderer.tileentity.TileEntityItemStackRenderer;
+import net.minecraft.client.renderer.block.model.ItemOverrideList;
+import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.item.Item;
+import net.minecraft.client.renderer.tileentity.TileEntityItemStackRenderer;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
-import p455w0rd.danknull.blocks.DankBlocks;
+import net.minecraftforge.client.MinecraftForgeClient;
+import net.minecraftforge.client.event.DrawBlockHighlightEvent;
+import net.minecraftforge.client.event.ModelBakeEvent;
+import net.minecraftforge.client.event.ModelRegistryEvent;
+import net.minecraftforge.client.model.BakedModelWrapper;
+import net.minecraftforge.client.model.ModelLoader;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.common.util.Constants;
+import p455w0rd.danknull.DankNull;
+import p455w0rd.danknull.blocks.BlockDankNullDock;
 import p455w0rd.danknull.blocks.tiles.TileDankNullDock;
+import p455w0rd.danknull.items.DankItems;
 import p455w0rd.danknull.util.Tags;
-import p455w0rdslib.api.client.ICustomItemRenderer;
-import p455w0rdslib.api.client.ItemLayerWrapper;
 
-import javax.annotation.Nonnull;
-import java.util.HashMap;
-import java.util.Map;
-
-/**
- * @author p455w0rd
- */
+@Mod.EventBusSubscriber(modid = DankNull.MOD_ID, value = Side.CLIENT)
 public class TESRDankNullDock extends TileEntitySpecialRenderer<TileDankNullDock> {
+    private static final ModelResourceLocation ITEM_MODEL = new ModelResourceLocation(
+            BlockDankNullDock.REGISTRY_NAME, "inventory");
 
-    public static void renderDankNull(@Nonnull final ItemStack stack) {
-        ItemStack dankNullStack = ItemStack.EMPTY;
-        if (stack.hasTagCompound() && stack.getTagCompound().hasKey(Tags.BLOCK_ENTITY_TAG)) {
-            final NBTTagCompound tag = stack.getTagCompound().getCompoundTag(Tags.BLOCK_ENTITY_TAG);
-            if (tag != null && tag.hasKey(Tags.DOCKED_STACK)) {
-                dankNullStack = new ItemStack(tag.getCompoundTag(Tags.DOCKED_STACK));
+    @SubscribeEvent
+    public static void registerModel(final ModelRegistryEvent event) {
+        ModelLoader.setCustomModelResourceLocation(DankItems.DANKNULL_DOCK_ITEM, 0, ITEM_MODEL);
+        ClientRegistry.bindTileEntitySpecialRenderer(TileDankNullDock.class, new TESRDankNullDock());
+    }
+
+    @SubscribeEvent
+    public static void onModelBake(final ModelBakeEvent event) {
+        final IBakedModel model = event.getModelRegistry().getObject(ITEM_MODEL);
+        if (model == null) {
+            return;
+        }
+        final DockItemRenderer renderer = new DockItemRenderer(model);
+        DankItems.DANKNULL_DOCK_ITEM.setTileEntityItemStackRenderer(renderer);
+        final IBakedModel loaded = new BakedModelWrapper<IBakedModel>(model) {
+            @Override
+            public boolean isBuiltInRenderer() {
+                return true;
             }
-            if (!dankNullStack.isEmpty()) {
-                GlStateManager.pushMatrix();
-                GlStateManager.translate(-0.75, -0.15, 0.75);
-                GlStateManager.rotate(180.0F, 1.0F, 0F, 0F);
-                GlStateManager.scale(0.5D, 0.5D, 0.5D);
-                GlStateManager.enableDepth();
-                GlStateManager.enableLighting();
-                GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
-                        GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
-                        GlStateManager.DestFactor.ZERO);
-                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-                DankNullRenderer.getRendererForItem(dankNullStack.getItem()).renderByItem(dankNullStack,
-                        Minecraft.getMinecraft().getRenderPartialTicks());
+
+            @Override
+            public Pair<? extends IBakedModel, Matrix4f> handlePerspective(final TransformType transform) {
+                renderer.transform = transform;
+                return Pair.of(this, model.handlePerspective(transform).getRight());
+            }
+        };
+        event.getModelRegistry().putObject(ITEM_MODEL, new BakedModelWrapper<IBakedModel>(model) {
+            private final ItemOverrideList overrides = new ItemOverrideList() {
+                @Override
+                public IBakedModel handleItemState(final IBakedModel original, final ItemStack stack,
+                        final World world, final EntityLivingBase entity) {
+                    final NBTTagCompound data = stack.getSubCompound(Tags.BLOCK_ENTITY_TAG);
+                    return data != null && data.hasKey(Tags.DOCKED_STACK, Constants.NBT.TAG_COMPOUND)
+                            ? loaded : model.getOverrides().handleItemState(model, stack, world, entity);
+                }
+            };
+
+            @Override
+            public ItemOverrideList getOverrides() {
+                return this.overrides;
+            }
+        });
+    }
+
+    private static final class DockItemRenderer extends TileEntityItemStackRenderer {
+        private final IBakedModel model;
+        private TransformType transform = TransformType.NONE;
+
+        private DockItemRenderer(final IBakedModel model) {
+            this.model = model;
+        }
+
+        @Override
+        public void renderByItem(final ItemStack stack, final float partialTicks) {
+            final TransformType perspective = this.transform;
+            this.transform = TransformType.NONE;
+            RenderModel.render(this.model, stack);
+            final NBTTagCompound data = stack.getSubCompound(Tags.BLOCK_ENTITY_TAG);
+            final ItemStack dank = data == null ? ItemStack.EMPTY : new ItemStack(data.getCompoundTag(Tags.DOCKED_STACK));
+            if (dank.isEmpty()) {
+                return;
+            }
+            final TileEntityItemStackRenderer renderer = dank.getItem().getTileEntityItemStackRenderer();
+            final double scale = BlockDankNullDock.DANK_SCALE;
+            final boolean blend = GL11.glIsEnabled(GL11.GL_BLEND);
+            GlStateManager.pushMatrix();
+            try {
+                GlStateManager.translate(0.5D, BlockDankNullDock.DANK_CENTER_Y, 0.5D);
+                GlStateManager.scale(scale, scale, scale);
                 GlStateManager.enableBlend();
+                if (renderer instanceof DankNullRenderer) {
+                    GlStateManager.translate(-0.5D, -0.5D, -0.5D);
+                    ((DankNullRenderer) renderer).renderDockItemContents(dank, perspective);
+                } else {
+                    Minecraft.getMinecraft().getRenderItem().renderItem(dank, TransformType.NONE);
+                }
+            } finally {
                 GlStateManager.popMatrix();
+                if (!blend) {
+                    GlStateManager.disableBlend();
+                }
             }
         }
     }
 
     @Override
-    public void render(final TileDankNullDock te, final double x, final double y, final double z,
+    public void render(final TileDankNullDock dock, final double x, final double y, final double z,
             final float partialTicks, final int destroyStage, final float alpha) {
-        final ItemStack stack = te.getDankNull();
-        if (!stack.isEmpty()) {
+        final ItemStack dank = dock.getDank();
+        if (!dank.isEmpty()) {
             GlStateManager.pushMatrix();
-            GlStateManager.translate(x + 0.5, y + 0.4, z + 0.5);
-            GlStateManager.scale(0.5D, 0.5D, 0.5D);
-            Minecraft.getMinecraft().getItemRenderer().renderItem(Minecraft.getMinecraft().player, stack,
-                    ItemCameraTransforms.TransformType.NONE);
-            GlStateManager.translate(-x, -y, -z);
-            GlStateManager.popMatrix();
-        }
-    }
-
-    public static class DankNullDockItemRenderer extends TileEntityItemStackRenderer implements ICustomItemRenderer {
-
-        private static final Map<Item, ICustomItemRenderer> CACHE = new HashMap<>();
-        public static TransformType transformType;
-        public ItemLayerWrapper model;
-
-        private DankNullDockItemRenderer(@Nonnull final Item item) {
-            registerRenderer(item, this);
-        }
-
-        private static void registerRenderer(final Item item, final ICustomItemRenderer instance) {
-            CACHE.put(item, instance);
-        }
-
-        public static ICustomItemRenderer getRendererForItem(final Item item) {
-            if (!CACHE.containsKey(item)) {
-                new DankNullDockItemRenderer(item);
+            try {
+                GlStateManager.translate(x + 0.5D, y + BlockDankNullDock.DANK_CENTER_Y, z + 0.5D);
+                final double scale = BlockDankNullDock.DANK_SCALE;
+                GlStateManager.scale(scale, scale, scale);
+                final TileEntityItemStackRenderer renderer = dank.getItem().getTileEntityItemStackRenderer();
+                if (renderer instanceof DankNullRenderer) {
+                    ((DankNullRenderer) renderer).renderDocked(dank, dock.getDisplayItem(), dock.isDisplayGhost());
+                } else if (MinecraftForgeClient.getRenderPass() == 0) {
+                    Minecraft.getMinecraft().getRenderItem().renderItem(dank, TransformType.NONE);
+                }
+            } finally {
+                GlStateManager.popMatrix();
             }
-            return CACHE.get(item);
         }
-
-        @Override
-        public void renderByItem(@Nonnull final ItemStack stack, final float partialTicks) {
-            final BlockRendererDispatcher brd = Minecraft.getMinecraft().getBlockRendererDispatcher();
-            final IBlockState state = DankBlocks.DANKNULL_DOCK.getDefaultState();
-            final World world = Minecraft.getMinecraft().world;
-            GlStateManager.pushMatrix();
-            GlStateManager.disableLighting();
-            final Tessellator tessellator = Tessellator.getInstance();
-            final BufferBuilder buffer = tessellator.getBuffer();
-            buffer.begin(7, DefaultVertexFormats.BLOCK);
-            brd.getBlockModelRenderer().renderModel(world, brd.getModelForState(state), state, BlockPos.ORIGIN, buffer,
-                    false, world.rand.nextLong());
-            tessellator.draw();
-            GlStateManager.enableLighting();
-            GlStateManager.popMatrix();
-            GlStateManager.rotate(180, 0, 0, 180);
-            renderDankNull(stack);
-        }
-
-        @Override
-        public TransformType getTransformType() {
-            return transformType;
-        }
-
-        @Override
-        public void setTransformType(final TransformType type) {
-            transformType = type;
-        }
-
     }
 
+    @SubscribeEvent
+    public static void drawOutline(final DrawBlockHighlightEvent event) {
+        final RayTraceResult target = event.getTarget();
+        if (target == null || target.typeOfHit != RayTraceResult.Type.BLOCK) {
+            return;
+        }
+        final EntityPlayer player = event.getPlayer();
+        final BlockPos pos = target.getBlockPos();
+        final Block block = player.world.getBlockState(pos).getBlock();
+        if (!(block instanceof BlockDankNullDock) || !player.world.getWorldBorder().contains(pos)) {
+            return;
+        }
+
+        final float partialTicks = event.getPartialTicks();
+        final double x = player.lastTickPosX + (player.posX - player.lastTickPosX) * partialTicks;
+        final double y = player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks;
+        final double z = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks;
+        final List<AxisAlignedBB> shape = ((BlockDankNullDock) block).getShape(player.world, pos);
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO);
+        GlStateManager.glLineWidth(2F);
+        GlStateManager.disableTexture2D();
+        GlStateManager.depthMask(false);
+        try {
+            for (final AxisAlignedBB box : shape) {
+                RenderGlobal.drawSelectionBoundingBox(box.grow(0.002D).offset(pos).offset(-x, -y, -z),
+                        0F, 0F, 0F, 0.4F);
+            }
+        } finally {
+            GlStateManager.depthMask(true);
+            GlStateManager.enableTexture2D();
+            GlStateManager.disableBlend();
+        }
+        event.setCanceled(true);
+    }
 }

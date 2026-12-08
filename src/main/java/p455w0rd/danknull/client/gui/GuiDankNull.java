@@ -1,694 +1,1092 @@
 package p455w0rd.danknull.client.gui;
 
-import com.google.common.collect.Lists;
-import net.minecraft.block.Block;
+import java.io.IOException;
+import java.nio.FloatBuffer;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
+import org.lwjgl.BufferUtils;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
+import org.lwjgl.opengl.GL30;
+
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.gui.inventory.GuiContainer;
-import net.minecraft.client.settings.KeyBinding;
-import net.minecraft.client.renderer.*;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.BufferBuilder;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.entity.player.InventoryPlayer;
-import net.minecraft.init.Blocks;
-import net.minecraft.inventory.ClickType;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.client.shader.Framebuffer;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumHand;
 import net.minecraft.util.text.TextFormatting;
-// import net.minecraft.util.text.translation.I18n;
-import net.minecraft.client.resources.I18n;
-import net.minecraftforge.oredict.OreDictionary;
-import net.minecraftforge.client.settings.KeyModifier;
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.opengl.GL11;
-import p455w0rd.danknull.api.DankNullItemModes.ItemExtractionMode;
-import p455w0rd.danknull.api.DankNullItemModes.ItemPlacementMode;
-import p455w0rd.danknull.common.ModConstants;
-import p455w0rd.danknull.api.IDankNullHandler;
+import net.minecraftforge.client.event.RenderTooltipEvent;
+import net.minecraftforge.fml.client.config.GuiUtils;
+import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+import p455w0rd.danknull.client.KeyBindings;
+import p455w0rd.danknull.client.render.StackCountRenderer;
 import p455w0rd.danknull.container.ContainerDankNull;
+import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.core.integration.Chisel;
-import p455w0rd.danknull.init.ModConfig;
-import p455w0rd.danknull.init.ModConfig.Options;
-import p455w0rd.danknull.init.ModKeyBindings;
-import p455w0rd.danknull.init.ModNetworking;
 import p455w0rd.danknull.inventory.DankNullHandler;
+import p455w0rd.danknull.inventory.DankNullHandler.ItemMode;
+import p455w0rd.danknull.inventory.DankNullHandler.SortMode;
 import p455w0rd.danknull.inventory.slot.SlotDankNull;
 import p455w0rd.danknull.items.DankNullTier;
-import p455w0rd.danknull.network.PacketChangeMode;
-import p455w0rd.danknull.network.PacketSort;
-import p455w0rd.danknull.network.BulkExtractionNetworking;
-import p455w0rdslib.LibGlobals.Mods;
-import p455w0rdslib.client.gui.GuiModular;
-import p455w0rdslib.integration.Thaumcraft;
-import p455w0rdslib.util.GuiUtils;
-import p455w0rdslib.util.ReadableNumberConverter;
-import p455w0rdslib.util.RenderUtils;
-import yalter.mousetweaks.api.MouseTweaksIgnore;
-import org.lwjgl.input.Mouse;
+import p455w0rd.danknull.items.ItemDankNull;
+import p455w0rd.danknull.network.PacketDankAction;
+import p455w0rd.danknull.network.PacketDankAction.Action;
+import p455w0rd.danknull.network.PacketHandler;
+import yalter.mousetweaks.api.IMTModGuiContainer2;
 
-import javax.annotation.Nonnull;
-import java.util.List;
-import java.util.Locale;
+@SideOnly(Side.CLIENT)
+public class GuiDankNull extends GuiContainer
+        implements IMTModGuiContainer2 {
 
-/**
- * @author p455w0rd
- */
-@MouseTweaksIgnore
-public class GuiDankNull extends GuiModular {
+    private static final int ITEM_SIZE = 16;
+    private static final float GHOST_GRAY = 139.0F / 255.0F;
+    private static final FloatBuffer GHOST_BLEND = BufferUtils.createFloatBuffer(4);
+
+    static {
+        GHOST_BLEND.put(GHOST_GRAY).put(GHOST_GRAY).put(GHOST_GRAY).put(0.65F);
+        GHOST_BLEND.flip();
+    }
 
     private final DankNullTier tier;
-    protected int xSize = 210;
-    private Slot hoveredSlot;
-    private int lastBulkClickSlot = -1;
-    private long lastBulkClickTime;
-    private boolean consumeBulkRelease;
-    private static final int MOUSE_KEY_OFFSET = 100;
-    private int consumedSortMouseButton = -1;
+    private final Set<Integer> consumedMouseButtons = new HashSet<>();
+    private ItemStack dankTooltipStack = ItemStack.EMPTY;
+    private Framebuffer ghostIcon;
+    private int ghostIconSize;
+    private boolean autoSortPaused;
+    private boolean inventoryMoveHeld;
+    private long wheelAutoSortResumeTime;
+    private int reorderSource = -1;
+    private int reorderPreviewSlot = -1;
+    private Slot reorderDestination;
 
-    public GuiDankNull(final ContainerDankNull c) {
-        super(c);
-        tier = c.getHandler().getTier();
-        setWidth(210);
-        setHeight(tier.getGuiHeight());
-        setBackgroundTexture(tier.getGuiBackground());
-    }
+    // pulled from ContainerDankNull; see about where to put these to reduce
+    // duplication
+    private static final int MOUSE_LEFT_CLICK = 0;
+    private static final int MOUSE_RIGHT_CLICK = 1;
 
-    @Override
-    public Slot getSlotUnderMouse() {
-        return hoveredSlot;
-    }
+    @Nullable
+    private EnumHand openingHand;
 
-    public IDankNullHandler getDankNullHandler() {
-        return ((ContainerDankNull) inventorySlots).getHandler();
-    }
-
-    public void resetDoubleClick() {
-        lastBulkClickTime = 0;
-        lastBulkClickSlot = -1;
+    public GuiDankNull(final ContainerDankNull container,
+            final DankNullTier tier) {
+        super(container);
+        this.tier = tier;
+        this.xSize = 210;
+        this.ySize = tier.getGuiHeight();
+        final Minecraft mc = Minecraft.getMinecraft();
+        final int slot = container.getInventorySlot();
+        if (mc.currentScreen == null) {
+            if (slot == ItemDankNull.OFFHAND_SLOT) {
+                this.openingHand = EnumHand.OFF_HAND;
+            } else if (mc.player != null && slot == mc.player.inventory.currentItem) {
+                this.openingHand = EnumHand.MAIN_HAND;
+            }
+        }
     }
 
     @Override
     public void initGui() {
         super.initGui();
-        ModConstants.GUI_DANKNULL_ISOPEN = true;
-        xSize = 201;
-        if (Minecraft.getMinecraft().player.capabilities.isCreativeMode && tier.isCreative()) {
-            buttonList.clear();
-            buttonList.add(new GuiButton(0, getX() + xSize / 2 - 25, getY() - 20, 50, 20,
-                    (getDankNullHandler().isLocked() ? "Unl" : "L") + "ock"));
+        this.ghostIconSize = ITEM_SIZE * new ScaledResolution(this.mc).getScaleFactor();
+        if (this.openingHand != null) {
+            this.mc.getItemRenderer().resetEquippedProgress(this.openingHand);
+            this.openingHand = null;
         }
     }
 
     @Override
-    protected void actionPerformed(final GuiButton btn) {
-        final IDankNullHandler dankNullHandler = getDankNullHandler();
-        if (btn.id == 0) {
-            final String lock = I18n.format("dn.lock.desc");
-            final String unlock = I18n.format("dn.unlock.desc");
-            boolean isLocked = false;
-            if (btn.displayString.equals(lock)) {
-                btn.displayString = unlock;
-                dankNullHandler.setLocked(true);
-                isLocked = true;
-            } else {
-                btn.displayString = lock;
-                dankNullHandler.setLocked(false);
-            }
-            ModNetworking.getInstance().sendToServer(new PacketChangeMode(
-                    isLocked ? PacketChangeMode.ChangeType.LOCK : PacketChangeMode.ChangeType.UNLOCK));
+    public void updateScreen() {
+        if (this.inventorySlots.canInteractWith(this.mc.player)) {
+            this.updateAutoSortPause();
+            super.updateScreen();
+        } else {
+            this.mc.player.closeScreen();
         }
     }
 
     @Override
     public void onGuiClosed() {
-        ModConstants.GUI_DANKNULL_ISOPEN = false;
+        if (this.ghostIcon != null) {
+            final int previousFramebuffer = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
+            this.ghostIcon.deleteFramebuffer();
+            OpenGlHelper.glBindFramebuffer(OpenGlHelper.GL_FRAMEBUFFER, previousFramebuffer);
+            this.ghostIcon = null;
+        }
         super.onGuiClosed();
     }
 
     @Override
     protected void drawGuiContainerForegroundLayer(final int mouseX, final int mouseY) {
-        final IDankNullHandler dankNullHandler = getDankNullHandler();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableLighting();
         GlStateManager.disableBlend();
-        final int fontColor = 16777215;
-        final int yOffset = tier.getNumRows() * 20 + 18 + tier.getNumRows() - 1;
-        final String name = Options.displayName;
-        mc.fontRenderer.drawString(name, 7, 6, tier.getHexColor(true), true);
-        mc.fontRenderer.drawString(I18n.format("container.inventory"), 7, yOffset, fontColor);
-        if (dankNullHandler.getSelected() > -1) {
-            mc.fontRenderer.drawString(" = " + I18n.format("dn.selected.desc"), xSize - 64, 6, fontColor);
-        }
+
+        final int rows = this.tier.getNumRows();
+        final int inventoryLabelY = rows * 20 + 18 + rows - 1;
+        final String title = Config.Legacy.formatDisplayName(I18n.format("gui.dankVoid.title"));
+        final String invTitle = I18n.format("container.inventory");
+
+        this.mc.fontRenderer.drawString(title, 7, 6, this.tier.getHexColor(true), true);
+        this.mc.fontRenderer.drawString(invTitle, 7, inventoryLabelY, 0xFFFFFF);
+        this.drawSelectedSlotBorder();
+
         GlStateManager.enableBlend();
         GlStateManager.enableLighting();
     }
 
-    private void drawSelectionBox(final int x) {
-        final int selectedBoxColor = getDankNullHandler().getTier().ordinal() == 0 ? 0xFFFFFF00 : -1140916224;
-        drawGradientRect(x - 75, 4, x - 66, 5, selectedBoxColor, selectedBoxColor);
-        drawGradientRect(x - 75, 4, x - 74, 14, selectedBoxColor, selectedBoxColor);
-        drawGradientRect(x - 75, 13, x - 66, 14, selectedBoxColor, selectedBoxColor);
-        drawGradientRect(x - 66, 4, x - 65, 14, selectedBoxColor, selectedBoxColor);
+    private void drawSelectedSlotBorder() {
+        final ContainerDankNull container = (ContainerDankNull) this.inventorySlots;
+        final DankNullHandler handler = container.getHandler();
+        final int selected = handler.getSelected();
+        if (selected < 0 || selected >= handler.getSlots() || selected == this.reorderSource) {
+            return;
+        }
+
+        if (handler.getSlotItem(selected).isEmpty()) {
+            return;
+        }
+
+        final Slot slot = container
+                .getSlot(getReorderedSlotIndex(selected, this.reorderSource, this.reorderPreviewSlot));
+        final int color = this.tier == DankNullTier.REDSTONE || this.tier == DankNullTier.EMERALD
+                ? 0xFFFFFF00
+                : 0xBBFF0000;
+        this.drawSlotBorder(slot.xPos, slot.yPos, color);
     }
 
-    private void drawSelectionBox(final int x, final int y) {
-        final int selectedBoxColor = getDankNullHandler().getTier().ordinal() == 0 ? 0xFFFFFF00 : -1140916224;
-        drawGradientRect(x - 1, y - 1, x + 16, y, selectedBoxColor, selectedBoxColor);
-        drawGradientRect(x - 1, y - 1, x, y + 17, selectedBoxColor, selectedBoxColor);
-        drawGradientRect(x + 16, y - 1, x + 17, y + 17, selectedBoxColor, selectedBoxColor);
-        drawGradientRect(x - 1, y + 16, x + 17, y + 17, selectedBoxColor, selectedBoxColor);
-    }
-
-    @Override
-    public void drawScreen(final int mouseX, final int mouseY, final float partialTicks) {
-        final IDankNullHandler dankNullHandler = getDankNullHandler();
-        drawDefaultBackground();
-        final int i = guiLeft;
-        final int j = guiTop;
-        drawGuiContainerBackgroundLayer(partialTicks, mouseX, mouseY);
-        GlStateManager.disableRescaleNormal();
-        RenderHelper.disableStandardItemLighting();
-        GlStateManager.disableLighting();
-        GlStateManager.disableDepth();
-        for (int i2 = 0; i2 < buttonList.size(); i2++) {
-            buttonList.get(i2).drawButton(mc, mouseX, mouseY, 0);
-        }
-        for (int j2 = 0; j2 < labelList.size(); j2++) {
-            labelList.get(j2).drawLabel(mc, mouseX, mouseY);
-        }
-        RenderHelper.enableGUIStandardItemLighting();
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(i, j, 0.0F);
-
-        GlStateManager.enableRescaleNormal();
-        if (dankNullHandler.getSelected() > -1) {
-            drawSelectionBox(xSize);
-        }
-        hoveredSlot = null;
-        final int k = 240;
-        final int l = 240;
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, k, l);
+    private void drawSlotBorder(final int x, final int y, final int color) {
+        this.drawHorizontalLine(x - 1, x + 16, y - 1, color);
+        this.drawHorizontalLine(x - 1, x + 16, y + 16, color);
+        this.drawVerticalLine(x - 1, y - 1, y + 16, color);
+        this.drawVerticalLine(x + 16, y - 1, y + 16, color);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        for (int i1 = 0; i1 < inventorySlots.inventorySlots.size(); i1++) {
-            final Slot slot = inventorySlots.inventorySlots.get(i1);
-            final int j1 = slot.xPos;
-            final int k1 = slot.yPos;
-            if (slot instanceof SlotDankNull) {
-                drawDankNullSlot(slot);
-            } else {
-                drawSlot(slot);
-            }
-            if (isMouseHovering(slot, mouseX, mouseY)) {
-                hoveredSlot = slot;
-                GlStateManager.disableLighting();
-                GlStateManager.disableDepth();
-                GlStateManager.disableBlend();
-                GlStateManager.colorMask(true, true, true, false);
-                drawGradientRect(j1, k1, j1 + 16, k1 + 16, -2130706433, 2457);
-                GlStateManager.colorMask(true, true, true, true);
-                GlStateManager.enableLighting();
-                GlStateManager.enableDepth();
-                GlStateManager.enableBlend();
-            }
-            if (dankNullHandler.getSelected() == i1 - 36) {
-                GlStateManager.disableLighting();
-                final int index = dankNullHandler.getSelected();
-                if (index != -1) {
-                    if (getSlotByIndex(index) != null && getSlotByIndex(index).getHasStack()) {
-                        drawSelectionBox(j1, k1);
-                    } else {
-                        for (int i3 = index; i3 >= 0; i3--) {
-                            if (getSlotByIndex(i3).getHasStack()) {
-                                drawSelectionBox(getSlotByIndex(i3).xPos, getSlotByIndex(i3).yPos);
-                                break;
-                            }
-                        }
-                    }
-                } else {
-                    for (int i3 = i1 - 35; i3 < tier.getNumRowsMultiplier() * 9; i3++) {
-                        if (getSlotByIndex(i3).getHasStack()) {
-                            drawSelectionBox(getSlotByIndex(i3).xPos, getSlotByIndex(i3).yPos);
-                            break;
-                        }
-                    }
-                }
-                GlStateManager.enableLighting();
-            }
-        }
-        drawGuiContainerForegroundLayer(mouseX, mouseY);
-        final InventoryPlayer inventoryplayer = Minecraft.getMinecraft().player.inventory;
-        ItemStack itemstack = draggedStack.isEmpty() ? inventoryplayer.getItemStack() : draggedStack;
-        if (!itemstack.isEmpty()) {
-            final int j2 = 8;
-            final int k2 = draggedStack.isEmpty() ? 8 : 16;
-            String s = null;
-            if (!draggedStack.isEmpty() && isRightMouseClick) {
-                itemstack = itemstack.copy();
-                itemstack.setCount((int) Math.ceil(itemstack.getCount() / 2.0F));
-            } else if (dragSplitting && dragSplittingSlots.size() > 1) {
-                itemstack = itemstack.copy();
-                itemstack.setCount(dragSplittingRemnant);
-                if (itemstack.getCount() == 0) {
-                    s = "" + TextFormatting.YELLOW + "0";
-                }
-            }
-            drawStack(itemstack, mouseX - i - j2, mouseY - j - k2, s);
-        }
-        GlStateManager.popMatrix();
-        if (inventoryplayer.getItemStack().isEmpty() && hoveredSlot != null) {
-            final ItemStack itemstack1 = hoveredSlot.getStack();
-            renderToolTip(itemstack1, mouseX, mouseY);
-        }
-    }
-
-    private void drawStack(final ItemStack stack, final int x, final int y, final String altText) {
-        zLevel = 200.0F;
-        itemRender.zLevel = 200.0F;
-        FontRenderer font = null;
-        if (stack != null) {
-            font = stack.getItem().getFontRenderer(stack);
-        }
-        if (font == null) {
-            font = RenderUtils.getFontRenderer();
-        }
-        itemRender.renderItemAndEffectIntoGUI(stack, x, y);
-        itemRender.renderItemOverlayIntoGUI(font, stack, x, y, altText);
-        itemRender.zLevel = 0.0F;
-        zLevel = 0.0F;
-    }
-
-    private boolean isMouseHovering(final Slot slot, final int x, final int y) {
-        return isPointInRegion(slot.xPos, slot.yPos, 16, 16, x, y);
-    }
-
-    public Slot getSlotByIndex(final int index) {
-        final List<Slot> slots = inventorySlots.inventorySlots;
-        return slots.get(index + 36);
-    }
-
-    public Slot getSlotAtPos(final int x, final int y) {
-        final List<Slot> slots = inventorySlots.inventorySlots;
-        for (int i = 0; i < slots.size(); i++) {
-            if (isMouseHovering(slots.get(i), x, y)) {
-                return slots.get(i);
-            }
-        }
-        return null;
-    }
-
-    public void updateDragSplitting() {
-        final ItemStack itemstack = Minecraft.getMinecraft().player.inventory.getItemStack();
-        if (itemstack != null && dragSplitting) {
-            dragSplittingRemnant = itemstack.getCount();
-            for (final Slot slot : dragSplittingSlots) {
-                final ItemStack itemstack1 = itemstack.copy();
-                final int i = slot.getStack() == null ? 0 : slot.getStack().getCount();
-                Container.computeStackSize(dragSplittingSlots, dragSplittingLimit, itemstack1, i);
-                if (itemstack1.getCount() > itemstack1.getMaxStackSize()) {
-                    itemstack1.setCount(itemstack1.getMaxStackSize());
-                }
-                if (itemstack1.getCount() > slot.getItemStackLimit(itemstack1)) {
-                    itemstack1.setCount(slot.getItemStackLimit(itemstack1));
-                }
-                dragSplittingRemnant = dragSplittingRemnant - (itemstack1.getCount() - i);
-            }
-        }
-    }
-
-    private void drawDankNullSlot(final Slot slotIn) {
-        final GuiContainer gui = this;
-        final int i = slotIn.xPos;
-        final int j = slotIn.yPos;
-        ItemStack itemstack = slotIn.getStack();
-        final boolean flag = false;
-        boolean flag1 = slotIn == clickedSlot && draggedStack != null && !isRightMouseClick;
-        final ItemStack itemstack1 = Minecraft.getMinecraft().player.inventory.getItemStack();
-        if (slotIn == clickedSlot && draggedStack != null && isRightMouseClick && !itemstack.isEmpty()) {
-            itemstack = itemstack.copy();
-            itemstack.setCount(itemstack.getCount() / 2);
-        } else if (dragSplitting && dragSplittingSlots.contains(slotIn) && !itemstack1.isEmpty()) {
-            if (dragSplittingSlots.size() == 1) {
-                return;
-            }
-            dragSplittingSlots.remove(slotIn);
-        }
-        zLevel = 100.0F;
-        itemRender.zLevel = 100.0F;
-        if (itemstack.isEmpty()) {
-            final TextureAtlasSprite textureatlassprite = slotIn.getBackgroundSprite();
-            if (textureatlassprite != null) {
-                GlStateManager.disableLighting();
-                GuiUtils.bindTexture(slotIn.getBackgroundLocation());
-                GuiUtils.drawTexturedModalRect(gui, i, j, textureatlassprite, 16, 16);
-                GlStateManager.enableLighting();
-                flag1 = true;
-            }
-        }
-        if (!flag1) {
-            if (flag) {
-                Gui.drawRect(i, j, i + 16, j + 16, -2130706433);
-            }
-            GlStateManager.enableDepth();
-            final ItemStack tempStack = itemstack.copy();
-            tempStack.setCount(1);
-            Minecraft.getMinecraft().getRenderItem().renderItemAndEffectIntoGUI(tempStack, i, j);
-            renderItemOverlayIntoGUI(RenderUtils.getFontRenderer(), itemstack, i, j);
-        }
-        itemRender.zLevel = 0.0F;
-        zLevel = 0.0F;
-    }
-
-    private void renderItemOverlayIntoGUI(final FontRenderer fontRenderer, @Nonnull final ItemStack is, final int par4,
-            final int par5) {
-        if (!is.isEmpty()) {
-            float scaleFactor = 0.5F;
-            float inverseScaleFactor = 1.0F / scaleFactor;
-            int offset = -1;
-            String stackSize = "";
-            final boolean unicodeFlag = fontRenderer.getUnicodeFlag();
-            fontRenderer.setUnicodeFlag(false);
-            if (is.getItem().showDurabilityBar(is)) {
-                final double health = is.getItem().getDurabilityForDisplay(is);
-                final int j = (int) Math.round(13.0D - health * 13.0D);
-                final int i = (int) Math.round(255.0D - health * 255.0D);
-                GlStateManager.disableDepth();
-                GlStateManager.disableTexture2D();
-                final Tessellator tessellator = Tessellator.getInstance();
-                final BufferBuilder vertexbuffer = tessellator.getBuffer();
-                draw(vertexbuffer, par4 + 2, par5 + 13, 13, 2, 0, 0, 0, 255);
-                draw(vertexbuffer, par4 + 2, par5 + 13, 12, 1, (255 - i) / 4, 64, 0, 255);
-                draw(vertexbuffer, par4 + 2, par5 + 13, j, 1, 255 - i, i, 0, 255);
-                GlStateManager.enableTexture2D();
-                GlStateManager.enableDepth();
-            }
-            final int amount = is.getCount();
-            if (amount != 0) {
-                scaleFactor = 0.5F;
-                inverseScaleFactor = 1.0F / scaleFactor;
-                offset = -1;
-                stackSize = getToBeRenderedStackSize(amount);
-            }
-            GlStateManager.disableLighting();
-            GlStateManager.disableAlpha();
-            GlStateManager.disableBlend();
-            GlStateManager.disableDepth();
-            GlStateManager.pushMatrix();
-            GlStateManager.scale(scaleFactor, scaleFactor, scaleFactor);
-            final int X = (int) ((par4 + offset + 16.0F - fontRenderer.getStringWidth(stackSize) * scaleFactor)
-                    * inverseScaleFactor);
-            final int Y = (int) ((par5 + offset + 16.0F - 7.0F * scaleFactor) * inverseScaleFactor);
-            if (amount > 1L) {
-                fontRenderer.drawStringWithShadow(stackSize, X, Y, 16777215);
-            }
-            GlStateManager.popMatrix();
-            GlStateManager.enableDepth();
-            GlStateManager.enableBlend();
-            GlStateManager.enableAlpha();
-            GlStateManager.enableLighting();
-            fontRenderer.setUnicodeFlag(unicodeFlag);
-        }
-    }
-
-    private void draw(final BufferBuilder renderer, final int x, final int y, final int width, final int height,
-            final int red, final int green, final int blue, final int alpha) {
-        renderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
-        renderer.pos(x + 0, y + 0, 0.0D).color(red, green, blue, alpha).endVertex();
-        renderer.pos(x + 0, y + height, 0.0D).color(red, green, blue, alpha).endVertex();
-        renderer.pos(x + width, y + height, 0.0D).color(red, green, blue, alpha).endVertex();
-        renderer.pos(x + width, y + 0, 0.0D).color(red, green, blue, alpha).endVertex();
-        Tessellator.getInstance().draw();
-    }
-
-    private String getToBeRenderedStackSize(final long originalSize) {
-        return ReadableNumberConverter.INSTANCE.toWideReadableForm(originalSize);
     }
 
     @Override
-    public void updateScreen() {
-        if (!Minecraft.getMinecraft().player.isEntityAlive() || Minecraft.getMinecraft().player.isDead) {
-            Minecraft.getMinecraft().player.closeScreen();
+    protected void drawGuiContainerBackgroundLayer(
+            final float partialTicks, final int mouseX, final int mouseY) {
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        this.mc.getTextureManager().bindTexture(this.tier.getGuiBackground());
+        this.drawTexturedModalRect(
+                this.guiLeft, this.guiTop, 0, 0, this.xSize, this.ySize);
+    }
+
+    @Override
+    public void drawScreen(final int mouseX, final int mouseY,
+            final float partialTicks) {
+        this.drawDefaultBackground();
+        final int previewSlot = this.getReorderPreviewSlot(mouseX, mouseY);
+        this.reorderPreviewSlot = previewSlot;
+        try {
+            super.drawScreen(mouseX, mouseY, partialTicks);
+        } finally {
+            this.reorderPreviewSlot = -1;
+        }
+        if (previewSlot >= 0) {
+            this.drawReorderPreview(mouseX, mouseY, previewSlot);
+        } else {
+            this.renderHoveredToolTip(mouseX, mouseY);
         }
     }
 
     @Override
-    protected boolean isPointInRegion(final int rectX, final int rectY, final int rectWidth, final int rectHeight,
-            int pointX, int pointY) {
-        final int i = guiLeft;
-        final int j = guiTop;
-        pointX -= i;
-        pointY -= j;
-        return pointX >= rectX - 1 && pointX < rectX + rectWidth + 1 && pointY >= rectY - 1
-                && pointY < rectY + rectHeight + 1;
+    public boolean isMouseOverSlot(final Slot slot, final int mouseX, final int mouseY) {
+        if (this.reorderPreviewSlot >= 0) {
+            return slot.slotNumber == this.reorderPreviewSlot;
+        }
+        return super.isMouseOverSlot(slot, mouseX, mouseY);
     }
 
-    private boolean isOverDankInventory(final int mouseX, final int mouseY) {
-        final int left = guiLeft + 8;
-        final int top = guiTop + 18;
-        final int width = 186;
-        final int height = 18 + (tier.getNumRows() - 1) * 21;
+    private int getReorderPreviewSlot(final int mouseX, final int mouseY) {
+        if (this.reorderSource < 0) {
+            return -1;
+        }
+        final Slot destination = this.reorderDestination == null
+                ? this.getReorderSlotAtPosition(mouseX, mouseY)
+                : this.reorderDestination;
+        if (destination == null) {
+            return this.reorderSource;
+        }
 
-        return mouseX >= left && mouseX < left + width
-                && mouseY >= top && mouseY < top + height;
+        final DankNullHandler handler = ((SlotDankNull) destination).getItemHandler();
+        int target = destination.getSlotIndex();
+        while (target > this.reorderSource && handler.getSlotItem(target).isEmpty()) {
+            target--;
+        }
+        return target;
     }
 
-    private void requestSort() {
-        if (!mc.player.inventory.getItemStack().isEmpty()
-                || dragSplitting) {
-            return;
-        }
-
-        resetDoubleClick();
-
-        ModNetworking.getInstance().sendToServer(
-                new PacketSort(
-                        inventorySlots.windowId,
-                        Options.defaultSortMode,
-                        Options.autoSort));
-    }
-
-    private boolean matchesSortKey(final int keyCode) {
-        final KeyBinding binding = ModKeyBindings.getSortKeyBind();
-        if (keyCode == Keyboard.KEY_NONE || binding.getKeyCode() != keyCode
-                || !binding.getKeyConflictContext().isActive()) {
-            return false;
-        }
-        if (binding.isActiveAndMatches(keyCode)) {
-            return true;
-        }
-        return binding.getKeyModifier() == KeyModifier.NONE && isShiftKeyDown()
-                && !isCtrlKeyDown() && !isAltKeyDown();
-    }
-
-    @Override
-    protected void keyTyped(final char typedChar, final int keyCode) {
-        final int mouseX = Mouse.getX() * width / mc.displayWidth;
-        final int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
-
-        if (matchesSortKey(keyCode) && isOverDankInventory(mouseX, mouseY)) {
-            requestSort();
-            return;
-        }
-
-        if (keyCode == 1 || mc.gameSettings.keyBindInventory.isActiveAndMatches(keyCode)) {
-            mc.player.closeScreen();
-        }
-        if (hoveredSlot != null && hoveredSlot.getHasStack()) {
-            if (mc.gameSettings.keyBindPickBlock.isActiveAndMatches(keyCode)) {
-                handleMouseClick(hoveredSlot, hoveredSlot.slotNumber, 0, ClickType.CLONE);
-            } else if (mc.gameSettings.keyBindDrop.isActiveAndMatches(keyCode)) {
-                handleMouseClick(hoveredSlot, hoveredSlot.slotNumber,
-                        isCtrlKeyDown() && !(hoveredSlot instanceof SlotDankNull) ? 1 : 0, ClickType.THROW);
-            }
-        }
-    }
-
-    @Override
-    protected void mouseClicked(final int mouseX, final int mouseY, final int mouseButton) {
-        final Slot hovered = getSlotAtPos(mouseX, mouseY);
-        if (matchesSortKey(mouseButton - MOUSE_KEY_OFFSET)
-                && isOverDankInventory(mouseX, mouseY)) {
-            consumedSortMouseButton = mouseButton;
-            requestSort();
-            return;
-        }
-
-        final ItemStack cursor = mc.player.inventory.getItemStack();
-
-        // left mouse button
-        if (mouseButton == 0 && isShiftKeyDown() && !cursor.isEmpty()
-                && hovered instanceof SlotDankNull && hovered.getHasStack()) {
-            final long now = Minecraft.getSystemTime();
-            final boolean doubleClick = hovered.slotNumber == lastBulkClickSlot
-                    && now - lastBulkClickTime < 250L;
-
-            consumeBulkRelease = true;
-            if (doubleClick) {
-                lastBulkClickSlot = -1;
-                BulkExtractionNetworking.requestExtraction(inventorySlots.windowId, hovered.slotNumber);
-            } else {
-                lastBulkClickSlot = hovered.slotNumber;
-                lastBulkClickTime = now;
-
-                handleMouseClick(hovered, hovered.slotNumber, 0, ClickType.QUICK_MOVE);
-            }
-            return;
-        }
-
-        lastBulkClickSlot = -1;
-        super.mouseClicked(mouseX, mouseY, mouseButton);
-    }
-
-    @Override
-    protected void mouseReleased(final int mouseX, final int mouseY, final int state) {
-        if (state == consumedSortMouseButton) {
-            consumedSortMouseButton = -1;
-            return;
-        }
-
-        // left mouse button
-        if (state == 0 && consumeBulkRelease) {
-            consumeBulkRelease = false;
-            return;
-        }
-
-        super.mouseReleased(mouseX, mouseY, state);
-        inventorySlots.detectAndSendChanges();
-    }
-
-    @Override
-    protected void renderToolTip(final ItemStack stack, final int x, final int y) {
+    private void drawReorderPreview(final int mouseX, final int mouseY, final int previewSlot) {
+        final SlotDankNull source = (SlotDankNull) this.inventorySlots.getSlot(this.reorderSource);
+        final DankNullHandler handler = source.getItemHandler();
+        final ItemStack stack = handler.getSlotItem(this.reorderSource);
         if (stack.isEmpty()) {
             return;
         }
-        final List<String> list = Lists.newArrayList(stack.getTooltip(mc.player,
-                mc.gameSettings.advancedItemTooltips ? ITooltipFlag.TooltipFlags.ADVANCED
-                        : ITooltipFlag.TooltipFlags.NORMAL));
-        for (int i = 0; i < list.size(); i++) {
-            list.set(i,
-                    (i == 0 ? stack.getItem().getForgeRarity(stack).getColor() : TextFormatting.GRAY) + list.get(i));
-        }
-        final Slot s = getSlotAtPos(x, y);
-        final IDankNullHandler handler = getDankNullHandler();
-        final boolean showAll = isShiftKeyDown() || Options.alwaysShowTooltips;
-        if (s instanceof SlotDankNull && s.getHasStack()) {
-            final List<String> details = Lists.newArrayList();
-            final int quantity = handler.getFullStackInSlot(s.getSlotIndex()).getCount();
-            if (quantity >= 10000) {
-                details.add(TextFormatting.GRAY + "" + TextFormatting.ITALIC
-                        + I18n.format("dn.count.desc") + ": "
-                        + (tier.isCreative() ? I18n.format("dn.infinite.desc")
-                                : Integer.toString(quantity)));
-            }
-            addDankTooltipSections(details, stack, s, handler, showAll);
-            list.addAll(Math.min(1, list.size()), details);
 
-            if (showAll && Mods.CHISEL.isLoaded() && Chisel.isBlockChiseled(stack)) {
-                final String name = Chisel.getVariantName(stack);
-                for (int i = 1; i < list.size(); i++) {
-                    if (list.get(i).contains(name)) {
-                        list.remove(i);
-                        list.add(1, TextFormatting.RESET + I18n.format("dn.chisel_varient.desc")
-                                + ": " + TextFormatting.GRAY + "" + TextFormatting.ITALIC + name);
-                        break;
+        GlStateManager.disableLighting();
+        GlStateManager.disableDepth();
+        final Slot destination = this.inventorySlots.getSlot(previewSlot);
+        final int x = this.guiLeft + destination.xPos;
+        final int y = this.guiTop + destination.yPos;
+        this.drawSlotBorder(x, y, previewSlot == this.reorderSource ? 0x809398A0 : 0xFFFFDA75);
+
+        RenderHelper.enableGUIStandardItemLighting();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        this.drawDankStack(stack, source.getStack().isEmpty(), mouseX - ITEM_SIZE / 2, mouseY - ITEM_SIZE / 2,
+                200.0F);
+        RenderHelper.enableStandardItemLighting();
+        GlStateManager.enableAlpha();
+    }
+
+    private static int getReorderedSlotIndex(final int slot, final int source, final int destination) {
+        if (source < 0 || destination < 0) {
+            return slot;
+        }
+        if (slot == source) {
+            return destination;
+        }
+        if (slot > source && slot <= destination) {
+            return slot - 1;
+        }
+        if (slot < source && slot >= destination) {
+            return slot + 1;
+        }
+        return slot;
+    }
+
+    @Override
+    public void drawSlot(final Slot slot) {
+        if (!(slot instanceof SlotDankNull)) {
+            super.drawSlot(slot);
+            return;
+        }
+        // Reverse the mapping to find which stack to draw at this position.
+        final int stackIndex = getReorderedSlotIndex(slot.getSlotIndex(), this.reorderPreviewSlot, this.reorderSource);
+        if (stackIndex == this.reorderSource) {
+            return;
+        }
+
+        final DankNullHandler handler = ((SlotDankNull) slot).getItemHandler();
+        ItemStack stack = handler.getStackInSlot(stackIndex);
+        if (slot == this.clickedSlot && !this.draggedStack.isEmpty()) {
+            if (!this.isRightMouseClick) {
+                return;
+            }
+            stack = stack.copy();
+            stack.setCount(stack.getCount() / 2);
+        }
+
+        final boolean ghost = stack.isEmpty();
+        if (ghost) {
+            stack = handler.getGhostStack(stackIndex);
+            if (stack.isEmpty()) {
+                return;
+            }
+        }
+
+        this.drawDankStack(stack, ghost, slot.xPos, slot.yPos, 100.0F);
+    }
+
+    private void drawDankStack(final ItemStack stack, final boolean ghost, final int x, final int y,
+            final float zLevel) {
+        this.itemRender.zLevel = zLevel;
+        GlStateManager.enableDepth();
+        if (ghost) {
+            this.drawGhostIcon(stack, x, y);
+        } else {
+            this.itemRender.renderItemAndEffectIntoGUI(this.mc.player, stack, x, y);
+            // prevent vanilla quantity rendering
+            this.itemRender.renderItemOverlayIntoGUI(this.fontRenderer, stack, x, y, "");
+            StackCountRenderer.drawStackCount(this.fontRenderer, stack.getCount(), x, y);
+        }
+        this.itemRender.zLevel = 0.0F;
+    }
+
+    private void drawGhostIcon(final ItemStack stack, final int x, final int y) {
+        if (!OpenGlHelper.isFramebufferEnabled()) {
+            this.itemRender.renderItemAndEffectIntoGUI(this.mc.player, stack, x, y);
+            StackCountRenderer.drawStackCount(this.fontRenderer, 0, x, y);
+            return;
+        }
+
+        final int previousFramebuffer = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
+        GL11.glPushAttrib(GL11.GL_VIEWPORT_BIT | GL11.GL_SCISSOR_BIT);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        try {
+            if (this.ghostIcon == null) {
+                this.ghostIcon = new Framebuffer(this.ghostIconSize, this.ghostIconSize, true);
+                this.ghostIcon.setFramebufferColor(0.0F, 0.0F, 0.0F, 0.0F);
+            } else if (this.ghostIcon.framebufferWidth != this.ghostIconSize) {
+                this.ghostIcon.createBindFramebuffer(this.ghostIconSize, this.ghostIconSize);
+            }
+
+            this.ghostIcon.framebufferClear();
+            this.ghostIcon.bindFramebuffer(false);
+
+            GlStateManager.matrixMode(GL11.GL_PROJECTION);
+            GlStateManager.pushMatrix();
+            GlStateManager.loadIdentity();
+            GlStateManager.ortho(0, ITEM_SIZE, ITEM_SIZE, 0, -1000, 1000);
+            GlStateManager.matrixMode(GL11.GL_MODELVIEW);
+            GlStateManager.pushMatrix();
+            GlStateManager.loadIdentity();
+            try {
+                this.itemRender.renderItemAndEffectIntoGUI(this.mc.player, stack, 0, 0);
+            } finally {
+                GlStateManager.popMatrix();
+                GlStateManager.matrixMode(GL11.GL_PROJECTION);
+                GlStateManager.popMatrix();
+                GlStateManager.matrixMode(GL11.GL_MODELVIEW);
+            }
+        } finally {
+            OpenGlHelper.glBindFramebuffer(OpenGlHelper.GL_FRAMEBUFFER, previousFramebuffer);
+            GL11.glPopAttrib();
+        }
+
+        this.drawGhostTexture(x, y);
+    }
+
+    private void drawGhostTexture(final int x, final int y) {
+        final int previousTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+        this.ghostIcon.bindFramebufferTexture();
+        GlStateManager.enableAlpha();
+        GL11.glPushAttrib(GL11.GL_TEXTURE_BIT);
+        try {
+            // Blend the icon's RGB toward gray while preserving its texture alpha.
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL13.GL_COMBINE);
+            GL11.glTexEnv(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_COLOR, GHOST_BLEND);
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_COMBINE_RGB, GL13.GL_INTERPOLATE);
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE0_RGB, GL11.GL_TEXTURE);
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE1_RGB, GL13.GL_CONSTANT);
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE2_RGB, GL13.GL_CONSTANT);
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_OPERAND0_RGB, GL11.GL_SRC_COLOR);
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_OPERAND1_RGB, GL11.GL_SRC_COLOR);
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_OPERAND2_RGB, GL11.GL_SRC_ALPHA);
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_RGB_SCALE, 1);
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_COMBINE_ALPHA, GL11.GL_REPLACE);
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE0_ALPHA, GL11.GL_TEXTURE);
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_OPERAND0_ALPHA, GL11.GL_SRC_ALPHA);
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_ALPHA_SCALE, 1);
+
+            final float z = this.itemRender.zLevel + 150.0F;
+            final Tessellator tessellator = Tessellator.getInstance();
+            final BufferBuilder buffer = tessellator.getBuffer();
+            buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
+            buffer.pos(x, y + ITEM_SIZE, z).tex(0, 0).endVertex();
+            buffer.pos(x + ITEM_SIZE, y + ITEM_SIZE, z).tex(1, 0).endVertex();
+            buffer.pos(x + ITEM_SIZE, y, z).tex(1, 1).endVertex();
+            buffer.pos(x, y, z).tex(0, 1).endVertex();
+            tessellator.draw();
+        } finally {
+            GL11.glPopAttrib();
+            GlStateManager.bindTexture(previousTexture);
+            GlStateManager.disableAlpha();
+        }
+    }
+
+    @Override
+    protected void renderHoveredToolTip(final int mouseX, final int mouseY) {
+        final Slot slot = this.getSlotUnderMouse();
+        if (slot instanceof SlotDankNull && this.mc.player.inventory.getItemStack().isEmpty()) {
+            final ItemStack ghost = ((SlotDankNull) slot).getItemHandler().getGhostStack(slot.getSlotIndex());
+            if (!ghost.isEmpty()) {
+                this.renderToolTip(ghost, mouseX, mouseY);
+                return;
+            }
+        }
+
+        super.renderHoveredToolTip(mouseX, mouseY);
+    }
+
+    // default click to slot 0 if the cursor is in the dank inventory
+    // used for clicking to insert an item but the cursor is between slots
+    @Override
+    public Slot getSlotAtPosition(final int mouseX, final int mouseY) {
+        final Slot slot = super.getSlotAtPosition(mouseX, mouseY);
+        if (slot != null || this.mc.player.inventory.getItemStack().isEmpty()) {
+            return slot;
+        }
+
+        return this.isInDankArea(mouseX, mouseY) ? this.inventorySlots.getSlot(0) : null;
+    }
+
+    public boolean isMouseInDankArea() {
+        final int mouseX = Mouse.getX() * this.width / this.mc.displayWidth;
+        final int mouseY = this.height - Mouse.getY() * this.height / this.mc.displayHeight - 1;
+        return this.isInDankArea(mouseX, mouseY);
+    }
+
+    private boolean isInDankArea(final int mouseX, final int mouseY) {
+        final Slot first = this.inventorySlots.getSlot(0);
+        final Slot last = this.inventorySlots.getSlot(this.tier.getNumSlots() - 1);
+        return this.isPointInRegion(first.xPos, first.yPos, last.xPos - first.xPos + ITEM_SIZE,
+                last.yPos - first.yPos + ITEM_SIZE, mouseX, mouseY);
+    }
+
+    @Nullable
+    private Slot getReorderSlotAtPosition(final int mouseX, final int mouseY) {
+        final Slot hovered = super.getSlotAtPosition(mouseX, mouseY);
+        if (hovered != null) {
+            return hovered instanceof SlotDankNull ? hovered : null;
+        }
+
+        if (!this.isInDankArea(mouseX, mouseY)) {
+            return null;
+        }
+
+        final Slot first = this.inventorySlots.getSlot(0);
+        final Slot last = this.inventorySlots.getSlot(this.tier.getNumSlots() - 1);
+        final int spacing = this.inventorySlots.getSlot(1).xPos - first.xPos;
+        final int columns = (last.xPos - first.xPos) / spacing + 1;
+        final int x = mouseX - this.guiLeft - first.xPos;
+        final int y = mouseY - this.guiTop - first.yPos;
+        final int column = x / spacing;
+        int row = y / spacing;
+
+        // In a gap, use the adjacent slot on the source side of the gap.
+        if (y % spacing >= ITEM_SIZE && row < this.reorderSource / columns) {
+            row++;
+        }
+        final int slot = row * columns + column;
+        final boolean betweenColumns = x % spacing >= ITEM_SIZE && column < columns - 1;
+        return this.inventorySlots.getSlot(betweenColumns && slot < this.reorderSource ? slot + 1 : slot);
+    }
+
+    private void sendDankAction(final PacketDankAction packet) {
+        PacketHandler.sendToServer(packet);
+        this.mc.getSoundHandler().playSound(
+                PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+    }
+
+    private boolean handleSortShortcut(final int keyCode, final boolean repeated) {
+        if (!KeyBindings.SORT.isActiveAndMatches(keyCode)
+                || !this.mc.player.inventory.getItemStack().isEmpty()) {
+            return false;
+        }
+
+        if (!repeated && !KeyBindings.isSelectionHeld() && !KeyBindings.isExtractionHeld()
+                && !KeyBindings.isPlacementHeld() && !KeyBindings.isOreDictHeld()) {
+            final Action action = KeyBindings.isSorttActionHeld() ? Action.TOGGLE_AUTO_SORT : Action.SORT;
+            this.sendDankAction(new PacketDankAction(this.inventorySlots.windowId, action));
+        }
+        return true;
+    }
+
+    private void updateAutoSortPause() {
+        final boolean paused = isShiftKeyDown() || this.inventoryMoveHeld
+                || Minecraft.getSystemTime() < this.wheelAutoSortResumeTime;
+        if (this.autoSortPaused != paused) {
+            this.autoSortPaused = paused;
+            PacketHandler.sendToServer(PacketDankAction.setAutoSortPaused(this.inventorySlots.windowId, paused));
+        }
+    }
+
+    public void setInventoryMoveHeld(final boolean held) {
+        this.inventoryMoveHeld = held;
+        this.updateAutoSortPause();
+    }
+
+    public boolean canUseInventoryMove(final Slot slot, final int keyCode) {
+        if (this.isReordering()
+                || !this.mc.player.inventory.getItemStack().isEmpty()
+                || KeyBindings.SORT.isActiveAndMatches(keyCode)) {
+            return false;
+        }
+
+        return keyCode >= 0 || !this.handleDankActionClick(slot, keyCode + 100, true);
+    }
+
+    public boolean isReordering() {
+        return this.reorderSource >= 0 || this.reorderDestination != null;
+    }
+
+    @Override
+    public void handleKeyboardInput() throws IOException {
+        this.updateAutoSortPause();
+        super.handleKeyboardInput();
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        this.updateAutoSortPause();
+        super.handleMouseInput();
+    }
+
+    @Nullable
+    public Slot getWheelSlot() {
+        final int mouseX = Mouse.getEventX() * this.width / this.mc.displayWidth;
+        final int mouseY = this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1;
+        return super.getSlotAtPosition(mouseX, mouseY);
+    }
+
+    public void updateWheelAutoSortPause(final boolean overDankSlot) {
+        this.wheelAutoSortResumeTime = overDankSlot
+                ? Minecraft.getSystemTime() + Config.Integration.MouseTweaks.mouseTweaksAutoSortDelayMillis
+                : 0;
+        this.updateAutoSortPause();
+    }
+
+    @Override
+    protected void keyTyped(final char typedChar, final int keyCode) throws IOException {
+        if (!this.handleSortShortcut(keyCode, Keyboard.isRepeatEvent())) {
+            super.keyTyped(typedChar, keyCode);
+        }
+    }
+
+    @Override
+    protected void mouseClicked(final int mouseX, final int mouseY, final int mouseButton) throws IOException {
+        if (this.reorderDestination != null || (this.reorderSource >= 0 && mouseButton == MOUSE_RIGHT_CLICK)
+                || this.handleSortShortcut(mouseButton - 100, false)
+                || this.handleDankActionClick(super.getSlotAtPosition(mouseX, mouseY), mouseButton, false)) {
+            this.consumedMouseButtons.add(mouseButton);
+            this.doubleClick = false;
+            return;
+        }
+
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    private boolean handleDankActionClick(final Slot slot, final int mouseButton, final boolean simulate) {
+        final boolean leftClick = mouseButton == MOUSE_LEFT_CLICK;
+        if (!(slot instanceof SlotDankNull) || (!leftClick && mouseButton != MOUSE_RIGHT_CLICK)
+                || !this.mc.player.inventory.getItemStack().isEmpty()) {
+            return false;
+        }
+
+        final boolean sortMode = KeyBindings.isSorttActionHeld();
+        final boolean selection = KeyBindings.isSelectionHeld();
+        final boolean extraction = KeyBindings.isExtractionHeld();
+        final boolean placement = KeyBindings.isPlacementHeld();
+        final boolean oreDict = KeyBindings.isOreDictHeld();
+        final DankNullHandler handler = ((SlotDankNull) slot).getItemHandler();
+        final boolean reorder = leftClick && handler.getSortMode() == SortMode.MANUAL
+                && KeyBindings.isReorderHeld();
+        final boolean deleteSlot = leftClick && handler.tier.isCreative() && KeyBindings.isDeleteSlotHeld();
+        final int actions = (sortMode ? 1 : 0) + (selection ? 1 : 0) + (extraction ? 1 : 0)
+                + (placement ? 1 : 0) + (oreDict ? 1 : 0) + (reorder ? 1 : 0) + (deleteSlot ? 1 : 0);
+        if (actions != 1) {
+            return actions > 1;
+        }
+
+        final int slotIndex = slot.getSlotIndex();
+        final ItemStack slotItem = handler.getSlotItem(slotIndex);
+        if (!sortMode && (slotItem.isEmpty() || selection && !leftClick
+                || deleteSlot && handler.getStackInSlot(slotIndex).isEmpty())) {
+            return false;
+        }
+        if (simulate) {
+            return true;
+        }
+        if (reorder) {
+            this.reorderSource = slotIndex;
+            return true;
+        }
+
+        if ((selection && handler.getSelected() == slotIndex)
+                || (placement && !DankNullHandler.supportsPlacement(slotItem))
+                || (oreDict && (!leftClick || Config.Client.getOreDict().getNames(slotItem).isEmpty()))) {
+            return true;
+        }
+
+        final Action action = sortMode ? Action.CYCLE_SORT_MODE
+                : deleteSlot ? Action.DELETE_CREATIVE_SLOT
+                        : selection ? Action.SELECT_SLOT
+                                : extraction ? Action.CYCLE_EXTRACTION_MODE
+                                        : oreDict ? Action.TOGGLE_ORE_DICT : Action.CYCLE_PLACEMENT_MODE;
+        this.sendDankAction(new PacketDankAction(this.inventorySlots.windowId, action, slotIndex, leftClick));
+        return true;
+    }
+
+    @Override
+    public void mouseReleased(final int mouseX, final int mouseY, final int mouseButton) {
+        if (this.consumedMouseButtons.remove(mouseButton)
+                || (this.reorderSource >= 0 && mouseButton == MOUSE_RIGHT_CLICK)) {
+            if (mouseButton == MOUSE_LEFT_CLICK && this.reorderSource >= 0 && this.reorderDestination == null) {
+                final Slot destination = this.getReorderSlotAtPosition(mouseX, mouseY);
+                if (destination != null && destination.getSlotIndex() != this.reorderSource) {
+                    this.reorderDestination = destination;
+                    this.sendDankAction(PacketDankAction.moveManualSlot(
+                            this.inventorySlots.windowId, this.reorderSource, destination.getSlotIndex()));
+                } else {
+                    this.reorderSource = -1;
+                }
+            }
+            return;
+        }
+
+        final Slot slot = this.getSlotUnderMouse();
+
+        if (mouseButton == MOUSE_LEFT_CLICK && this.doubleClick && isShiftKeyDown()
+                && !this.mc.player.inventory.getItemStack().isEmpty() && slot instanceof SlotDankNull
+                && slot.getHasStack()) {
+            this.doubleClick = false;
+            this.dragSplitting = false;
+            this.dragSplittingSlots.clear();
+            this.ignoreMouseUp = false;
+
+            PacketHandler.sendToServer(new PacketDankAction(
+                    this.inventorySlots.windowId, Action.QUICK_MOVE_MATCHING, slot.getSlotIndex(), false));
+            return;
+        }
+
+        super.mouseReleased(mouseX, mouseY, mouseButton);
+    }
+
+    public void finishManualMove() {
+        if (this.reorderDestination != null) {
+            this.reorderSource = -1;
+            this.reorderDestination = null;
+        }
+    }
+
+    // #region ToolTips
+    private static final String UNBOUND_LOCALE_KEY = "tooltip.dankVoid.value.unbound";
+
+    // TODO: Refactor this. Kinda weird, had that issue with tooltipIndex++ not
+    // working with the selection stuff (or maybe sort?) etc
+    @Override
+    protected void renderToolTip(final ItemStack stack, final int mouseX, final int mouseY) {
+        if (stack.isEmpty()) {
+            return;
+        }
+
+        final Slot slot = this.getSlotUnderMouse();
+        if (!(slot instanceof SlotDankNull)) {
+            super.renderToolTip(stack, mouseX, mouseY);
+            return;
+        }
+
+        int tooltipIndex = 1;
+        final List<String> tooltip = this.getItemToolTip(stack);
+        final boolean legacy = Config.Legacy.toolTips;
+
+        final TextFormatting tierColor = this.tier.getColor();
+        final TextFormatting configuredHeaderColor = Config.ToolTips.Formatting.headerColor;
+        final TextFormatting configuredHintColor = Config.ToolTips.Formatting.hintColor;
+        final TextFormatting configuredValueColor = Config.ToolTips.Formatting.valueColor;
+        final TextFormatting headerColor = configuredHeaderColor == null ? tierColor : configuredHeaderColor;
+        final TextFormatting hintColor = configuredHintColor == null ? tierColor : configuredHintColor;
+        final TextFormatting valColor = configuredValueColor == null ? tierColor : configuredValueColor;
+
+        if (Loader.isModLoaded("chisel")) {
+            final String variant = Chisel.getVariantName(stack);
+            for (int i = tooltipIndex; !variant.isEmpty() && i < tooltip.size(); i++) {
+                if (variant.equals(TextFormatting.getTextWithoutFormattingCodes(tooltip.get(i)))) {
+                    tooltip.remove(i);
+                    if (legacy) {
+                        tooltip.add(tooltipIndex++, I18n.format("tooltip.dankVoid.misc.chisel.variant",
+                                TextFormatting.GRAY.toString() + TextFormatting.ITALIC + variant));
+                    } else {
+                        final String value = DankNullToolTip.formatHintValue(variant, valColor, hintColor);
+                        tooltip.add(tooltipIndex++, DankNullToolTip.formatHintText(
+                                I18n.format("tooltip.dankVoid.misc.chisel.variant", value), hintColor));
                     }
+                    break;
                 }
             }
         }
 
-        net.minecraftforge.fml.client.config.GuiUtils.preItemToolTip(stack);
-        GuiUtils.drawToolTipWithBorderColor(this, list, x, y, tier.getHexColor(true), tier.getHexColor(false));
-        if (isShiftKeyDown() && Mods.THAUMCRAFT.isLoaded() && s != null && s.getHasStack()) {
-            int i = 0;
-            for (final String str : list) {
-                final int j = RenderUtils.getFontRenderer().getStringWidth(str);
-                if (j > i) {
-                    i = j;
-                }
-            }
-            int l1 = x + 12;
-            int i2 = y - 12;
-            int k = 8;
-            if (list.size() > 1) {
-                k += 2 + (list.size() - 1) * 10;
-            }
-            if (l1 + i > width) {
-                l1 -= 28 + i;
-            }
-            if (i2 + k + 8 > height) {
-                i2 = height - k - 8;
-            }
-            Thaumcraft.renderAspectsOnTooltip(this, list, stack, l1 - 12, i2 + 12);
-        }
-        net.minecraftforge.fml.client.config.GuiUtils.postItemToolTip();
-    }
-
-    private void addDankTooltipSections(final List<String> details, final ItemStack stack,
-            final Slot slot, final IDankNullHandler handler, final boolean showAll) {
-        if (showAll) {
-            details.add(I18n.format("dankVoid.autoSort.desc") + ": "
-                    + I18n.format(Options.autoSort ? "dankVoid.autoSort.on" : "dankVoid.autoSort.off"));
-            details.add(I18n.format("dankVoid.sortMode.desc") + ": "
-                    + I18n.format(handler.getSortMode().getTranslationKey()));
-            details.add(
-                    TextFormatting.GRAY + "" + TextFormatting.ITALIC + "  "
-                            + Options.formatDisplayName(I18n.format("key.sort.desc"))
-                            + ": " + ModKeyBindings.getSortKeyBind().getDisplayName());
-        }
-
-        if (showAll || isCtrlKeyDown()) {
-            final ItemExtractionMode mode = handler.getExtractionMode(stack);
-            if (mode != null) {
-                details.add(I18n.format("dn.extract_mode.desc") + ": " + mode.getTooltip());
-                details.add(tooltipHint("dn.ctrl_click_change.desc"));
+        final int count = stack.getCount();
+        final boolean ghost = !slot.getHasStack();
+        if (!ghost) {
+            if (legacy && count >= 10000) {
+                final String value = this.tier.isCreative()
+                        ? I18n.format("tooltip.dankVoid.value.infinite")
+                        : Integer.toString(count);
+                tooltip.add(1, TextFormatting.GRAY.toString() + TextFormatting.ITALIC
+                        + I18n.format("tooltip.dankVoid.misc.count", value));
+                tooltipIndex++;
+            } else if (!legacy && count >= Config.ToolTips.Visibility.Count.threshold
+                    && DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.Count.visibility)) {
+                tooltip.add(tooltipIndex++, DankNullToolTip.formatCount(count, tierColor));
             }
         }
 
-        final Block block = Block.getBlockFromItem(stack.getItem());
-        if (block != null && block != Blocks.AIR
-                && (showAll || Keyboard.isKeyDown(Keyboard.KEY_P))) {
-            final ItemPlacementMode mode = handler.getPlacementMode(stack);
-            if (mode != null) {
-                details.add(I18n.format("dn.placement_mode.desc") + ": " + mode.getTooltip()
-                        .replace(I18n.format("dn.extract.desc").toLowerCase(Locale.ENGLISH),
-                                I18n.format("dn.place.desc").toLowerCase(Locale.ENGLISH))
-                        .replace(I18n.format("dn.extract.desc"), I18n.format("dn.place.desc")));
-                details.add(tooltipHint("dn.p_click_toggle.desc"));
+        if (ghost) {
+            final TextFormatting nameColor = Config.ToolTips.Formatting.Ghost.nameColor;
+            final String name = TextFormatting.getTextWithoutFormattingCodes(tooltip.get(0));
+            tooltip.set(0, (nameColor == null ? tierColor : nameColor) + Config.ToolTips.Formatting.Ghost.nameStyle
+                    + name);
+
+            if (DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.Ghost.delete)) {
+                final TextFormatting color = Config.ToolTips.Formatting.Ghost.deleteColor;
+                tooltip.add(tooltipIndex++, (color == null ? tierColor : color)
+                        + Config.ToolTips.Formatting.Ghost.deleteStyle
+                        + I18n.format("tooltip.dankVoid.misc.ghost.delete"));
             }
+        } else if (this.tier.isCreative()
+                && DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.Misc.deleteCreativeSlot,
+                        KeyBindings.isDeleteSlotHeld())) {
+            final KeyBinding binding = KeyBindings.DELETE_SLOT;
+            final String shortcut = isBound(binding)
+                    ? I18n.format("tooltip.dankVoid.hint.changeMode.plusClick", binding.getDisplayName())
+                    : I18n.format(UNBOUND_LOCALE_KEY);
+            final String key = "tooltip.dankVoid.hint.deleteCreativeSlot";
+            tooltip.add(tooltipIndex++, legacy ? getLegacyHint(key, shortcut)
+                    : DankNullToolTip.formatHintText(I18n.format(key,
+                            DankNullToolTip.formatHintValue(shortcut, valColor, hintColor)), hintColor));
         }
 
-        if (showAll || isAltKeyDown()) {
-            details.add(handler.getSelected() == slot.getSlotIndex()
-                    ? TextFormatting.GREEN + I18n.format("dn.selected.desc")
-                    : tooltipHint("dn.alt_click_set.desc"));
-        }
+        final SlotDankNull dankSlot = (SlotDankNull) slot;
+        final List<String> oreNames = Config.Client.getOreDict().getNames(stack);
+        final List<String> oreDictTips = this.getOreDictToolTips(oreNames,
+                dankSlot.getItemHandler().isOreDictEnabled(stack), headerColor, hintColor, valColor);
+        final String oreDictKeybind = getOreDictKeybindToolTip(oreNames, hintColor, valColor);
+        tooltip.addAll(tooltipIndex, legacy ? this.getLegacyToolTips(stack, dankSlot, oreDictTips, oreDictKeybind)
+                : this.getDetailedToolTips(stack, dankSlot, headerColor, hintColor, valColor, oreDictTips,
+                        oreDictKeybind));
 
-        final boolean oreAllowed = (ModConfig.isOreDictBlacklistEnabled()
-                && !ModConfig.isItemOreDictBlacklisted(stack))
-                || (ModConfig.isOreDictWhitelistEnabled() && ModConfig.isItemOreDictWhitelisted(stack))
-                || (!ModConfig.isOreDictBlacklistEnabled() && !ModConfig.isOreDictWhitelistEnabled());
-        if (oreAllowed && OreDictionary.getOreIDs(stack).length > 0
-                && (showAll || Keyboard.isKeyDown(Keyboard.KEY_O))) {
-            details.add(I18n.format("dn.ore_dictionary.desc") + ": "
-                    + I18n.format(handler.isOre(stack) ? "dn.enabled.desc" : "dn.disabled.desc"));
-            if (isShiftKeyDown() || Keyboard.isKeyDown(Keyboard.KEY_O)) {
-                final List<String> oreNames = DankNullHandler.getOreNames(stack);
-                if (!oreNames.isEmpty()) {
-                    details.add("" + TextFormatting.YELLOW + TextFormatting.UNDERLINE + TextFormatting.BOLD
-                            + " Enabled OreDict Conversions: ");
-                    for (final String name : oreNames) {
-                        details.add(TextFormatting.GRAY + "" + TextFormatting.ITALIC + "   - " + name);
-                    }
-                }
-            }
-            details.add(tooltipHint("dn.o_click_toggle.desc"));
+        final FontRenderer font = stack.getItem().getFontRenderer(stack);
+        this.dankTooltipStack = stack;
+        try {
+            GuiUtils.drawHoveringText(stack, tooltip, mouseX, mouseY, this.width, this.height, -1,
+                    font == null ? this.fontRenderer : font);
+        } finally {
+            this.dankTooltipStack = ItemStack.EMPTY;
         }
     }
 
-    private static String tooltipHint(final String key) {
-        return TextFormatting.GRAY + "" + TextFormatting.ITALIC + "  " + I18n.format(key);
+    void applyTierTooltipBorder(final RenderTooltipEvent.Color event) {
+        if (!this.dankTooltipStack.isEmpty() && event.getStack() == this.dankTooltipStack) {
+            event.setBorderStart(this.tier.getHexColor(true));
+            event.setBorderEnd(this.tier.getHexColor(false));
+        }
     }
+
+    private List<String> getLegacyToolTips(final ItemStack stack, final SlotDankNull slot,
+            final List<String> oreDictTips, @Nullable final String oreDictKeybind) {
+        final DankNullHandler handler = slot.getItemHandler();
+        final boolean placeable = DankNullHandler.supportsPlacement(stack);
+        final KeyBinding sortAction = KeyBindings.SORT_ACTION;
+        final List<String> tips = new ArrayList<>();
+        if (placeable) {
+            tips.add(DankNullToolTip.getLegacyModeText("tooltip.dankVoid.legacy.placement",
+                    handler.getPlacementMode(stack)));
+        }
+        tips.addAll(oreDictTips);
+        tips.add(DankNullToolTip.getLegacyModeText("tooltip.dankVoid.legacy.extraction",
+                handler.getExtractionMode(stack)));
+        tips.add(I18n.format("tooltip.dankVoid.legacy.autoSort", getToggleState(handler.getAutoSort())));
+        tips.add(I18n.format("tooltip.dankVoid.header.sortMode",
+                I18n.format(handler.getSortMode().getTranslationKey())));
+        if (oreDictKeybind != null) {
+            tips.add(oreDictKeybind);
+        }
+        if (placeable) {
+            tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.placement", KeyBindings.PLACEMENT));
+        }
+        if (handler.getSelected() != slot.getSlotIndex()) {
+            tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.select", KeyBindings.SELECTION));
+        }
+        tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.extraction", KeyBindings.EXTRACTION));
+        if (handler.getSortMode() == SortMode.MANUAL) {
+            tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.reorder",
+                    getReorderShortcut("tooltip.dankVoid.legacy.hint.plusKeys")));
+        }
+        tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.sortMode", sortAction));
+        tips.add(getLegacyHint("tooltip.dankVoid.legacy.hint.autoSort",
+                getAutoSortShortcut(sortAction, KeyBindings.SORT, "tooltip.dankVoid.legacy.hint.plusKeys")));
+        return tips;
+    }
+
+    private static String getLegacyHint(final String key, final KeyBinding binding) {
+        final String shortcut = isBound(binding)
+                ? I18n.format("tooltip.dankVoid.legacy.hint.plusClick", binding.getDisplayName())
+                : I18n.format(UNBOUND_LOCALE_KEY);
+        return getLegacyHint(key, shortcut);
+    }
+
+    private static String getLegacyHint(final String key, final String shortcut) {
+        return TextFormatting.GRAY.toString() + TextFormatting.ITALIC + "  " + I18n.format(key, shortcut);
+    }
+
+    private List<String> getDetailedToolTips(final ItemStack stack, final SlotDankNull slot,
+            final TextFormatting headerColor, final TextFormatting hintColor, final TextFormatting varColor,
+            final List<String> oreDictTips, @Nullable final String oreDictKeybind) {
+        final DankNullHandler handler = slot.getItemHandler();
+        final List<String> tips = new ArrayList<>();
+        tips.addAll(this.getSortToolTips(headerColor, hintColor, varColor));
+        tips.addAll(this.getExtractionToolTips(handler.getExtractionMode(stack), headerColor, hintColor, varColor));
+        if (DankNullHandler.supportsPlacement(stack)) {
+            tips.addAll(this.getPlacementToolTips(handler.getPlacementMode(stack), headerColor, hintColor, varColor));
+        }
+        tips.addAll(oreDictTips);
+        if (oreDictKeybind != null) {
+            tips.add(oreDictKeybind);
+        }
+        tips.addAll(this.getSelectionToolTips(handler.getSelected() == slot.getSlotIndex(), headerColor, hintColor,
+                varColor));
+        return tips;
+    }
+
+    private static boolean isBound(final KeyBinding binding) {
+        return binding.getKeyCode() != Keyboard.KEY_NONE;
+    }
+
+    private static String getClickShortcut(final KeyBinding binding) {
+        return isBound(binding)
+                ? I18n.format("tooltip.dankVoid.hint.changeMode.plusClick", binding.getDisplayName())
+                : I18n.format(UNBOUND_LOCALE_KEY);
+    }
+
+    private static String getToggleState(final boolean enabled) {
+        return I18n.format(enabled ? "tooltip.dankVoid.value.enabled" : "tooltip.dankVoid.value.disabled");
+    }
+
+    private static String getAutoSortShortcut(final KeyBinding sortAction, final KeyBinding sort,
+            final String shortcutKey) {
+        return isBound(sortAction) && isBound(sort)
+                ? I18n.format(shortcutKey, sortAction.getDisplayName(), sort.getDisplayName())
+                : I18n.format(UNBOUND_LOCALE_KEY);
+    }
+
+    private static String getReorderShortcut(final String shortcutKey) {
+        final KeyBinding reorder = KeyBindings.REORDER;
+        return isBound(reorder)
+                ? I18n.format(shortcutKey, reorder.getDisplayName(), I18n.format("tooltip.dankVoid.value.drag"))
+                : I18n.format(UNBOUND_LOCALE_KEY);
+    }
+
+    private List<String> getModeToolTips(final String headerKey, final String hintKey,
+            final String headerVisibility, final String hintVisibility,
+            final ItemMode mode, final KeyBinding binding, final boolean sectionKeyHeld,
+            final TextFormatting headerColor, final TextFormatting hintColor, final TextFormatting varColor) {
+        final List<String> tips = new ArrayList<>();
+        if (DankNullToolTip.displayToolTip(headerVisibility, sectionKeyHeld)) {
+            final String amountText;
+            if (mode == ItemMode.ALL) {
+                amountText = I18n.format("tooltip.dankVoid.mode.all");
+            } else if (mode == ItemMode.NONE) {
+                amountText = I18n.format("tooltip.dankVoid.mode.none");
+            } else {
+                amountText = I18n.format("tooltip.dankVoid.mode.partial", mode.getKeepCount());
+            }
+            tips.add(DankNullToolTip.formatHeader(I18n.format(headerKey, amountText), headerColor));
+        }
+        if (DankNullToolTip.displayToolTip(hintVisibility, sectionKeyHeld)) {
+            final String action = DankNullToolTip.formatHintValue(
+                    getClickShortcut(binding), varColor, hintColor);
+            tips.add(DankNullToolTip.formatHint(
+                    I18n.format(hintKey, action), hintColor));
+        }
+        return tips;
+    }
+
+    private List<String> getExtractionToolTips(final ItemMode mode, final TextFormatting headerColor,
+            final TextFormatting hintColor, final TextFormatting varColor) {
+        return this.getModeToolTips("tooltip.dankVoid.header.extract", "tooltip.dankVoid.hint.changeMode.extraction",
+                Config.ToolTips.Visibility.Extraction.header, Config.ToolTips.Visibility.Extraction.changeMode,
+                mode, KeyBindings.EXTRACTION, KeyBindings.isExtractionHeld(),
+                headerColor, hintColor, varColor);
+    }
+
+    private List<String> getPlacementToolTips(final ItemMode mode, final TextFormatting headerColor,
+            final TextFormatting hintColor, final TextFormatting varColor) {
+        return this.getModeToolTips("tooltip.dankVoid.header.place", "tooltip.dankVoid.hint.changeMode.placement",
+                Config.ToolTips.Visibility.Placement.header, Config.ToolTips.Visibility.Placement.changeMode,
+                mode, KeyBindings.PLACEMENT, KeyBindings.isPlacementHeld(),
+                headerColor, hintColor, varColor);
+    }
+
+    private List<String> getSortToolTips(final TextFormatting headerColor,
+            final TextFormatting hintColor, final TextFormatting varColor) {
+
+        final ContainerDankNull container = (ContainerDankNull) this.inventorySlots;
+        final DankNullHandler handler = container.getHandler();
+
+        final SortMode mode = handler.getSortMode();
+        final String sortMode = I18n.format(mode.getTranslationKey());
+        final boolean autoSort = handler.getAutoSort();
+        final boolean sectionKeyHeld = KeyBindings.isSorttActionHeld()
+                || (mode == SortMode.MANUAL && KeyBindings.isReorderHeld());
+        final KeyBinding sort = KeyBindings.SORT;
+        final KeyBinding sortAction = KeyBindings.SORT_ACTION;
+        final boolean sortBound = isBound(sort);
+
+        final List<String> tips = new ArrayList<>();
+        if (DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.Sort.header, sectionKeyHeld)) {
+            tips.add(DankNullToolTip.formatHeader(
+                    I18n.format("tooltip.dankVoid.header.sortMode", sortMode),
+                    headerColor));
+        }
+
+        if (mode == SortMode.MANUAL
+                && DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.Sort.reorder, sectionKeyHeld)) {
+            final String shortcut = getReorderShortcut("tooltip.dankVoid.hint.changeMode.plusKeys");
+            final String reorder = DankNullToolTip.formatHintValue(shortcut, varColor, hintColor);
+            tips.add(DankNullToolTip.formatHint(I18n.format("tooltip.dankVoid.hint.sort.reorder", reorder),
+                    hintColor));
+        }
+
+        if (DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.Sort.keybind, sectionKeyHeld)) {
+            final String shortcut = sortBound ? sort.getDisplayName() : I18n.format(UNBOUND_LOCALE_KEY);
+            final String sortKey = DankNullToolTip.formatHintValue(shortcut, varColor, hintColor);
+            tips.add(DankNullToolTip.formatHint(
+                    I18n.format("tooltip.dankVoid.hint.sort", sortKey),
+                    hintColor));
+        }
+
+        if (DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.Sort.autoSort, sectionKeyHeld)) {
+            final String autoSortState = DankNullToolTip.formatHintValue(
+                    getToggleState(autoSort), varColor, hintColor);
+            final String shortcut = getAutoSortShortcut(sortAction, sort, "tooltip.dankVoid.hint.changeMode.plusKeys");
+            final String toggleAutoSort = DankNullToolTip.formatHintValue(shortcut, varColor, hintColor);
+            tips.add(DankNullToolTip.formatHint(
+                    I18n.format("tooltip.dankVoid.hint.autoSort", autoSortState, toggleAutoSort),
+                    hintColor));
+        }
+
+        if (DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.Sort.changeMode, sectionKeyHeld)) {
+            final String changeMode = DankNullToolTip.formatHintValue(
+                    getClickShortcut(sortAction), varColor, hintColor);
+            tips.add(DankNullToolTip.formatHint(
+                    I18n.format("tooltip.dankVoid.hint.changeMode.sort", changeMode),
+                    hintColor));
+        }
+
+        return tips;
+    }
+
+    private List<String> getSelectionToolTips(final boolean selected, final TextFormatting headerColor,
+            final TextFormatting hintColor, final TextFormatting valColor) {
+        final List<String> tips = new ArrayList<>();
+        final boolean sectionKeyHeld = KeyBindings.isSelectionHeld();
+        if (DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.Selection.header, sectionKeyHeld)) {
+            final String selectedString = selected ? I18n.format("tooltip.dankVoid.header.selected")
+                    : I18n.format("tooltip.dankVoid.header.notSelected");
+            tips.add(DankNullToolTip.formatHeader(selectedString, headerColor));
+        }
+
+        if (!selected
+                && DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.Selection.keybind,
+                        sectionKeyHeld)) {
+            final String action = DankNullToolTip.formatHintValue(
+                    getClickShortcut(KeyBindings.SELECTION), valColor, hintColor);
+            tips.add(DankNullToolTip.formatHint(
+                    I18n.format("tooltip.dankVoid.hint.changeMode.select", action), hintColor));
+        }
+        return tips;
+    }
+
+    private List<String> getOreDictToolTips(final List<String> oreNames, final boolean enabled,
+            final TextFormatting headerColor, final TextFormatting hintColor, final TextFormatting valColor) {
+        if (oreNames.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        final boolean sectionKeyHeld = KeyBindings.isOreDictHeld();
+        final boolean legacy = Config.Legacy.toolTips;
+        final List<String> tips = new ArrayList<>();
+        if (DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.OreDict.header, sectionKeyHeld)) {
+            final String state = getToggleState(enabled);
+            final String header = I18n.format("tooltip.dankVoid.header.oreDict", state);
+            tips.add(legacy ? header : DankNullToolTip.formatHeader(header, headerColor));
+        }
+        if (DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.OreDict.conversions, sectionKeyHeld)) {
+            final String conversions = I18n.format("tooltip.dankVoid.oreDict.conversions");
+            tips.add(legacy ? TextFormatting.YELLOW.toString() + TextFormatting.UNDERLINE + TextFormatting.BOLD
+                    + "  " + conversions : DankNullToolTip.formatHint(conversions, hintColor));
+            for (final String name : oreNames) {
+                tips.add(legacy ? getLegacyHint("tooltip.dankVoid.oreDict.entry", name)
+                        : DankNullToolTip.formatHint(I18n.format("tooltip.dankVoid.oreDict.entry",
+                                DankNullToolTip.formatHintValue(name, valColor, hintColor)), hintColor));
+            }
+        }
+        return tips;
+    }
+
+    @Nullable
+    private static String getOreDictKeybindToolTip(final List<String> oreNames, final TextFormatting hintColor,
+            final TextFormatting valColor) {
+        if (oreNames.isEmpty() || !DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.OreDict.keybind,
+                KeyBindings.isOreDictHeld())) {
+            return null;
+        }
+        if (Config.Legacy.toolTips) {
+            return getLegacyHint("tooltip.dankVoid.legacy.hint.oreDict", KeyBindings.ORE_DICT);
+        }
+        final String shortcut = DankNullToolTip.formatHintValue(
+                getClickShortcut(KeyBindings.ORE_DICT), valColor, hintColor);
+        return DankNullToolTip.formatHint(I18n.format("tooltip.dankVoid.hint.changeMode.oreDict", shortcut),
+                hintColor);
+    }
+
+    // #endregion
+
+    // #region MouseTweaks
+    @Override
+    public boolean MT_isMouseTweaksDisabled() {
+        return false;
+    }
+
+    @Override
+    public boolean MT_isWheelTweakDisabled() {
+        return true;
+    }
+
+    @Override
+    public Container MT_getContainer() {
+        return this.inventorySlots;
+    }
+
+    @Override
+    public Slot MT_getSlotUnderMouse() {
+        return this.getSlotUnderMouse();
+    }
+
+    @Override
+    public boolean MT_isCraftingOutput(final Slot slot) {
+        return false;
+    }
+
+    @Override
+    public boolean MT_isIgnored(final Slot slot) {
+        return slot instanceof SlotDankNull
+                || (this.reorderSource >= 0 && Mouse.isButtonDown(MOUSE_RIGHT_CLICK));
+    }
+
+    @Override
+    public boolean MT_disableRMBDraggingFunctionality() {
+        // Leave ignored Dank slots to vanilla
+        if (this.MT_isIgnored(this.MT_getSlotUnderMouse())) {
+            return false;
+        }
+
+        // Prevent vanilla
+        this.ignoreMouseUp = true;
+
+        if (this.dragSplitting && this.dragSplittingButton == 1) {
+            this.dragSplitting = false;
+            return true;
+        }
+
+        return false;
+    }
+
+    // #endregion
 }

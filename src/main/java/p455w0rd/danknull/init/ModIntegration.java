@@ -7,12 +7,9 @@ import p455w0rd.danknull.core.integration.ItemScroller;
 import p455w0rd.danknull.core.integration.MouseTweaks;
 import p455w0rd.danknull.core.integration.TOP;
 import p455w0rd.danknull.core.integration.WAILA;
-import p455w0rdslib.LibGlobals.Mods;
 
 import net.minecraftforge.fml.common.event.FMLInterModComms;
 import p455w0rd.danknull.inventory.slot.SlotDankNull;
-import p455w0rd.danknull.inventory.slot.SlotDankNullDock;
-import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
 
 /**
  * @author p455w0rd
@@ -20,30 +17,20 @@ import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
 public class ModIntegration {
 
     public static void preInit() {
-        if (Mods.TOP.isLoaded()) {
+        if (Loader.isModLoaded("theoneprobe")) {
             TOP.init();
         } else {
-            DankNull.log.info(Mods.TOP.getName() + " Integation: Disabled");
+            DankNull.log.info("The One Probe integration: Disabled");
         }
 
         // forcefully blacklist dank in cpw's Inventory Sorter to prevent dank
         // corruption
-        FMLInterModComms.sendMessage(
-                "inventorysorter",
-                "slotblacklist",
-                SlotDankNull.class.getName());
-
-        FMLInterModComms.sendMessage(
-                "inventorysorter",
-                "slotblacklist",
-                SlotDankNullDock.class.getName());
-
         FMLInterModComms.sendMessage("inventorysorter", "slotblacklist",
-                SlotDankNullReplica.class.getName());
+                SlotDankNull.class.getName());
     }
 
     public static void init() {
-        if (Mods.WAILA.isLoaded()) {
+        if (Loader.isModLoaded("waila")) {
             WAILA.init();
         } else {
             DankNull.log.info("Waila Integation: Disabled");
@@ -54,7 +41,7 @@ public class ModIntegration {
         if (Loader.isModLoaded("mousetweaks")) {
             MouseTweaks.init();
         }
-        if (Mods.ITEMSCROLLER.isLoaded()) {
+        if (Loader.isModLoaded("itemscroller")) {
             ItemScroller.blackListSlots();
         }
         if (Loader.isModLoaded("bogosorter") && Loader.isModLoaded("modularui")) {

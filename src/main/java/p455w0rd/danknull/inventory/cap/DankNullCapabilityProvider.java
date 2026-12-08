@@ -1,74 +1,39 @@
 package p455w0rd.danknull.inventory.cap;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.items.CapabilityItemHandler;
-import p455w0rd.danknull.api.IDankNullHandler;
 import p455w0rd.danknull.inventory.DankNullHandler;
 import p455w0rd.danknull.items.DankNullTier;
 
-/**
- * @author BrockWS
- */
 public class DankNullCapabilityProvider implements ICapabilityProvider {
 
-    public static final String DANK_NULL_CAP_TAG = "DankNullCap";
+    private final DankNullHandler inventory;
 
-    private final ItemStack stack;
-    private final IDankNullHandler dankNullHandler;
-
-    // When a stack is copied the NBT isn't applied until after capabilities are
-    // initialized
-    private boolean needsInitialNBT = false;
-
-    public DankNullCapabilityProvider(final DankNullTier tier, final ItemStack stack) {
-        this.stack = stack;
-        dankNullHandler = new DankNullHandler(tier) {
-            @Override
-            protected void onDataChanged() {
-                super.onDataChanged();
-                needsInitialNBT = false;
-
-                if (!stack.hasTagCompound()) {
-                    stack.setTagCompound(new NBTTagCompound());
-                }
-
-                stack.getTagCompound().setTag(DANK_NULL_CAP_TAG,
-                        CapabilityDankNull.DANK_NULL_CAPABILITY.writeNBT(this, null));
-            }
-        };
-        if (stack.hasTagCompound() && stack.getTagCompound().hasKey(DANK_NULL_CAP_TAG)) {
-            CapabilityDankNull.DANK_NULL_CAPABILITY.readNBT(dankNullHandler, null,
-                    stack.getTagCompound().getCompoundTag(DANK_NULL_CAP_TAG));
-        } else {
-            needsInitialNBT = true;
-        }
+    public DankNullCapabilityProvider(
+            final DankNullTier tier, final ItemStack dank) {
+        this.inventory = new DankNullHandler(tier, dank);
     }
 
     @Override
-    public boolean hasCapability(final Capability<?> capability, final EnumFacing facing) {
-        if (needsInitialNBT && stack.hasTagCompound() && stack.getTagCompound().hasKey(DANK_NULL_CAP_TAG)) {
-            needsInitialNBT = false;
-            CapabilityDankNull.DANK_NULL_CAPABILITY.readNBT(dankNullHandler, null,
-                    stack.getTagCompound().getCompoundTag(DANK_NULL_CAP_TAG));
-        }
-        return capability == CapabilityDankNull.DANK_NULL_CAPABILITY
-                || capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY;
+    public boolean hasCapability(final Capability<?> capability,
+            @Nullable final EnumFacing facing) {
+        return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY;
     }
 
     @Override
-    public <T> T getCapability(final Capability<T> capability, final EnumFacing facing) {
-        if (hasCapability(capability, facing)) {
-            if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
-                return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(dankNullHandler);
-            } else if (capability == CapabilityDankNull.DANK_NULL_CAPABILITY) {
-                return CapabilityDankNull.DANK_NULL_CAPABILITY.cast(dankNullHandler);
-            }
+    @Nullable
+    public <T> T getCapability(final Capability<T> capability,
+            @Nullable final EnumFacing facing) {
+        if (!this.hasCapability(capability, facing)) {
+            return null;
         }
-        return null;
-    }
 
+        this.inventory.loadInventory();
+        return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(this.inventory);
+    }
 }

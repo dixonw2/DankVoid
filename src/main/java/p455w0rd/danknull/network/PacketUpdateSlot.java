@@ -1,55 +1,66 @@
 package p455w0rd.danknull.network;
 
+import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
+import net.minecraft.inventory.Container;
 import net.minecraft.item.ItemStack;
-
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
+import p455w0rd.danknull.container.ContainerDankNull;
 
-import io.netty.buffer.ByteBuf;
-
-/**
- * @author BrockWS
- */
 public class PacketUpdateSlot implements IMessage {
 
-    private int slot;
+    private int windowId;
+    private int slotId;
     private ItemStack stack;
 
     public PacketUpdateSlot() {
     }
 
-    public PacketUpdateSlot(int slot, ItemStack stack) {
-        this.slot = slot;
+    public PacketUpdateSlot(final int windowId, final int slotId, final ItemStack stack) {
+        this.windowId = windowId;
+        this.slotId = slotId;
         this.stack = stack;
     }
 
     @Override
-    public void fromBytes(ByteBuf buf) {
-        this.slot = buf.readInt();
+    public void fromBytes(final ByteBuf buf) {
+        this.windowId = buf.readInt();
+        this.slotId = buf.readInt();
         this.stack = ByteBufUtils.readItemStack(buf);
         this.stack.setCount(buf.readInt());
     }
 
     @Override
-    public void toBytes(ByteBuf buf) {
-        buf.writeInt(this.slot);
-        ItemStack tempStack = this.stack.copy();
-        // count is cast to a byte so can truncate unexpectedly
-        tempStack.setCount(1);
-        ByteBufUtils.writeItemStack(buf, tempStack);
+    public void toBytes(final ByteBuf buf) {
+        buf.writeInt(this.windowId);
+        buf.writeInt(this.slotId);
+        final ItemStack serialized = this.stack.copy();
+        // The vanilla stack codec stores counts in a byte.
+        serialized.setCount(1);
+        ByteBufUtils.writeItemStack(buf, serialized);
         buf.writeInt(this.stack.getCount());
     }
 
     public static class Handler implements IMessageHandler<PacketUpdateSlot, IMessage> {
 
         @Override
-        public IMessage onMessage(PacketUpdateSlot message, MessageContext ctx) {
+        public IMessage onMessage(final PacketUpdateSlot message, final MessageContext ctx) {
             FMLCommonHandler.instance().getWorldThread(ctx.netHandler).addScheduledTask(() -> {
-                Minecraft.getMinecraft().player.openContainer.putStackInSlot(message.slot, message.stack);
+                final Minecraft minecraft = Minecraft.getMinecraft();
+                if (minecraft.player == null) {
+                    return;
+                }
+                final Container container = minecraft.player.openContainer;
+                if (!(container instanceof ContainerDankNull)
+                        || container.windowId != message.windowId
+                        || message.slotId < 0 || message.slotId >= container.inventorySlots.size()) {
+                    return;
+                }
+                container.putStackInSlot(message.slotId, message.stack);
             });
             return null;
         }

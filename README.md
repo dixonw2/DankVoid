@@ -2,8 +2,6 @@
 
 A continuation of the mod [/dank/null](https://www.curseforge.com/minecraft/mc-mods/dank-null) by p455w0rd to fix bugs and add features.
 
-This mod requires [p455w0rd's Library](https://www.curseforge.com/minecraft/mc-mods/p455w0rds-library).
-
 <img width="1490" height="977" alt="main_screenshot" src="https://github.com/user-attachments/assets/9c009739-3366-4b32-a985-f97200c43059" />
 
 ## Changes
@@ -69,6 +67,4 @@ This mod requires [p455w0rd's Library](https://www.curseforge.com/minecraft/mc-m
 
 ## Upgrading from /dank/null
 
-**This mod _should be_ compatible with existing worlds and modpacks that use /dank/null, but please be sure to make a backup just in case!**
-
-If /dank/null is installed already, simply place this mod in the mods folder and remove the DankNull jar. If a DankNull.cfg file exists, this mod will transfer the config options over to the new DankVoid.cfg file (DankNull.cfg can then be deleted).
+The 2.0 development build uses the replica registry IDs. Existing worlds containing original Danks or docks need a save migration before upgrading. Use a new world for this build.

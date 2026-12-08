@@ -8,20 +8,20 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import org.lwjgl.input.Keyboard;
-import p455w0rd.danknull.client.render.HUDRendererReplica;
+import p455w0rd.danknull.client.render.HUDRenderer;
 import p455w0rd.danknull.client.render.HudLayout;
 import p455w0rd.danknull.client.render.HudLayout.Bounds;
 import p455w0rd.danknull.client.render.HudLayout.Position;
 import p455w0rd.danknull.client.render.HudLayout.RelativePosition;
 import p455w0rd.danknull.core.config.Config;
-import p455w0rd.danknull.inventory.DankNullReplicaHandler;
+import p455w0rd.danknull.inventory.DankNullHandler;
 import p455w0rd.danknull.items.DankItems;
-import p455w0rd.danknull.items.ItemDankNullReplica;
+import p455w0rd.danknull.items.ItemDankNull;
 
 public final class GuiHudEditor extends GuiScreen {
     private final GuiScreen parent;
-    private final ItemStack previewDank = new ItemStack(DankItems.EMERALD_REPLICA);
-    private final DankNullReplicaHandler previewHandler = ItemDankNullReplica.getHandler(this.previewDank);
+    private final ItemStack previewDank = new ItemStack(DankItems.EMERALD_DANKNULL);
+    private final DankNullHandler previewHandler = ItemDankNull.getHandler(this.previewDank);
     private RelativePosition position;
     private boolean dragging;
     private int dragOffsetX;
@@ -38,7 +38,7 @@ public final class GuiHudEditor extends GuiScreen {
     @Override
     public void initGui() {
         finishDrag();
-        position = HUDRendererReplica.getPosition(Config.Legacy.hud);
+        position = HUDRenderer.getPosition(Config.Legacy.hud);
         buttonList.clear();
         buttonList.add(new GuiButton(0, width / 2 - 152, 36, 100, 20,
                 getLayoutLabel()));
@@ -49,7 +49,7 @@ public final class GuiHudEditor extends GuiScreen {
     }
 
     private Bounds bounds() {
-        return HUDRendererReplica.getBounds(Config.Legacy.hud);
+        return HUDRenderer.getBounds(Config.Legacy.hud);
     }
 
     private String getLayoutLabel() {
@@ -71,7 +71,7 @@ public final class GuiHudEditor extends GuiScreen {
             moveTo(mouseX, mouseY, bounds);
         }
         final Position anchor = anchor(bounds);
-        HUDRendererReplica.render(mc, new ScaledResolution(mc), previewDank, previewHandler, Config.Legacy.hud, anchor);
+        HUDRenderer.render(mc, new ScaledResolution(mc), previewDank, previewHandler, Config.Legacy.hud, anchor);
 
         drawCenteredString(fontRenderer, I18n.format("config.dankVoid.hud.editor.title"), width / 2, 8, 0xFFFFFF);
         drawCenteredString(fontRenderer, I18n.format("config.dankVoid.hud.editor.help"), width / 2, 22, 0xCCCCCC);
@@ -127,7 +127,7 @@ public final class GuiHudEditor extends GuiScreen {
         if (button.id == 0) {
             final boolean legacy = !Config.Legacy.hud;
             Config.Legacy.setHud(legacy);
-            position = HUDRendererReplica.getPosition(legacy);
+            position = HUDRenderer.getPosition(legacy);
             button.displayString = getLayoutLabel();
         } else if (button.id == 1) {
             final boolean legacy = Config.Legacy.hud;

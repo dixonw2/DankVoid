@@ -1,249 +1,365 @@
 package p455w0rd.danknull.client.render;
 
-import net.minecraft.block.Block;
+import java.nio.FloatBuffer;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.annotation.Nullable;
+import javax.vecmath.Matrix4f;
+
+import org.apache.commons.lang3.tuple.Pair;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
+
 import net.minecraft.block.BlockTorch;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.GlStateManager.DestFactor;
+import net.minecraft.client.renderer.GlStateManager.SourceFactor;
+import net.minecraft.client.renderer.RenderItem;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.IBakedModel;
-import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType;
-import net.minecraft.client.renderer.entity.RenderManager;
+import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.tileentity.TileEntityItemStackRenderer;
-import net.minecraft.client.settings.GameSettings;
-import net.minecraft.init.Items;
-import net.minecraft.item.*;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumFacing;
 import net.minecraftforge.client.ForgeHooksClient;
-import p455w0rd.danknull.api.IDankNullHandler;
-import p455w0rd.danknull.blocks.DankBlocks;
-import p455w0rd.danknull.common.ModConstants;
-import p455w0rd.danknull.init.ModConfig.Options;
-import p455w0rd.danknull.inventory.cap.CapabilityDankNull;
-import p455w0rd.danknull.items.ItemDankNull;
+import net.minecraftforge.client.MinecraftForgeClient;
+import net.minecraftforge.client.event.ColorHandlerEvent;
+import net.minecraftforge.client.event.ModelBakeEvent;
+import net.minecraftforge.client.model.BakedModelWrapper;
+import net.minecraftforge.client.model.pipeline.LightUtil;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.Side;
+import p455w0rd.danknull.DankNull;
+import p455w0rd.danknull.core.config.Config;
+import p455w0rd.danknull.inventory.DankNullHandler;
+import p455w0rd.danknull.items.DankItems;
+import p455w0rd.danknull.items.DankNullTier;
+import p455w0rd.danknull.items.ItemDankNullPanelCore;
 import p455w0rd.danknull.items.ItemDankNullPanel;
-import p455w0rdslib.api.client.ICustomItemRenderer;
-import p455w0rdslib.api.client.IModelHolder;
-import p455w0rdslib.api.client.ItemLayerWrapper;
+import p455w0rd.danknull.items.ItemDankNull;
 
-import javax.annotation.Nonnull;
-import java.util.HashMap;
-import java.util.Map;
+@Mod.EventBusSubscriber(modid = DankNull.MOD_ID, value = Side.CLIENT)
+public final class DankNullRenderer extends TileEntityItemStackRenderer {
+    private static final int ROTATION_PERIOD_MILLIS = 12000;
+    private static final int GHOST_ALPHA = 160;
+    private static final int UNDYED_FRAME_COLOR = 0x333333;
+    private static final FloatBuffer MODEL_VIEW = BufferUtils.createFloatBuffer(16);
+    private static final String GLASS_TEXTURE_PREFIX = DankNull.MOD_ID + ":items/danknull/glass_";
 
-/**
- * @author p455w0rd
- */
-public class DankNullRenderer extends TileEntityItemStackRenderer implements ICustomItemRenderer {
+    private final IBakedModel model;
+    private final DankNullTier tier;
+    private final List<BakedQuad> frame = new ArrayList<>();
+    private final List<BakedQuad> glass = new ArrayList<>();
+    private TransformType transform = TransformType.NONE;
+    @Nullable
+    private ItemStack dockDisplayItem;
+    private boolean dockDisplayGhost;
 
-    private static final Map<Item, DankNullRenderer> CACHE = new HashMap<>();
-    public static TransformType transformType;
-    public ItemLayerWrapper model;
-    boolean isGUI = false;
-
-    private DankNullRenderer(@Nonnull final Item item) {
-        registerRenderer(item, this);
-    }
-
-    private static void registerRenderer(final Item item, final DankNullRenderer instance) {
-        CACHE.put(item, instance);
-    }
-
-    public static DankNullRenderer getRendererForItem(final Item item) {
-        if (!CACHE.containsKey(item)) {
-            new DankNullRenderer(item);
+    private DankNullRenderer(final IBakedModel model, final DankNullTier tier, final boolean dank) {
+        this.model = model;
+        this.tier = tier;
+        if (dank) {
+            for (final EnumFacing face : EnumFacing.VALUES) {
+                this.splitCageQuads(model.getQuads(null, face, 0L));
+            }
+            this.splitCageQuads(model.getQuads(null, null, 0L));
         }
-        return CACHE.get(item);
     }
 
-    private static void renderItem(final ItemStack stack, final IBakedModel model) {
-        renderItem(stack, model, false);
+    private void splitCageQuads(final List<BakedQuad> quads) {
+        for (final BakedQuad quad : quads) {
+            (quad.getSprite().getIconName().startsWith(GLASS_TEXTURE_PREFIX) ? this.glass : this.frame).add(quad);
+        }
     }
 
-    private static void renderItem(final ItemStack stack, final IBakedModel model, final boolean disableGlint) {
-        if (!stack.isEmpty() && model != null) {
-            if (model.isBuiltInRenderer() && !(stack.getItem() instanceof ItemDankNull)) {
-                Minecraft.getMinecraft().getItemRenderer().renderItem(Minecraft.getMinecraft().player, stack,
-                        ItemCameraTransforms.TransformType.NONE);
+    @SubscribeEvent
+    public static void registerItemColors(final ColorHandlerEvent.Item event) {
+        for (final Item item : DankItems.getItems()) {
+            if (item instanceof ItemDankNull) {
+                event.getItemColors().registerItemColorHandler((stack, tintIndex) -> {
+                    final int color = ItemDankNull.getFrameColor(stack);
+                    return color == -1 ? UNDYED_FRAME_COLOR : color;
+                }, item);
+            } else if (item instanceof ItemDankNullPanel
+                    || item instanceof ItemDankNullPanelCore) {
+                event.getItemColors().registerItemColorHandler((stack, tintIndex) -> UNDYED_FRAME_COLOR, item);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onModelBake(final ModelBakeEvent event) {
+        for (final Item item : DankItems.getItems()) {
+            if (item instanceof ItemDankNull) {
+                registerRenderer(event, item, ((ItemDankNull) item).tier);
+            } else if (item instanceof ItemDankNullPanel) {
+                registerRenderer(event, item, ((ItemDankNullPanel) item).tier);
+            }
+        }
+    }
+
+    private static void registerRenderer(final ModelBakeEvent event, final Item item, final DankNullTier tier) {
+        final ModelResourceLocation location = new ModelResourceLocation(item.getRegistryName(), "inventory");
+        final IBakedModel model = event.getModelRegistry().getObject(location);
+        if (model == null) {
+            return;
+        }
+
+        final boolean dank = item instanceof ItemDankNull;
+        final DankNullRenderer renderer = new DankNullRenderer(model, tier, dank);
+        item.setTileEntityItemStackRenderer(renderer);
+        event.getModelRegistry().putObject(location, new BakedModelWrapper<IBakedModel>(model) {
+            @Override
+            public boolean isBuiltInRenderer() {
+                return renderer.dockDisplayItem != null || showsSelectedItem(renderer.transform) || Config.Legacy.itemGlint;
+            }
+
+            @Override
+            public Pair<? extends IBakedModel, Matrix4f> handlePerspective(final TransformType transform) {
+                renderer.transform = dank ? transform : TransformType.NONE;
+                return Pair.of(this, this.originalModel.handlePerspective(transform).getRight());
+            }
+        });
+    }
+
+    public void renderDocked(final ItemStack stack, final ItemStack displayItem, final boolean ghost) {
+        this.dockDisplayItem = displayItem;
+        this.dockDisplayGhost = ghost;
+        final boolean restoreBlend = MinecraftForgeClient.getRenderPass() == 1 && GL11.glIsEnabled(GL11.GL_BLEND);
+        try {
+            Minecraft.getMinecraft().getRenderItem().renderItem(stack, TransformType.NONE);
+        } finally {
+            this.dockDisplayItem = null;
+            if (restoreBlend) {
+                GlStateManager.enableBlend();
+            }
+        }
+    }
+
+    @Override
+    public void renderByItem(final ItemStack stack, final float partialTicks) {
+        final TransformType perspective = this.transform;
+        this.transform = TransformType.NONE;
+        if (this.dockDisplayItem != null) {
+            if (MinecraftForgeClient.getRenderPass() == 1) {
+                // Water is already in the framebuffer when the dock's glass is drawn.
+                final boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+                GlStateManager.depthMask(false);
+                try {
+                    this.drawGlassAndContents(null, this.dockDisplayGhost ? this.dockDisplayItem : ItemStack.EMPTY,
+                            this.dockDisplayGhost, perspective);
+                } finally {
+                    GlStateManager.depthMask(depthMask);
+                }
+                return;
+            }
+
+            this.drawQuads(this.frame, stack);
+            if (!this.dockDisplayGhost && !this.dockDisplayItem.isEmpty()) {
+                drawSelectedItem(this.dockDisplayItem, false, perspective);
+            }
+        } else if (showsSelectedItem(perspective)) {
+            if (perspective == TransformType.GUI && !GL11.glIsEnabled(GL11.GL_DEPTH_TEST)) {
+                // HUD overlays can render GUI items without the inventory's depth state.
+                final boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+                final int depthFunc = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
+                GlStateManager.enableDepth();
+                GlStateManager.depthMask(true);
+                GlStateManager.depthFunc(GL11.GL_LEQUAL);
+                try {
+                    this.drawContentsModel(stack, perspective);
+                    this.drawGlint();
+                } finally {
+                    GlStateManager.depthFunc(depthFunc);
+                    GlStateManager.depthMask(depthMask);
+                    GlStateManager.disableDepth();
+                }
+                return;
+            }
+            this.drawContentsModel(stack, perspective);
+        } else {
+            RenderModel.render(this.model, stack);
+        }
+        this.drawGlint();
+    }
+
+    void renderDockItemContents(final ItemStack dank, final TransformType perspective) {
+        this.drawContentsModel(dank, perspective);
+        this.drawGlint();
+    }
+
+    private void drawGlint() {
+        if (Config.Legacy.itemGlint) {
+            final long period = Config.Legacy.itemGlintSlow ? 9000L : 3000L;
+            if (Config.Legacy.superShine) {
+                GlintEffectRenderer.applySuperShine(this.model, this.tier.getHexColor(false), period);
             } else {
-                RenderModel.render(model, stack);
-                if (stack.hasEffect() && !disableGlint) {
-                    if (stack.getItem() instanceof ItemDankNull) {
-                        final int meta = ((ItemDankNull) stack.getItem()).getTier().ordinal();
-                        if (!Options.superShine) {
-                            GlintEffectRenderer.apply(model, meta);
-                        } else {
-                            GlintEffectRenderer.apply2(model, ItemDankNull.getTier(stack).getHexColor(false));
-                        }
-                    } else {
-                        GlintEffectRenderer.apply(model, -1);
-                    }
-                }
+                GlintEffectRenderer.apply(this.model, this.tier.ordinal(), period);
             }
         }
     }
 
-    @SuppressWarnings("deprecation")
-    @Override
-    public void renderByItem(final ItemStack item, final float partialTicks) {
-        if (item.getItem() instanceof ItemDankNull) {
-            final RenderManager rm = Minecraft.getMinecraft().getRenderManager();
-            if (rm == null) {
-                return;
-            }
-            if (model == null) {
-                final IBakedModel baseModel = Minecraft.getMinecraft().getRenderItem().getItemModelMesher()
-                        .getItemModel(item);
-                if (baseModel == null) {
-                    return;
-                }
-                final ItemLayerWrapper wrapper = new ItemLayerWrapper(baseModel).setRenderer(this);
-                final Item it = item.getItem();
-                if (it instanceof IModelHolder) {
-                    ((IModelHolder) it).setWrappedModel(wrapper);
-                }
-                model = wrapper;
-            }
+    private static boolean isFirstPerson(final TransformType transform) {
+        return transform == TransformType.FIRST_PERSON_LEFT_HAND || transform == TransformType.FIRST_PERSON_RIGHT_HAND;
+    }
 
-            final GameSettings options = rm.options;
-            if (options == null) {
-                return;
-            }
-            final int view = options.thirdPersonView;
-            final IDankNullHandler dankNullHandler = item.getCapability(CapabilityDankNull.DANK_NULL_CAPABILITY, null);
-            final int index = dankNullHandler.getSelected();
-            final ItemStack containedStack = index > -1 ? dankNullHandler.getFullStackInSlot(index) : ItemStack.EMPTY;
+    private static boolean showsSelectedItem(final TransformType transform) {
+        return usesDisplayPosition(transform) || isFirstPerson(transform)
+                || transform == TransformType.THIRD_PERSON_LEFT_HAND || transform == TransformType.THIRD_PERSON_RIGHT_HAND;
+    }
 
-            final float pbx = OpenGlHelper.lastBrightnessX;
-            final float pby = OpenGlHelper.lastBrightnessY;
-            if (getTransformType() == TransformType.FIRST_PERSON_LEFT_HAND
-                    || getTransformType() == TransformType.FIRST_PERSON_RIGHT_HAND) {
-                renderItem(item, model);
-            }
-            if (!containedStack.isEmpty()) {
-                IBakedModel containedItemModel = Minecraft.getMinecraft().getRenderItem().getItemModelMesher()
-                        .getItemModel(containedStack);
+    private static boolean usesDisplayPosition(final TransformType transform) {
+        return transform == TransformType.GUI || transform == TransformType.GROUND || transform == TransformType.FIXED;
+    }
 
-                if (containedItemModel != null) {
-
-                    GlStateManager.pushMatrix();
-                    if (containedStack.getItem() instanceof ItemBlock
-                            && !(Block.getBlockFromItem(containedStack.getItem()) instanceof BlockTorch)) {
-                        GlStateManager.scale(0.4D, 0.4D, 0.4D);
-                        if (containedItemModel.isBuiltInRenderer()) {
-                            if (view > 0 || !isStackInHand()) {
-                                GlStateManager.scale(1.1D, 1.1D, 1.1D);
-                                GlStateManager.translate(1.25D, 1.4D, 1.25D);
-                            } else {
-                                GlStateManager.translate(1.25D, 2.0D, 1.25D);
-                            }
-                        } else if (view > 0 || !isStackInHand()) {
-                            GlStateManager.translate(0.75D, 0.9D, 0.75D);
-                        } else {
-                            GlStateManager.translate(0.75D, 1.5D, 0.75D);
-                        }
-                    } else {
-                        GlStateManager.scale(0.5D, 0.5D, 0.5D);
-                        if (containedItemModel.isBuiltInRenderer()) {
-                            if (view > 0 || !isStackInHand()) {
-                                if (containedStack.getItem() instanceof ItemSkull) {
-                                    if (containedStack.getItemDamage() == 5) {
-                                        GlStateManager.scale(0.65D, 0.65D, 0.65D);
-                                        GlStateManager.translate(1.5D, 3.0D, 1.5D);
-                                    } else {
-                                        GlStateManager.translate(0.75D, 2.25D, 1.1D);
-                                    }
-                                } else {
-                                    GlStateManager.scale(1.1D, 1.1D, 1.1D);
-                                    GlStateManager.translate(0.95D, 1.4D, 0.9D);
-                                }
-                            } else if (containedStack.getItem() instanceof ItemSkull) {
-                                if (containedStack.getItemDamage() == 5) {
-                                    GlStateManager.scale(0.65D, 0.65D, 0.65D);
-                                    GlStateManager.translate(1.5D, 3.0D, 1.5D);
-                                } else {
-                                    GlStateManager.translate(0.75D, 2.25D, 1.1D);
-                                }
-                            } else {
-                                GlStateManager.translate(0.75D, 2.0D, 1.0D);
-                            }
-                        } else if (view > 0 || !isStackInHand()) {
-                            GlStateManager.translate(0.5D, 0.9D, 0.5D);
-                        } else {
-                            GlStateManager.translate(0.5D, 1.5D, 0.5D);
-                        }
+    private void drawContentsModel(final ItemStack dank, final TransformType perspective) {
+        final DankNullHandler handler = ItemDankNull.getHandler(dank);
+        if (handler != null) {
+            final int slot = handler.getSelected();
+            if (slot >= 0 && slot < handler.getSlots()) {
+                final ItemStack selected = handler.getSlotItem(slot);
+                if (!selected.isEmpty()) {
+                    final boolean ghost = handler.getStackInSlot(slot).isEmpty();
+                    if (!this.glass.isEmpty()) {
+                        this.drawGlassAndContents(dank, selected, ghost, perspective);
+                        return;
                     }
-                    if (item.isOnItemFrame()) {
-                        GlStateManager.scale(1.25D, 1.25D, 1.25D);
-                        GlStateManager.translate(-0.2D, -0.2D, -0.5D);
-                    }
-                    if (containedItemModel.isBuiltInRenderer()) {
-                        if (containedStack.getItem() == Item.getItemFromBlock(DankBlocks.DANKNULL_DOCK)) {
-                            GlStateManager.translate(0.0D, 1.0D, 0.0D);
-                            GlStateManager.rotate(ModConstants.TIME, 1.0F, ModConstants.TIME, 1.0F);
-                        } else if (containedStack.getItem() instanceof ItemDankNullPanel) {
-                            GlStateManager.rotate(ModConstants.TIME, 1.0F, ModConstants.TIME, 1.0F);
-                        } else if (containedStack.getItem() == Items.BANNER) {
-                            GlStateManager.rotate(ModConstants.TIME, 1.0F, ModConstants.TIME, 1.0F);
-                        } else {
-                            GlStateManager.translate(-0.1D, 0.0D, -0.1D);
-                            GlStateManager.rotate(ModConstants.TIME, 1.0F, ModConstants.TIME, 1.0F);
-                        }
-                    } else {
-                        GlStateManager.rotate(ModConstants.TIME, 1.0F, 1.0F, 1.0F);
-                    }
-                    if (containedItemModel.getItemCameraTransforms() != null) {
-                        containedItemModel = ForgeHooksClient.handleCameraTransforms(containedItemModel,
-                                ItemCameraTransforms.TransformType.NONE, false);
-                    }
-                    final String[] registryName = containedStack.getItem().getRegistryName().toString().split(":");
-                    final String modID = registryName[0];
-                    if (modID.equalsIgnoreCase("danknull") || modID.equalsIgnoreCase("minecraft")) {
-                        if (containedStack.getItem() instanceof ItemBucket
-                                || containedStack.getItem() instanceof ItemBucketMilk) {
-                            renderItem(containedStack,
-                                    Minecraft.getMinecraft().getRenderItem().getItemModelWithOverrides(containedStack,
-                                            Minecraft.getMinecraft().player.getEntityWorld(),
-                                            Minecraft.getMinecraft().player));
-                        } else {
-                            renderItem(containedStack, containedItemModel);
-                            GlStateManager.enableBlend();
-                        }
-                    } else {
-                        renderItem(containedStack,
-                                Minecraft.getMinecraft().getRenderItem().getItemModelWithOverrides(containedStack,
-                                        Minecraft.getMinecraft().player.getEntityWorld(),
-                                        Minecraft.getMinecraft().player));
-                    }
-                    GlStateManager.popMatrix();
+                    drawSelectedItem(selected, ghost, perspective);
                 }
             }
-            if (item.hasEffect()) {
-                OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240F, 240F);
-            }
-            renderItem(item, model);
+        }
+        RenderModel.render(this.model, dank);
+    }
 
-            if (item.hasEffect()) {
-                OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, pbx, pby);
+    private void drawQuads(final List<BakedQuad> quads, final ItemStack stack) {
+        final Tessellator tessellator = Tessellator.getInstance();
+        final BufferBuilder buffer = tessellator.getBuffer();
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
+        RenderModel.renderQuads(buffer, quads, -1, stack);
+        tessellator.draw();
+    }
+
+    private void drawGlassAndContents(@Nullable final ItemStack frameStack, final ItemStack selected,
+            final boolean ghost, final TransformType perspective) {
+        MODEL_VIEW.clear();
+        GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, MODEL_VIEW);
+        final org.lwjgl.util.vector.Matrix4f view = new org.lwjgl.util.vector.Matrix4f();
+        view.load(MODEL_VIEW);
+        if (view.invert() == null) {
+            if (!selected.isEmpty()) {
+                drawSelectedItem(selected, ghost, perspective);
             }
-            Minecraft.getMinecraft().getTextureManager().getTexture(TextureMap.LOCATION_BLOCKS_TEXTURE)
-                    .setBlurMipmap(false, true);
+            if (frameStack == null) {
+                this.drawQuads(this.glass, ItemStack.EMPTY);
+            } else {
+                RenderModel.render(this.model, frameStack);
+            }
+            return;
+        }
+
+        final Tessellator tessellator = Tessellator.getInstance();
+        final BufferBuilder buffer = tessellator.getBuffer();
+        final boolean gui = perspective == TransformType.GUI;
+        final float viewX = gui ? view.m20 : view.m30;
+        final float viewZ = gui ? view.m22 : view.m32;
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
+        if (frameStack != null) {
+            RenderModel.renderQuads(buffer, this.frame, -1, frameStack);
+        }
+        this.drawGlassQuads(buffer, viewX, viewZ, gui, false);
+        tessellator.draw();
+
+        if (!selected.isEmpty()) {
+            drawSelectedItem(selected, ghost, perspective);
+        }
+
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
+        this.drawGlassQuads(buffer, viewX, viewZ, gui, true);
+        tessellator.draw();
+    }
+
+    private void drawGlassQuads(final BufferBuilder buffer, final float viewX, final float viewZ,
+            final boolean gui, final boolean foreground) {
+        for (final BakedQuad quad : this.glass) {
+            final boolean xAxis = quad.getFace().getAxis() == EnumFacing.Axis.X;
+            final float plane = Float.intBitsToFloat(quad.getVertexData()[xAxis ? 0 : 2]);
+            final float view = xAxis ? viewX : viewZ;
+            final float boundary = gui ? 0F : plane;
+            final boolean inFrontOfItem = plane < 0.5F ? view < boundary : view > boundary;
+            if (inFrontOfItem == foreground) {
+                LightUtil.renderQuadColor(buffer, quad, -1);
+            }
         }
     }
 
-    private boolean isStackInHand() {
-        final TransformType type = getTransformType();
-        return type == TransformType.FIRST_PERSON_LEFT_HAND
-                || type == TransformType.FIRST_PERSON_RIGHT_HAND;
+    private static void drawSelectedItem(final ItemStack selected, final boolean ghost, final TransformType perspective) {
+        final Minecraft mc = Minecraft.getMinecraft();
+        final RenderItem renderItem = mc.getRenderItem();
+        final Item item = selected.getItem();
+        final boolean block = item instanceof ItemBlock && !(((ItemBlock) item).getBlock() instanceof BlockTorch);
+        final boolean firstPerson = isFirstPerson(perspective);
+        final float scale = block ? 0.4F : 0.5F;
+        final float height = perspective == TransformType.NONE || usesDisplayPosition(perspective) ? (block ? 0.64F : 0.72F)
+                : block ? (firstPerson ? 0.8F : 0.56F) : (firstPerson ? 1.0F : 0.7F);
+        final float angle = 360.0F * (Minecraft.getSystemTime() % ROTATION_PERIOD_MILLIS) / ROTATION_PERIOD_MILLIS;
+        GlStateManager.pushMatrix();
+        try {
+            GlStateManager.translate(0.5F, height, 0.5F);
+            GlStateManager.scale(scale, scale, scale);
+            GlStateManager.rotate(angle, 1.0F, 1.0F, 1.0F);
+            final IBakedModel model = ForgeHooksClient.handleCameraTransforms(
+                    renderItem.getItemModelWithOverrides(selected, mc.world, mc.player), TransformType.NONE, false);
+            if (ghost && !model.isBuiltInRenderer()) {
+                drawGhostModel(mc, selected, model);
+            } else {
+                if (ghost) {
+                    GL14.glBlendColor(0.0F, 0.0F, 0.0F, GHOST_ALPHA / 255.0F);
+                    GlStateManager.blendFunc(SourceFactor.CONSTANT_ALPHA, DestFactor.ONE_MINUS_CONSTANT_ALPHA);
+                }
+                renderItem.renderItem(selected, model);
+            }
+        } finally {
+            GlStateManager.popMatrix();
+            if (ghost) {
+                GL14.glBlendColor(0.0F, 0.0F, 0.0F, 0.0F);
+            }
+            mc.getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.enableBlend();
+            GlStateManager.tryBlendFuncSeparate(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA,
+                    SourceFactor.ONE, DestFactor.ZERO);
+        }
     }
 
-    @Override
-    public TransformType getTransformType() {
-        return transformType;
+    private static void drawGhostModel(final Minecraft mc, final ItemStack stack, final IBakedModel model) {
+        GlStateManager.translate(-0.5F, -0.5F, -0.5F);
+        final Tessellator tessellator = Tessellator.getInstance();
+        final BufferBuilder buffer = tessellator.getBuffer();
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
+        for (final EnumFacing face : EnumFacing.VALUES) {
+            drawGhostQuads(mc, stack, buffer, model.getQuads(null, face, 0L));
+        }
+        drawGhostQuads(mc, stack, buffer, model.getQuads(null, null, 0L));
+        tessellator.draw();
     }
 
-    @Override
-    public void setTransformType(final TransformType type) {
-        transformType = type;
+    private static void drawGhostQuads(final Minecraft mc, final ItemStack stack, final BufferBuilder buffer,
+            final List<BakedQuad> quads) {
+        for (final BakedQuad quad : quads) {
+            final int tint = quad.hasTintIndex() ? mc.getItemColors().colorMultiplier(stack, quad.getTintIndex())
+                    : 0xFFFFFF;
+            LightUtil.renderQuadColor(buffer, quad, (GHOST_ALPHA << 24) | (tint & 0xFFFFFF));
+        }
     }
-
 }

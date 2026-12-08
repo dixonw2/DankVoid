@@ -4,7 +4,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.common.crafting.CraftingHelper.ShapedPrimer;
 import net.minecraftforge.common.crafting.IShapedRecipe;
 import net.minecraftforge.event.RegistryEvent;
@@ -17,7 +16,7 @@ import net.minecraftforge.registries.IForgeRegistryModifiable;
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.items.DankItems;
-import p455w0rd.danknull.items.ItemDankNullPanelReplica;
+import p455w0rd.danknull.items.ItemDankNullPanel;
 
 /**
  * @author p455w0rd
@@ -28,57 +27,49 @@ public class CraftingRecipes {
     @SubscribeEvent
     public static void registerRecipes(final RegistryEvent.Register<IRecipe> event) {
         final IForgeRegistry<IRecipe> registry = event.getRegistry();
-        if (Config.General.legacyRecipes) {
-            registerLegacyReplicaRecipes((IForgeRegistryModifiable<IRecipe>) registry);
-        }
+        registerPanelRecipes((IForgeRegistryModifiable<IRecipe>) registry);
 
-        registry.register(new RecipeDankNullDyeReplica()
-                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, "dank_null_dye_replica")));
+        registry.register(new RecipeDankNullDye()
+                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, "dank_null_dye")));
 
-        registry.registerAll(
-                createDankNullUpgrade("redstoneToLapis", new ItemStack(DankItems.LAPIS_PANEL),
-                        new ItemStack(DankItems.REDSTONE_DANKNULL)),
-                createDankNullUpgrade("lapisToIron", new ItemStack(DankItems.IRON_PANEL),
-                        new ItemStack(DankItems.LAPIS_DANKNULL)),
-                createDankNullUpgrade("ironToGold", new ItemStack(DankItems.GOLD_PANEL),
-                        new ItemStack(DankItems.IRON_DANKNULL)),
-                createDankNullUpgrade("goldToDiamond", new ItemStack(DankItems.DIAMOND_PANEL),
-                        new ItemStack(DankItems.GOLD_DANKNULL)),
-                createDankNullUpgrade("diamondToEmerald", new ItemStack(DankItems.EMERALD_PANEL),
-                        new ItemStack(DankItems.DIAMOND_DANKNULL)));
-
-        registry.register(new RecipeDankNullUpgradeReplica(
-                DankItems.REDSTONE_REPLICA,
-                DankItems.LAPIS_PANEL_REPLICA,
-                DankItems.LAPIS_REPLICA)
-                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, "dank_null_1_replica")));
-        registry.register(new RecipeDankNullUpgradeReplica(
-                DankItems.LAPIS_REPLICA,
-                DankItems.IRON_PANEL_REPLICA,
-                DankItems.IRON_REPLICA)
-                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, "dank_null_2_replica")));
-        registry.register(new RecipeDankNullUpgradeReplica(
-                DankItems.IRON_REPLICA,
-                DankItems.GOLD_PANEL_REPLICA,
-                DankItems.GOLD_REPLICA)
-                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, "dank_null_3_replica")));
-        registry.register(new RecipeDankNullUpgradeReplica(
-                DankItems.GOLD_REPLICA,
-                DankItems.DIAMOND_PANEL_REPLICA,
-                DankItems.DIAMOND_REPLICA)
-                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, "dank_null_4_replica")));
-        registry.register(new RecipeDankNullUpgradeReplica(
-                DankItems.DIAMOND_REPLICA,
-                DankItems.EMERALD_PANEL_REPLICA,
-                DankItems.EMERALD_REPLICA)
-                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, "dank_null_5_replica")));
+        // Legacy pack scripts remove the five-panel recipes by their original IDs.
+        final boolean legacy = Config.General.legacyRecipes;
+        registry.register(new RecipeDankNullUpgrade(
+                DankItems.REDSTONE_DANKNULL,
+                DankItems.LAPIS_PANEL,
+                DankItems.LAPIS_DANKNULL)
+                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, legacy ? "redstoneToLapis" : "dank_null_1")));
+        registry.register(new RecipeDankNullUpgrade(
+                DankItems.LAPIS_DANKNULL,
+                DankItems.IRON_PANEL,
+                DankItems.IRON_DANKNULL)
+                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, legacy ? "lapisToIron" : "dank_null_2")));
+        registry.register(new RecipeDankNullUpgrade(
+                DankItems.IRON_DANKNULL,
+                DankItems.GOLD_PANEL,
+                DankItems.GOLD_DANKNULL)
+                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, legacy ? "ironToGold" : "dank_null_3")));
+        registry.register(new RecipeDankNullUpgrade(
+                DankItems.GOLD_DANKNULL,
+                DankItems.DIAMOND_PANEL,
+                DankItems.DIAMOND_DANKNULL)
+                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, legacy ? "goldToDiamond" : "dank_null_4")));
+        registry.register(new RecipeDankNullUpgrade(
+                DankItems.DIAMOND_DANKNULL,
+                DankItems.EMERALD_PANEL,
+                DankItems.EMERALD_DANKNULL)
+                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, legacy ? "diamondToEmerald" : "dank_null_5")));
     }
 
-    private static void registerLegacyReplicaRecipes(final IForgeRegistryModifiable<IRecipe> registry) {
+    private static void registerPanelRecipes(final IForgeRegistryModifiable<IRecipe> registry) {
         for (final Item item : DankItems.getItems()) {
-            if (item instanceof ItemDankNullPanelReplica) {
-                final ItemDankNullPanelReplica panel = (ItemDankNullPanelReplica) item;
-                final IShapedRecipe original = (IShapedRecipe) registry.remove(panel.tier.getDankNullPanelRegistryName());
+            if (item instanceof ItemDankNullPanel) {
+                final ItemDankNullPanel panel = (ItemDankNullPanel) item;
+                final IShapedRecipe original = (IShapedRecipe) registry.remove(
+                        new ResourceLocation(DankNull.MOD_ID, panel.getRegistryName().getPath() + "_legacy"));
+                if (!Config.General.legacyRecipes) {
+                    continue;
+                }
                 final ShapedPrimer primer = new ShapedPrimer();
                 primer.input = original.getIngredients();
                 primer.width = original.getRecipeWidth();
@@ -87,22 +78,15 @@ public class CraftingRecipes {
                 registry.register(new ShapedOreRecipe(null, new ItemStack(panel), primer)
                         .setRegistryName(panel.getRegistryName()));
 
-                final ResourceLocation dankId = panel.tier.getDankNullRegistryReplicaName();
+                final ResourceLocation dankId = panel.tier.getDankNullRegistryName();
                 final Item dank = ForgeRegistries.ITEMS.getValue(dankId);
-                final ResourceLocation recipeId = dank == DankItems.REDSTONE_REPLICA ? dankId
-                        : new ResourceLocation(DankNull.MOD_ID, dankId.getPath() + "_from_panels");
                 registry.register(new ShapedOreRecipe(null, dank, " P ", "PPP", " P ", 'P', panel)
-                        .setRegistryName(recipeId));
+                        .setRegistryName(dankId));
             }
         }
 
-        registry.remove(DankItems.PANEL_CORE.getRegistryName());
+        if (Config.General.legacyRecipes) {
+            registry.remove(DankItems.PANEL_CORE.getRegistryName());
+        }
     }
-
-    private static IRecipe createDankNullUpgrade(final String recipeName, final ItemStack panel, final ItemStack dank) {
-        final ShapedPrimer primer = CraftingHelper.parseShaped(" a ", "aba", " a ", 'a', panel, 'b', dank);
-        return new RecipeDankNullUpgrade(primer.input)
-                .setRegistryName(new ResourceLocation(DankNull.MOD_ID, recipeName));
-    }
-
 }

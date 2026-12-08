@@ -1,21 +1,21 @@
 {
   "type": "forge:ore_shaped",
   "pattern": [
-    "aca",
-    "cbc",
-    "aca"
+    "aba",
+    "bcb",
+    "aba"
   ],
   "key": {
     "a": {
       "type": "forge:ore_dict",
-      "ore": "gemLapis"
+      "ore": "blockLapis"
     },
     "b": {
-      "item": "minecraft:stained_glass_pane",
-      "data": 11
+      "type": "forge:ore_dict",
+      "ore": "blockGlassBlue"
     },
     "c": {
-      "item": "minecraft:coal_block"
+      "item": "danknull:dank_null_panel_core"
     }
   },
   "result": {

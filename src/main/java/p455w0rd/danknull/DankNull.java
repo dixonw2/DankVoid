@@ -9,7 +9,7 @@ import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import p455w0rd.danknull.proxy.CommonProxy;
+import p455w0rd.danknull.core.CommonProxy;
 
 @Mod(modid = DankNull.MOD_ID, name = DankNull.NAME, version = DankNull.VERSION, dependencies = DankNull.DEPENDENCIES, guiFactory = DankNull.GUI_FACTORY, acceptedMinecraftVersions = "[1.12.2]", certificateFingerprint = "@FINGERPRINT@")
 public class DankNull {
@@ -18,10 +18,9 @@ public class DankNull {
     public static final String NAME = "/dank/void";
     public static final String VERSION = "@VERSION@";
 
-    public static final String DEPENDENCIES = "required-after:p455w0rdslib@[2.3.161,);"
-            + "after:stg;after:jei;after:waila;after:theoneprobe;after:nei;after:bogosorter;after:modularui";
-    public static final String CLIENT_PROXY = "p455w0rd.danknull.proxy.ClientProxy";
-    public static final String SERVER_PROXY = "p455w0rd.danknull.proxy.CommonProxy";
+    public static final String DEPENDENCIES = "after:stg;after:jei;after:waila;after:theoneprobe;after:nei;after:bogosorter;after:modularui";
+    public static final String CLIENT_PROXY = "p455w0rd.danknull.client.ClientProxy";
+    public static final String SERVER_PROXY = "p455w0rd.danknull.core.CommonProxy";
     public static final String GUI_FACTORY = "p455w0rd.danknull.core.config.GuiFactory";
 
     public static final Logger log = LogManager.getLogger(DankNull.MOD_ID);

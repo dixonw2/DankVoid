@@ -1,8 +1,7 @@
 package p455w0rd.danknull.core.integration;
 
-import com.google.common.collect.Lists;
-import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
-import p455w0rdslib.LibGlobals.Mods;
+import net.minecraftforge.fml.common.Loader;
+import p455w0rd.danknull.inventory.slot.SlotDankNull;
 
 /**
  * @author p455w0rd
@@ -10,11 +9,8 @@ import p455w0rdslib.LibGlobals.Mods;
 public class ItemScroller {
 
     public static void blackListSlots() {
-        if (Mods.ITEMSCROLLER.isLoaded()) {
-            fi.dy.masa.itemscroller.config.Configs.SLOT_BLACKLIST.addAll(Lists.newArrayList(
-                    "p455w0rd.danknull.inventory.slot.SlotDankNull",
-                    "p455w0rd.danknull.inventory.slot.SlotDankNullDock",
-                    SlotDankNullReplica.class.getName()));
+        if (Loader.isModLoaded("itemscroller")) {
+            fi.dy.masa.itemscroller.config.Configs.SLOT_BLACKLIST.add(SlotDankNull.class.getName());
         }
     }
 

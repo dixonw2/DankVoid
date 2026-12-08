@@ -17,21 +17,23 @@ public final class PacketHandler {
     private static int id = 0;
 
     private static final SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE
-            .newSimpleChannel(DankNull.MOD_ID + "_replica");
+            .newSimpleChannel(DankNull.MOD_ID);
 
     public static void init() {
-        CHANNEL.registerMessage(PacketUpdateSlotReplica.Handler.class,
-                PacketUpdateSlotReplica.class, id++, Side.CLIENT);
-        CHANNEL.registerMessage(PacketDankActionReplica.Handler.class,
-                PacketDankActionReplica.class, id++, Side.SERVER);
-        CHANNEL.registerMessage(PacketDankUpdateReplica.Handler.class,
-                PacketDankUpdateReplica.class, id++, Side.CLIENT);
-        CHANNEL.registerMessage(PacketDankConfigReplica.Handler.class,
-                PacketDankConfigReplica.class, id++, Side.CLIENT);
-        CHANNEL.registerMessage(PacketHeldSelectionReplica.Handler.class,
-                PacketHeldSelectionReplica.class, id++, Side.SERVER);
-        CHANNEL.registerMessage(PacketOpenGuiReplica.Handler.class,
-                PacketOpenGuiReplica.class, id++, Side.SERVER);
+        CHANNEL.registerMessage(PacketUpdateSlot.Handler.class,
+                PacketUpdateSlot.class, id++, Side.CLIENT);
+        CHANNEL.registerMessage(PacketDankAction.Handler.class,
+                PacketDankAction.class, id++, Side.SERVER);
+        CHANNEL.registerMessage(PacketDankUpdate.Handler.class,
+                PacketDankUpdate.class, id++, Side.CLIENT);
+        CHANNEL.registerMessage(PacketDankConfig.Handler.class,
+                PacketDankConfig.class, id++, Side.CLIENT);
+        CHANNEL.registerMessage(PacketHeldSelection.Handler.class,
+                PacketHeldSelection.class, id++, Side.SERVER);
+        CHANNEL.registerMessage(PacketOpenGui.Handler.class,
+                PacketOpenGui.class, id++, Side.SERVER);
+        CHANNEL.registerMessage(PacketInventoryMove.Handler.class,
+                PacketInventoryMove.class, id++, Side.SERVER);
     }
 
     @SubscribeEvent
@@ -39,7 +41,7 @@ public final class PacketHandler {
         if (event.player instanceof EntityPlayerMP) {
             final EntityPlayerMP player = (EntityPlayerMP) event.player;
             if (!player.connection.netManager.isLocalChannel()) {
-                sendTo(player, new PacketDankConfigReplica(Config.General.Capacity.getMaxStackSizes(),
+                sendTo(player, new PacketDankConfig(Config.General.Capacity.getMaxStackSizes(),
                         Config.General.getOreDict(), Config.General.disableBucketInteractions));
             }
         }

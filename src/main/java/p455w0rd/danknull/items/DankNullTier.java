@@ -4,12 +4,9 @@ import java.util.Locale;
 
 import org.apache.commons.lang3.StringUtils;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.IRarity;
-import net.minecraftforge.common.util.Constants;
 import p455w0rd.danknull.DankNull;
 
 public enum DankNullTier implements IRarity {
@@ -38,8 +35,6 @@ public enum DankNullTier implements IRarity {
     private final int PLAYER_INVENTORY_HEIGHT = 140;
     private final int ROW_HEIGHT = 20;
 
-    private int maxStackSize;
-
     private static final int[] OPAQUE_HEX_COLORS = new int[] {
             0xFFEC4848,
             0xFF4885EC,
@@ -62,20 +57,14 @@ public enum DankNullTier implements IRarity {
     };
     public static DankNullTier[] VALUES = values();
 
-    public ResourceLocation getDankNullRegistryName() {
-        return new ResourceLocation(DankNull.MOD_ID, this.getUnlocalizedNameForDankNull());
-    }
-
-    // TODO: Remove replica from name/etc once ready to replace the original dank
-    // nulls
     /**
      * Gets the registry name for the dank using the
      * {@link #getUnlocalizedNameForDankNull unlocalized name}
      * 
      * @return ResourceLocation for the dank registry name
      */
-    public ResourceLocation getDankNullRegistryReplicaName() {
-        return new ResourceLocation(DankNull.MOD_ID, this.getUnlocalizedNameForDankNull() + "_replica");
+    public ResourceLocation getDankNullRegistryName() {
+        return new ResourceLocation(DankNull.MOD_ID, this.getUnlocalizedNameForDankNull());
     }
 
     /**
@@ -86,18 +75,6 @@ public enum DankNullTier implements IRarity {
      */
     public ResourceLocation getDankNullPanelRegistryName() {
         return new ResourceLocation(DankNull.MOD_ID, this.getUnlocalizedNameForDankNullPanel());
-    }
-
-    // TODO: Remove replica from name/etc once ready to replace the original dank
-    // nulls
-    /**
-     * Gets the registry name for the dank panel using the
-     * {@link #getUnlocalizedNameForPanel unlocalized name}
-     * 
-     * @return ResourceLocation for the dank panel registry name
-     */
-    public ResourceLocation getDankNullPanelRegistryReplicaName() {
-        return new ResourceLocation(DankNull.MOD_ID, this.getUnlocalizedNameForDankNullPanel() + "_replica");
     }
 
     /**
@@ -143,42 +120,18 @@ public enum DankNullTier implements IRarity {
     }
 
     /**
-     * Sets the custom max stack size for the tier.
-     * 
-     * @param maxStackSize an integer greater than 0
-     */
-    public void setMaxStackSize(final int maxStackSize) {
-        if (maxStackSize > 0) {
-            this.maxStackSize = maxStackSize;
-        } else {
-            DankNull.log.error("Capacity must be greater than zero for tier: " + this.name());
-        }
-    }
-
-    /**
      * Gets the default max stack size for the tier. It uses the formula 2^(9 + 3 *
      * tierOrdinal) to calculate the default max stack size. The Emerald/Creative
      * tiers will return Integer.MAX_VALUE.
      * 
      * @return default max stack size
      */
-    private int getDefaultMaxStackSize() {
+    public int getDefaultMaxStackSize() {
         if (this == EMERALD || this.isCreative()) {
             return Integer.MAX_VALUE;
         }
 
         return (int) Math.pow(2, 9 + 3 * this.ordinal());
-    }
-
-    /**
-     * Gets the max stack size per slot for the tier. If the max stack size is set
-     * to a value greater than 0, that value will be used. Otherwise, the default
-     * max stack size will be used.
-     * 
-     * @return max logical stack size for the tier
-     */
-    public int getEffectiveMaxStackSize() {
-        return this.maxStackSize > 0 ? this.maxStackSize : this.getDefaultMaxStackSize();
     }
 
     /**
@@ -250,19 +203,5 @@ public enum DankNullTier implements IRarity {
 
     public int getHexColor(final boolean opaque) {
         return opaque ? OPAQUE_HEX_COLORS[this.ordinal()] : HEX_COLORS[this.ordinal()];
-    }
-
-    public ItemStack getUpgradedVersion(final ItemStack dankNull) {
-        if (ordinal() < 6) {
-            final NBTTagCompound raw = dankNull.serializeNBT();
-            if (raw.hasKey("id", Constants.NBT.TAG_STRING)) {
-                final String[] id = raw.getString("id").split(":");
-                if (id.length > 0 && id[1].startsWith("dank_null_")) {
-                    raw.setString("id", id[0] + ":dank_null_" + (ordinal() + 1));
-                    return new ItemStack(raw);
-                }
-            }
-        }
-        return dankNull.copy();
     }
 }

@@ -49,7 +49,7 @@ public final class Config {
                     return Integer.MAX_VALUE;
                 }
                 final int max = maxStackSizes[tier.ordinal()];
-                return max > 0 ? max : tier.getEffectiveMaxStackSize();
+                return max > 0 ? max : tier.getDefaultMaxStackSize();
             }
 
             public static int[] getMaxStackSizes() {
@@ -426,9 +426,9 @@ public final class Config {
         General.disableBucketInteractions = config.getBoolean("disableBuckets", General.CATEGORY, false,
                 "Disable bucket interactions within the Dank");
         General.disableDock = config.getBoolean("disableDock", General.CATEGORY, false,
-                "Disable docking replica Danks and accessing docked replicas");
+                "Disable docking Danks and accessing docked Danks");
         General.allowDockInsertion = config.getBoolean("allowDockInsertion", General.CATEGORY, true,
-                "Allow automation for the docked replica Danks");
+                "Allow automation for docked Danks");
         General.oreDict = new OreDict(
                 config.getBoolean("disableOreDictMode", General.CATEGORY, false,
                         "Disable Ore Dictionary conversions"),
@@ -440,7 +440,7 @@ public final class Config {
             if (!tier.isCreative()) {
                 final String key = tier.name().toLowerCase(Locale.ROOT);
                 General.Capacity.maxStackSizes[tier.ordinal()] = config.getInt(key,
-                        General.Capacity.CATEGORY, tier.getEffectiveMaxStackSize(),
+                        General.Capacity.CATEGORY, tier.getDefaultMaxStackSize(),
                         1, Integer.MAX_VALUE,
                         "Maximum items per slot for the " + tier.NAME + " Dank (original: "
                                 + tier.getLegacyMaxStackSize() + ")");

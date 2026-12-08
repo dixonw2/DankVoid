@@ -1,164 +1,245 @@
 package p455w0rd.danknull.blocks.tiles;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.server.SPacketUpdateTileEntity;
+import net.minecraft.server.management.PlayerChunkMapEntry;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.items.CapabilityItemHandler;
-import p455w0rd.danknull.api.IDankNullHandler;
-import p455w0rd.danknull.util.Tags;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
+import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.inventory.DankNullHandler;
-import p455w0rd.danknull.inventory.cap.CapabilityDankNull;
 import p455w0rd.danknull.items.ItemDankNull;
+import p455w0rd.danknull.util.Tags;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-
-import static p455w0rd.danknull.inventory.cap.DankNullCapabilityProvider.DANK_NULL_CAP_TAG;
-
-/**
- * @author p455w0rd
- */
 public class TileDankNullDock extends TileEntity {
 
-    // private final DankNullFixer fixer = new DankNullFixer(FixTypes.BLOCK_ENTITY);
-    private ItemStack dankNull = ItemStack.EMPTY;
-    private IDankNullHandler dankNullHandler = null;
+    private final IItemHandler automation = new DockAutomation();
+    private final Set<EntityPlayer> autoSortPausedBy = new HashSet<>();
+    private ItemStack dank = ItemStack.EMPTY;
+    private ItemStack displayItem = ItemStack.EMPTY;
+    private boolean displayGhost;
+    @Nullable
+    private DankNullHandler handler;
 
-    @Override
-    public boolean hasCapability(final Capability<?> capability, final EnumFacing facing) {
-        if (!getDankNull().isEmpty()) {
-            if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY
-                    || capability == CapabilityDankNull.DANK_NULL_CAPABILITY) {
-                return true;
-            }
-        }
-        return super.hasCapability(capability, facing);
+    public ItemStack getDank() {
+        return this.dank;
+    }
+
+    public ItemStack getDisplayItem() {
+        return this.displayItem;
+    }
+
+    public boolean isDisplayGhost() {
+        return this.displayGhost;
     }
 
     @Override
-    public <T> T getCapability(final Capability<T> capability, final EnumFacing facing) {
-        if (!getDankNull().isEmpty()) {
-            if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
-                return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(dankNullHandler);
-            }
-            if (capability == CapabilityDankNull.DANK_NULL_CAPABILITY) {
-                return CapabilityDankNull.DANK_NULL_CAPABILITY.cast(dankNullHandler);
-            }
+    public boolean shouldRenderInPass(final int pass) {
+        return pass == 0 || pass == 1;
+    }
+
+    public boolean canAccessDank() {
+        return this.handler != null && !this.isInvalid() && this.world != null
+                && (this.world.isRemote || !Config.General.disableDock);
+    }
+
+    public void dock(final ItemStack stack) {
+        this.setDank(stack);
+        this.notifyDockChanged();
+    }
+
+    public ItemStack undock() {
+        final ItemStack removed = this.dank;
+        this.setDank(ItemStack.EMPTY);
+        return removed;
+    }
+
+    public void notifyDockChanged() {
+        this.markDirty();
+        final IBlockState state = this.world.getBlockState(this.pos);
+        this.world.notifyBlockUpdate(this.pos, state, state, 3);
+        this.world.notifyNeighborsOfStateChange(this.pos, state.getBlock(), false);
+    }
+
+    private void setDank(final ItemStack stack) {
+        if (this.handler != null) {
+            this.handler.setOnSaved(null);
+            this.handler.setAutoSortPaused(false);
         }
-        return super.getCapability(capability, facing);
-    }
-
-    public void removeDankNull() {
-        if (!getDankNull().isEmpty()) {
-            dankNull = ItemStack.EMPTY;
-            dankNullHandler = null;
-            markDirty();
+        this.autoSortPausedBy.clear();
+        this.dank = stack;
+        this.handler = ItemDankNull.getHandler(stack);
+        if (this.handler != null) {
+            this.handler.setOnSaved(this::onDankSaved);
         }
+        this.updateDisplayItem();
     }
 
-    public ItemStack getDankNull() {
-        return dankNull;
+    public void setAutoSortPaused(final EntityPlayer player, final boolean paused) {
+        if (paused) {
+            this.autoSortPausedBy.add(player);
+        } else {
+            this.autoSortPausedBy.remove(player);
+        }
+        this.handler.setAutoSortPaused(!this.autoSortPausedBy.isEmpty());
     }
 
-    public void setDankNull(final ItemStack dankNull) {
-        this.dankNull = dankNull.copy();
-        if (!this.dankNull.isEmpty()) {
-            if (this.dankNull.getTagCompound() == null) {
-                this.dankNull.setTagCompound(new NBTTagCompound());
-            }
-            dankNullHandler = new DankNullHandler(ItemDankNull.getTier(this.dankNull)) {
-
-                @Override
-                protected boolean supportsAutomaticSorting() {
-                    return false;
+    private void onDankSaved() {
+        if (this.world instanceof WorldServer) {
+            this.markDirty();
+            if (this.updateDisplayItem()) {
+                final PlayerChunkMapEntry chunk = ((WorldServer) this.world).getPlayerChunkMap()
+                        .getEntry(this.pos.getX() >> 4, this.pos.getZ() >> 4);
+                if (chunk != null) {
+                    // Only the display changed. Keep the client inventory and any open GUI bound to the same stack.
+                    chunk.sendPacket(new SPacketUpdateTileEntity(this.pos, 0, this.writeDisplay(new NBTTagCompound())));
                 }
-
-                @Override
-                public ItemStack getStackInSlot(final int slot) {
-                    validateSlot(slot);
-                    return getExtractableStackInSlot(slot);
-                }
-
-                @Override
-                protected void onDataChanged() {
-                    super.onDataChanged();
-                    TileDankNullDock.this.markDirty();
-                }
-            };
-            CapabilityDankNull.DANK_NULL_CAPABILITY.readNBT(dankNullHandler, null,
-                    this.dankNull.getTagCompound().getCompoundTag(DANK_NULL_CAP_TAG));
+            }
+            if (this.handler.hasReadyAutoSort()) {
+                // A storage bus can access the same slot repeatedly in one transfer.
+                this.world.scheduleUpdate(this.pos, this.getBlockType(), 1);
+            }
         }
-        markDirty();
+    }
+
+    private boolean updateDisplayItem() {
+        ItemStack item = ItemStack.EMPTY;
+        boolean ghost = false;
+        if (this.handler != null) {
+            final int slot = this.handler.getSelected();
+            if (slot >= 0 && slot < this.handler.getSlots()) {
+                item = this.handler.getSlotItem(slot);
+                ghost = !item.isEmpty() && this.handler.getStackInSlot(slot).isEmpty();
+            }
+        }
+        if (ghost == this.displayGhost
+                && (item == this.displayItem || ItemHandlerHelper.canItemStacksStack(item, this.displayItem))) {
+            return false;
+        }
+        this.displayItem = item.isEmpty() ? ItemStack.EMPTY : ItemHandlerHelper.copyStackWithSize(item, 1);
+        this.displayGhost = ghost;
+        return true;
+    }
+
+    private NBTTagCompound writeDisplay(final NBTTagCompound nbt) {
+        nbt.setTag(Tags.DISPLAY_ITEM, this.displayItem.serializeNBT());
+        nbt.setBoolean(Tags.DISPLAY_GHOST, this.displayGhost);
+        return nbt;
+    }
+
+    private void readDisplay(final NBTTagCompound nbt) {
+        this.displayItem = new ItemStack(nbt.getCompoundTag(Tags.DISPLAY_ITEM));
+        this.displayGhost = nbt.getBoolean(Tags.DISPLAY_GHOST);
+    }
+
+    public void sortPendingContents() {
+        if (this.canAccessDank() && this.handler.hasReadyAutoSort()) {
+            this.handler.sortContents();
+        }
     }
 
     @Override
-    public boolean shouldRefresh(final World world, final BlockPos pos, final IBlockState oldState,
-            final IBlockState newSate) {
-        return super.shouldRefresh(world, pos, oldState, newSate);
-    }
-
-    @Override
-    @Nonnull
-    public NBTTagCompound getUpdateTag() {
-        return writeToNBT(new NBTTagCompound());
+    public boolean hasCapability(final Capability<?> capability, @Nullable final EnumFacing face) {
+        return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY ? this.canAccessDank()
+                : super.hasCapability(capability, face);
     }
 
     @Override
     @Nullable
-    public SPacketUpdateTileEntity getUpdatePacket() {
-        return new SPacketUpdateTileEntity(getPos(), -1, getUpdateTag());
-    }
-
-    @Override
-    public void onDataPacket(final NetworkManager net, final SPacketUpdateTileEntity pkt) {
-        handleUpdateTag(pkt.getNbtCompound());
-    }
-
-    @Override
-    public void markDirty() {
-        super.markDirty();
-        // VanillaPacketDispatcher.dispatchTEToNearbyPlayers(this);
-        if (world != null) { // Shouldn't be null
-            world.markBlockRangeForRenderUpdate(pos, pos);
-            world.notifyBlockUpdate(pos, world.getBlockState(pos), world.getBlockState(pos), 3);
-            world.scheduleBlockUpdate(pos, getBlockType(), 0, 0);
+    public <T> T getCapability(final Capability<T> capability, @Nullable final EnumFacing face) {
+        if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
+            return this.canAccessDank() ? CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(this.automation) : null;
         }
+        return super.getCapability(capability, face);
     }
 
     @Override
     public void readFromNBT(final NBTTagCompound nbt) {
         super.readFromNBT(nbt);
-        if (nbt.hasKey(Tags.DOCKED_STACK, Constants.NBT.TAG_COMPOUND)) {
-            final NBTTagCompound dockedTag = nbt.getCompoundTag(Tags.DOCKED_STACK);
-            final ItemStack dankNull = new ItemStack(dockedTag);
-            setDankNull(dankNull);
-            if (!dankNull.isEmpty() && dankNull.hasTagCompound()
-                    && dankNull.getTagCompound().hasKey(DANK_NULL_CAP_TAG)) {
-                CapabilityDankNull.DANK_NULL_CAPABILITY.readNBT(dankNullHandler, null,
-                        dankNull.getTagCompound().getCompoundTag(DANK_NULL_CAP_TAG));
-            }
-        }
+        this.setDank(new ItemStack(nbt.getCompoundTag(Tags.DOCKED_STACK)));
     }
 
     @Override
-    @Nonnull
-    public NBTTagCompound writeToNBT(NBTTagCompound compound) {
-        compound = super.writeToNBT(compound);
-        final ItemStack dankNull = getDankNull();
-        if (dankNullHandler != null) {
-            dankNull.getTagCompound().setTag(DANK_NULL_CAP_TAG,
-                    CapabilityDankNull.DANK_NULL_CAPABILITY.writeNBT(dankNullHandler, null));
-        }
-        compound.setTag(Tags.DOCKED_STACK, dankNull.serializeNBT());
-        return compound;
+    public NBTTagCompound writeToNBT(final NBTTagCompound nbt) {
+        super.writeToNBT(nbt);
+        nbt.setTag(Tags.DOCKED_STACK, this.dank.serializeNBT());
+        return nbt;
     }
 
+    @Override
+    public NBTTagCompound getUpdateTag() {
+        return this.writeDisplay(this.writeToNBT(new NBTTagCompound()));
+    }
+
+    @Override
+    public void handleUpdateTag(final NBTTagCompound nbt) {
+        super.handleUpdateTag(nbt);
+        this.readDisplay(nbt);
+    }
+
+    @Override
+    public SPacketUpdateTileEntity getUpdatePacket() {
+        return new SPacketUpdateTileEntity(this.pos, 0, this.getUpdateTag());
+    }
+
+    @Override
+    public void onDataPacket(final NetworkManager network, final SPacketUpdateTileEntity packet) {
+        final NBTTagCompound nbt = packet.getNbtCompound();
+        if (nbt.hasKey(Tags.DOCKED_STACK)) {
+            this.handleUpdateTag(nbt);
+        } else {
+            this.readDisplay(nbt);
+        }
+    }
+
+    private final class DockAutomation implements IItemHandler {
+        @Override
+        public int getSlots() {
+            return canAccessDank() ? handler.getSlots() : 0;
+        }
+
+        @Override
+        public ItemStack getStackInSlot(final int slot) {
+            if (!canAccessDank()) {
+                return ItemStack.EMPTY;
+            }
+            final ItemStack stored = handler.getStackInSlot(slot);
+            final int available = stored.getCount() - handler.getExtractionMode(stored).getKeepCount();
+            return available > 0 ? ItemHandlerHelper.copyStackWithSize(stored, available) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public ItemStack insertItem(final int slot, final ItemStack stack, final boolean simulate) {
+            return canAccessDank() && Config.General.allowDockInsertion
+                    ? handler.insertItemFromAutomation(slot, stack, simulate) : stack;
+        }
+
+        @Override
+        public ItemStack extractItem(final int slot, final int amount, final boolean simulate) {
+            return canAccessDank() ? handler.extractItemForAutomation(slot, amount, simulate) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public int getSlotLimit(final int slot) {
+            return canAccessDank() ? handler.getSlotLimit(slot) : 0;
+        }
+
+        @Override
+        public boolean isItemValid(final int slot, final ItemStack stack) {
+            return canAccessDank() && Config.General.allowDockInsertion && handler.canInsertFromAutomation(slot, stack);
+        }
+    }
 }

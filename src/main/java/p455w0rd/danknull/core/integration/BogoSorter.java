@@ -16,13 +16,10 @@ import net.minecraftforge.fml.common.Optional;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import p455w0rd.danknull.client.KeyBindingsReplica;
+import p455w0rd.danknull.client.KeyBindings;
 import p455w0rd.danknull.client.gui.GuiDankNull;
-import p455w0rd.danknull.client.gui.GuiDankNullReplica;
-import p455w0rd.danknull.init.ModKeyBindings;
-import p455w0rd.danknull.init.ModNetworking;
 import p455w0rd.danknull.inventory.slot.SlotDankNull;
-import p455w0rd.danknull.inventory.slot.SlotDankNullReplica;
+import p455w0rd.danknull.network.PacketHandler;
 import p455w0rd.danknull.network.PacketInventoryMove;
 import p455w0rd.danknull.network.PacketInventoryMove.Action;
 
@@ -45,10 +42,10 @@ public final class BogoSorter {
 
     @Optional.Method(modid = "bogosorter")
     public static void init() {
-        KeyBindAPI.setCompatible(
-                ModKeyBindings.getSortKeyBind(),
-                ClientEventHandler.sortKey);
-        KeyBindAPI.setCompatible(KeyBindingsReplica.SORT, ClientEventHandler.sortKey);
+        // KeyBindAPI.setCompatible(
+        // ModKeyBindings.getSortKeyBind(),
+        // ClientEventHandler.sortKey);
+        KeyBindAPI.setCompatible(KeyBindings.SORT, ClientEventHandler.sortKey);
 
         MinecraftForge.EVENT_BUS.register(new BogoSorter());
     }
@@ -150,8 +147,8 @@ public final class BogoSorter {
     @SubscribeEvent
     public void onGuiOpen(final GuiOpenEvent event) {
         final GuiScreen current = Minecraft.getMinecraft().currentScreen;
-        if (sortingShortcut != null && current instanceof GuiDankNullReplica) {
-            ((GuiDankNullReplica) current).setInventoryMoveHeld(false);
+        if (sortingShortcut != null && current instanceof GuiDankNull) {
+            ((GuiDankNull) current).setInventoryMoveHeld(false);
         }
         sortingShortcut = null;
         mouseShortcut = null;
@@ -161,23 +158,22 @@ public final class BogoSorter {
     }
 
     private static boolean isDankScreen(final GuiScreen screen) {
-        return screen instanceof GuiDankNull || screen instanceof GuiDankNullReplica;
+        return screen instanceof GuiDankNull;
     }
 
     private static Slot getSlot(final GuiContainer gui, final int mouseX, final int mouseY) {
-        return gui instanceof GuiDankNull ? ((GuiDankNull) gui).getSlotAtPos(mouseX, mouseY)
-                : ((GuiDankNullReplica) gui).getSlotAtPosition(mouseX, mouseY);
+        return ((GuiDankNull) gui).getSlotAtPosition(mouseX, mouseY);
     }
 
     private static boolean canUseShortcut(final GuiContainer gui, final Slot slot, final Shortcut shortcut) {
-        return !(gui instanceof GuiDankNullReplica) || ((GuiDankNullReplica) gui)
+        return !(gui instanceof GuiDankNull) || ((GuiDankNull) gui)
                 .canUseInventoryMove(slot, shortcut.binding.getKeyBinding().getKeyCode());
     }
 
     private void updateSortingPause(final GuiContainer gui) {
-        if (gui instanceof GuiDankNullReplica && sortingShortcut != null && !sortingShortcut.keepsSortingPaused()) {
+        if (gui instanceof GuiDankNull && sortingShortcut != null && !sortingShortcut.keepsSortingPaused()) {
             sortingShortcut = null;
-            ((GuiDankNullReplica) gui).setInventoryMoveHeld(false);
+            ((GuiDankNull) gui).setInventoryMoveHeld(false);
         }
     }
 
@@ -193,18 +189,18 @@ public final class BogoSorter {
     }
 
     private void request(final GuiContainer gui, final Slot slot, final Shortcut shortcut, final boolean newPress) {
-        final boolean fromDank = slot instanceof SlotDankNull || slot instanceof SlotDankNullReplica;
+        final boolean fromDank = slot instanceof SlotDankNull;
         if (!Minecraft.getMinecraft().player.inventory.getItemStack().isEmpty()
                 || slot == null || !slot.getHasStack()
                 || (shortcut.action == Action.MOVE_ALL && fromDank) || !canUseShortcut(gui, slot, shortcut)) {
             return;
         }
         if (newPress || lastAction != shortcut.action || lastSlot != slot.slotNumber) {
-            if (fromDank && gui instanceof GuiDankNullReplica) {
+            if (fromDank && gui instanceof GuiDankNull) {
                 sortingShortcut = shortcut;
-                ((GuiDankNullReplica) gui).setInventoryMoveHeld(true);
+                ((GuiDankNull) gui).setInventoryMoveHeld(true);
             }
-            ModNetworking.getInstance().sendToServer(new PacketInventoryMove(
+            PacketHandler.sendToServer(new PacketInventoryMove(
                     gui.inventorySlots.windowId, slot.slotNumber, shortcut.action));
             lastAction = shortcut.action;
             lastSlot = slot.slotNumber;
