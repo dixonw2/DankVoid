@@ -9,7 +9,7 @@ import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import p455w0rd.danknull.proxy.CommonProxy;
+import p455w0rd.danknull.core.CommonProxy;
 
 @Mod(modid = DankNull.MOD_ID, name = DankNull.NAME, version = DankNull.VERSION, dependencies = DankNull.DEPENDENCIES, guiFactory = DankNull.GUI_FACTORY, acceptedMinecraftVersions = "[1.12.2]", certificateFingerprint = "@FINGERPRINT@")
 public class DankNull {
@@ -18,37 +18,36 @@ public class DankNull {
     public static final String NAME = "/dank/void";
     public static final String VERSION = "@VERSION@";
 
-    public static final String DEPENDENCIES = "required-after:p455w0rdslib@[2.3.161,);"
-            + "after:stg;after:jei;after:waila;after:theoneprobe;after:nei;after:bogosorter;after:modularui";
-    public static final String CLIENT_PROXY = "p455w0rd.danknull.proxy.ClientProxy";
-    public static final String SERVER_PROXY = "p455w0rd.danknull.proxy.CommonProxy";
-    public static final String GUI_FACTORY = "p455w0rd.danknull.init.ModGuiFactory";
+    public static final String DEPENDENCIES = "after:stg;after:jei;after:waila;after:theoneprobe;after:nei;after:bogosorter;after:modularui";
+    public static final String CLIENT_PROXY = "p455w0rd.danknull.client.ClientProxy";
+    public static final String SERVER_PROXY = "p455w0rd.danknull.core.CommonProxy";
+    public static final String GUI_FACTORY = "p455w0rd.danknull.core.config.GuiFactory";
 
-    public static final Logger LOG = LogManager.getLogger(DankNull.MOD_ID);
+    public static final Logger log = LogManager.getLogger(DankNull.MOD_ID);
 
     @SidedProxy(clientSide = DankNull.CLIENT_PROXY, serverSide = DankNull.SERVER_PROXY)
-    public static CommonProxy PROXY;
+    public static CommonProxy proxy;
 
     @Mod.Instance(DankNull.MOD_ID)
-    public static DankNull INSTANCE;
+    public static DankNull instance;
 
     @Mod.EventHandler
     public void preInit(final FMLPreInitializationEvent event) {
-        PROXY.preInit(event);
+        proxy.preInit(event);
     }
 
     @Mod.EventHandler
     public void init(final FMLInitializationEvent event) {
-        PROXY.init(event);
+        proxy.init(event);
     }
 
     @Mod.EventHandler
     public void postInit(final FMLPostInitializationEvent event) {
-        PROXY.postInit(event);
+        proxy.postInit(event);
     }
 
     @Mod.EventHandler
     public void serverStarting(final FMLServerStartingEvent event) {
-        PROXY.serverStarting(event);
+        proxy.serverStarting(event);
     }
 }

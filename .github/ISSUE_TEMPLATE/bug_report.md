@@ -17,8 +17,6 @@ Steps To Reproduce:
 
 Was this tested on singleplayer or a server (or both)?
 
-Was this tested with just Dank Void installed, if not what is the minimal set of mods to cause the issue?
+Was this tested with just Dank Void installed? If not, are you playing using a public modpack? Which one? If no, please list every mod.
 
-If possible, please submit images (or ideally a video) of the issue.
-
-If this is related to sorting, please be sure to include the config settings, the dank's individual sort mode, keybinds and which mods share the keybind, etc.
+If possible, please submit images (or ideally a video) of the issue. Even better if it's how to reproduce the bug. 

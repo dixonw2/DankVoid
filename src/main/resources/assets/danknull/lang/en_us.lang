@@ -1,104 +1,433 @@
-//dank/null US English Localizations
+# /dank/void/ US English Localizations
 
-//Creative Tab
+##### Config #####
+
+# Categories
+
+config.dankVoid.misc=Misc
+config.dankVoid.misc.tooltip=Miscellaneous settings
+config.dankVoid.legacy=Legacy
+config.dankVoid.legacy.tooltip=Toggle settings related to the original mod
+config.dankVoid.hud=HUD
+config.dankVoid.hud.tooltip=Change HUD visibility and position
+config.dankVoid.hud.position=Adjust HUD
+config.dankVoid.hud.position.tooltip=Drag the HUD preview to change its position
+config.dankVoid.integration=Integration
+config.dankVoid.integration.tooltip=Mod integration settings
+config.dankVoid.integration.mouseTweaks=Mouse Tweaks
+config.dankVoid.integration.mouseTweaks.tooltip=Mouse Tweaks integration settings
+
+config.dankVoid.hud.show=Show HUD
+config.dankVoid.hud.show.tooltip=Show the HUD while holding a Dank
+
+config.dankVoid.integration.mouseTweaks.autoSortDelay=Auto-Sort Delay (ms)
+config.dankVoid.integration.mouseTweaks.autoSortDelay.tooltip=Milliseconds to wait after the last scroll before resuming auto-sort
+
+config.dankVoid.tooltips=ToolTips
+config.dankVoid.tooltips.tooltip=Customize tooltips
+config.dankVoid.tooltips.formatting=Formatting
+config.dankVoid.tooltips.formatting.tooltip=Customize the appearance of tooltips
+config.dankVoid.tooltips.formatting.generic=Generic
+config.dankVoid.tooltips.formatting.generic.tooltip=Customize generic tooltip formatting
+config.dankVoid.tooltips.formatting.header=Header
+config.dankVoid.tooltips.formatting.header.tooltip=Customize section headers
+config.dankVoid.tooltips.formatting.hint=Hint
+config.dankVoid.tooltips.formatting.hint.tooltip=Customize tooltip hints
+config.dankVoid.tooltips.formatting.hintValue=Hint Value
+config.dankVoid.tooltips.formatting.hintValue.tooltip=Customize tooltip values/shortcuts
+config.dankVoid.tooltips.formatting.count=Count
+config.dankVoid.tooltips.formatting.count.tooltip=Customize the Count tooltip and value
+config.dankVoid.tooltips.formatting.count.hint=Hint
+config.dankVoid.tooltips.formatting.count.hint.tooltip=Customize the Count hint
+config.dankVoid.tooltips.formatting.count.hintValue=Hint Value
+config.dankVoid.tooltips.formatting.count.hintValue.tooltip=Customize the Count value
+config.dankVoid.tooltips.formatting.ghost=Ghost Items
+config.dankVoid.tooltips.formatting.ghost.tooltip=Customize the Item Name and Delete Hint
+config.dankVoid.tooltips.formatting.ghost.name=Item Name
+config.dankVoid.tooltips.formatting.ghost.name.tooltip=Customize the ghost item's name
+config.dankVoid.tooltips.formatting.ghost.delete=Hint
+config.dankVoid.tooltips.formatting.ghost.delete.tooltip=Customize the Delete hint
+config.dankVoid.tooltips.formatting.dyed=Dyed
+config.dankVoid.tooltips.formatting.dyed.tooltip=Customize the Dyed hint
+
+config.dankVoid.tooltips.visibility=Visibility
+config.dankVoid.tooltips.visibility.tooltip=Customize the visibility of tooltips
+config.dankVoid.tooltips.visibility.misc=Misc
+config.dankVoid.tooltips.visibility.misc.tooltip=Miscellaneous tooltip visibility settings
+config.dankVoid.tooltips.visibility.count=Count
+config.dankVoid.tooltips.visibility.count.tooltip=Customize the Count tooltip visibility
+config.dankVoid.tooltips.visibility.oreDict=Ore Dictionary
+config.dankVoid.tooltips.visibility.oreDict.tooltip=Customize Ore Dictionary tooltips
+config.dankVoid.tooltips.visibility.extraction=Extraction
+config.dankVoid.tooltips.visibility.extraction.tooltip=Customize Extraction tooltips
+config.dankVoid.tooltips.visibility.placement=Placement
+config.dankVoid.tooltips.visibility.placement.tooltip=Customize Placement tooltips
+config.dankVoid.tooltips.visibility.sort=Sort
+config.dankVoid.tooltips.visibility.sort.tooltip=Customize Sort tooltips
+config.dankVoid.tooltips.visibility.selection=Selection
+config.dankVoid.tooltips.visibility.selection.tooltip=Customize Selection tooltips
+config.dankVoid.tooltips.visibility.ghost=Ghost Items
+config.dankVoid.tooltips.visibility.ghost.tooltip=Customize Ghost Item tooltips
+
+
+# HUD
+
+config.dankVoid.hud.editor.title=HUD Position
+config.dankVoid.hud.editor.help=Drag the HUD preview to move it.
+config.dankVoid.hud.editor.layout=Layout: %s
+config.dankVoid.hud.editor.layout.legacy=/dank/null
+config.dankVoid.hud.editor.layout.new=/dank/void
+config.dankVoid.hud.editor.reset=Reset Position
+
+# Legacy
+
+config.dankVoid.legacy.displayName=Display Name
+config.dankVoid.legacy.displayName.tooltip=Choose the display name for Dank items
+config.dankVoid.legacy.glint=Show Glint
+config.dankVoid.legacy.glint.tooltip=Show the enchantment glint on Dank items
+config.dankVoid.legacy.glint.slow=Slow Glint
+config.dankVoid.legacy.glint.slow.tooltip=Slow the enchantment glint
+config.dankVoid.legacy.superShine=Super Shine
+config.dankVoid.legacy.superShine.tooltip=Use the original Super Shine glint
+config.dankVoid.legacy.onlyCycleBlocks=Only Cycle Blocks
+config.dankVoid.legacy.onlyCycleBlocks.tooltip=Skip non-blocks when cycling selection
+config.dankVoid.legacy.hud=Legacy HUD
+config.dankVoid.legacy.hud.tooltip=Use the original /dank/null HUD layout
+config.dankVoid.legacy.tooltips=Legacy ToolTips
+config.dankVoid.legacy.tooltips.tooltip=Use the old /dank/null-style tooltips
+
+# Misc
+
+config.dankVoid.misc.sneakClickOpening=Sneak-Click Opening
+config.dankVoid.misc.sneakClickOpening.tooltip=Open held Dank by sneaking and clicking
+
+# ToolTips
+config.dankVoid.tooltips.formatting.bold=Bold
+config.dankVoid.tooltips.formatting.bold.tooltip=Make the text bold
+config.dankVoid.tooltips.formatting.italic=Italic
+config.dankVoid.tooltips.formatting.italic.tooltip=Italicize the text
+config.dankVoid.tooltips.formatting.underline=Underline
+config.dankVoid.tooltips.formatting.underline.tooltip=Underline the text
+
+config.dankVoid.tooltips.formatting.count.hint.color=Color
+config.dankVoid.tooltips.formatting.count.hint.color.tooltip=The color of the Count tooltip
+config.dankVoid.tooltips.formatting.count.hintValue.color=Color
+config.dankVoid.tooltips.formatting.count.hintValue.color.tooltip=The color of the Count number
+config.dankVoid.tooltips.formatting.ghost.name.color=Color
+config.dankVoid.tooltips.formatting.ghost.name.color.tooltip=The color of the ghost item's name
+config.dankVoid.tooltips.formatting.ghost.delete.color=Color
+config.dankVoid.tooltips.formatting.ghost.delete.color.tooltip=The color of the Right Click to Delete hint
+config.dankVoid.tooltips.formatting.dyed.color=Color
+config.dankVoid.tooltips.formatting.dyed.color.tooltip=The color of the Dyed tooltip
+config.dankVoid.tooltips.formatting.header.color=Color
+config.dankVoid.tooltips.formatting.header.color.tooltip=The color of the tooltip section headers
+config.dankVoid.tooltips.formatting.hint.color=Color
+config.dankVoid.tooltips.formatting.hint.color.tooltip=The color of the hints
+config.dankVoid.tooltips.formatting.hintValue.color=Color
+config.dankVoid.tooltips.formatting.hintValue.color.tooltip=The color of the hint values/shortcuts
+config.dankVoid.tooltips.formatting.color.tier=Dank Tier
+config.dankVoid.tooltips.formatting.color.white=White
+config.dankVoid.tooltips.formatting.color.black=Black
+config.dankVoid.tooltips.formatting.color.dark_blue=Dark Blue
+config.dankVoid.tooltips.formatting.color.dark_green=Dark Green
+config.dankVoid.tooltips.formatting.color.dark_aqua=Dark Aqua
+config.dankVoid.tooltips.formatting.color.dark_red=Dark Red
+config.dankVoid.tooltips.formatting.color.dark_purple=Dark Purple
+config.dankVoid.tooltips.formatting.color.gold=Gold
+config.dankVoid.tooltips.formatting.color.gray=Gray
+config.dankVoid.tooltips.formatting.color.dark_gray=Dark Gray
+config.dankVoid.tooltips.formatting.color.blue=Blue
+config.dankVoid.tooltips.formatting.color.green=Green
+config.dankVoid.tooltips.formatting.color.aqua=Aqua
+config.dankVoid.tooltips.formatting.color.red=Red
+config.dankVoid.tooltips.formatting.color.light_purple=Light Purple
+config.dankVoid.tooltips.formatting.color.yellow=Yellow
+
+config.dankVoid.tooltips.visibility.default=Default
+config.dankVoid.tooltips.visibility.alwaysDisplay=Always Display
+config.dankVoid.tooltips.visibility.hide=Hide
+
+config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips=Always Display ToolTips
+config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips.tooltip=Always display tooltips regardless of Shift being held
+config.dankVoid.tooltips.visibility.misc.deleteCreativeSlot=Delete Creative Slot
+config.dankVoid.tooltips.visibility.misc.deleteCreativeSlot.tooltip=When the Delete Creative Slot hint is displayed in the Creative Dank
+config.dankVoid.tooltips.visibility.misc.dyed=Dyed
+config.dankVoid.tooltips.visibility.misc.dyed.tooltip=When the Dyed tooltip is displayed
+config.dankVoid.tooltips.visibility.misc.itemsPerSlot=Items Per Slot
+config.dankVoid.tooltips.visibility.misc.itemsPerSlot.tooltip=When the Items Per Slot tooltip is displayed
+config.dankVoid.tooltips.visibility.misc.numberOfSlots=Number of Slots
+config.dankVoid.tooltips.visibility.misc.numberOfSlots.tooltip=When the Number of Slots tooltip is displayed
+config.dankVoid.tooltips.visibility.misc.preview=Dank Contents Preview
+config.dankVoid.tooltips.visibility.misc.preview.tooltip=When the Contents Preview is displayed
+config.dankVoid.tooltips.visibility.misc.showHiddenToolTipsOnSectionDisplay=Section Display Shows Hidden
+config.dankVoid.tooltips.visibility.misc.showHiddenToolTipsOnSectionDisplay.tooltip=Show hidden tooltips when a key is held for a specific section
+
+config.dankVoid.tooltips.visibility.count.display=Show Count
+config.dankVoid.tooltips.visibility.count.display.tooltip=When the Count tooltip is displayed once the threshold is met
+config.dankVoid.tooltips.visibility.count.threshold=Count Threshold
+config.dankVoid.tooltips.visibility.count.threshold.tooltip=The minimum value for the Count tooltip to display
+
+config.dankVoid.tooltips.visibility.oreDict.header=Ore Dictionary Mode
+config.dankVoid.tooltips.visibility.oreDict.header.tooltip=When the Ore Dictionary mode is displayed
+config.dankVoid.tooltips.visibility.oreDict.conversions=Conversions
+config.dankVoid.tooltips.visibility.oreDict.conversions.tooltip=When the list of Ore Dictionary conversions is displayed
+config.dankVoid.tooltips.visibility.oreDict.keybind=Ore Dictionary Keybind
+config.dankVoid.tooltips.visibility.oreDict.keybind.tooltip=When the Ore Dictionary shortcut is displayed
+
+config.dankVoid.tooltips.visibility.ghost.delete=Delete Hint
+config.dankVoid.tooltips.visibility.ghost.delete.tooltip=When the Right Click to Delete hint is displayed
+
+config.dankVoid.tooltips.visibility.sort.autoSort=Auto Sort
+config.dankVoid.tooltips.visibility.sort.autoSort.tooltip=When the Auto Sort tooltip is displayed
+config.dankVoid.tooltips.visibility.sort.changeMode=Change Sort Mode
+config.dankVoid.tooltips.visibility.sort.changeMode.tooltip=When the Change Sort Mode tooltip is displayed
+config.dankVoid.tooltips.visibility.sort.header=Sort Header
+config.dankVoid.tooltips.visibility.sort.header.tooltip=When the Sort Header tooltip is displayed
+config.dankVoid.tooltips.visibility.sort.keybind=Sort Keybind
+config.dankVoid.tooltips.visibility.sort.keybind.tooltip=When the Sort keybind tooltip is displayed
+config.dankVoid.tooltips.visibility.sort.reorder=Reorder Slots
+config.dankVoid.tooltips.visibility.sort.reorder.tooltip=When the Reorder Slots tooltip is displayed
+
+config.dankVoid.tooltips.visibility.extraction.changeMode=Change Extraction Mode
+config.dankVoid.tooltips.visibility.extraction.changeMode.tooltip=When the Change Extraction Mode tooltip is displayed
+config.dankVoid.tooltips.visibility.extraction.header=Extraction Header
+config.dankVoid.tooltips.visibility.extraction.header.tooltip=When the Extraction Header tooltip is displayed
+
+config.dankVoid.tooltips.visibility.placement.changeMode=Change Placement Mode
+config.dankVoid.tooltips.visibility.placement.changeMode.tooltip=When the Change Placement Mode tooltip is displayed
+config.dankVoid.tooltips.visibility.placement.header=Placement Header
+config.dankVoid.tooltips.visibility.placement.header.tooltip=When the Placement Header tooltip is displayed
+
+config.dankVoid.tooltips.visibility.selection.header=Selection Header
+config.dankVoid.tooltips.visibility.selection.header.tooltip=When the Selected/Not Selected tooltip is displayed
+config.dankVoid.tooltips.visibility.selection.keybind=Selection Keybind
+config.dankVoid.tooltips.visibility.selection.keybind.tooltip=When the Select shortcut is displayed
+
+##### Creative Tab #####
+
 itemGroup.danknull=/dank/void
 
-//Items
-item.dank_null_0.name=/dank/null/
-item.dank_null_1.name=/dank/null/MK II
-item.dank_null_2.name=/dank/null/MK III
-item.dank_null_3.name=/dank/null/MK IV
-item.dank_null_4.name=/dank/null/MK V
-item.dank_null_5.name=/dank/null/MK VI
-item.dank_null_6.name=/dank/null/Creative
-item.dank_null_panel.name=RedStone /dank/null Panel
-item.dank_null_panel_0.name=RedStone /dank/null Panel
-item.dank_null_panel_1.name=Lapis /dank/null Panel
-item.dank_null_panel_2.name=Iron /dank/null Panel
-item.dank_null_panel_3.name=Gold /dank/null Panel
-item.dank_null_panel_4.name=Diamond /dank/null Panel
-item.dank_null_panel_5.name=Emerald /dank/null Panel
+##### GUI #####
 
-// Config
-config.dankVoid.displayName=Display Name
-config.dankVoid.superShine=Super Shine
-config.dankVoid.onlyCycleBlocks=Only Cycle Blocks
-config.dankVoid.showHud=Show HUD
-config.dankVoid.showLegacyHud=Show Legacy HUD
-config.dankVoid.alwaysShowTooltips=Always Show Tooltips
-config.dankVoid.defaultSortMode=Default Sort Mode
-config.dankVoid.autoSort=Auto Sort
-config.dankVoid.enableSneakClickingGui=Enable Sneak + Clicking GUI
+gui.config.dankVoid.title=/dank/void Config
+gui.dankVoid.title=/dank/null
 
-// Sort Modes
-dankVoid.sortMode.insertion=Insertion
-dankVoid.sortMode.name=Name
-dankVoid.sortMode.quantity=Quantity
-dankVoid.sortMode.mod=Mod
-dankVoid.sortMode.desc=Sort Mode
-dankVoid.autoSort.desc=Auto Sort
-dankVoid.autoSort.on=On
-dankVoid.autoSort.off=Off
+##### HUD #####
 
-//Blocks
-tile.danknull_dock.name=/dank/null Docking Station
+hud.dankVoid.legacy.selectedItem=Selected Item: %s
+hud.dankVoid.legacy.count=Count: %s
+hud.dankVoid.legacy.infinite=∞
+hud.dankVoid.legacy.placement.all=Place: Place all
+hud.dankVoid.legacy.placement.partial=Place: Place all but %s
+hud.dankVoid.legacy.placement.none=Place: Place none
+hud.dankVoid.legacy.extraction.all=Extract: Extract all
+hud.dankVoid.legacy.extraction.partial=Extract: Extract all but %s
+hud.dankVoid.legacy.extraction.none=Extract: Extract none
+hud.dankVoid.legacy.open=Open with %s
+hud.dankVoid.legacy.openUnbound=No open keybind set
+hud.dankVoid.legacy.oreDictEnabled=Ore Dictionary: Enabled
+hud.dankVoid.legacy.oreDictDisabled=Ore Dictionary: Disabled
+hud.dankVoid.legacy.oreDictUnavailable=Item not OreDicted
 
-//JEI INTEGRATION
-jei.danknull.desc=The /dank/null is a spiritual successor and upgraded version of the OpenBlocks /dev/null/.
-jei.danknull_dock.desc=-Right-click with /dank/null in-hand to place /dank/null in docking station\n-Items can only be extracted from the /dank/null, not inserted-from bottom.\n-Speed is determined by block that is pulling from the dock.
+##### Integration #####
 
-//KeyBindings
-key.categories.danknull=/dank/void
-key.next_item.desc=Cycle to next item in /dank/null
-key.previous_item.desc=Cycle to previous item in /dank/null
-key.open_danknull.desc=Open nearest /dank/null
-key.togglehud.desc=Toggle HUD visibility
-key.sort.desc=Sort items in the /dank/null
-key.toggle_sneak_clicking_gui.desc=Toggle sneak + clicking to open a /dank/null
+dankVoid.integration.jei.dank.desc=The /dank/null is a spiritual successor and upgraded version of the OpenBlocks /dev/null/.
+dankVoid.integration.jei.dock.desc=The Docking Station can be used to place a /dank/null in the world.
+dankVoid.integration.top.docked=Docked
 
-//Misc
-dn.selected_item.desc=Selected Item
-dn.count.desc=Count
-dn.extract.desc=Extract
-dn.place.desc=Place
-dn.extract_mode.desc=Extraction Mode
-dn.placement_mode.desc=Placement Mode
-dn.infinite.desc=Infinite
-dn.no_open_keybind.desc=No open keybind set
-dn.open_with.desc=Open with
-dn.ore_dictionary.desc=Ore Dictionary
-dn.enabled.desc=Enabled
-dn.disabled.desc=Disabled
-dankVoid.sneakClickingGui.status=Sneak + Click Opening: %s
-dn.not_oredicted.desc=Item not OreDicted
-dn.ctrl_click_change.desc=Ctrl+Click to change extraction mode
-dn.o_click_toggle.desc=O+Click to toggle OreDict mode
-dn.p_click_toggle.desc=P+Click to toggle Placement mode
-dn.alt_click_set.desc=Alt+Click to set as selected item
-dn.selected.desc=Selected
-dn.will.desc=Will
-dn.from_slot.desc=from this slot
-dn.do.desc=Do
-dn.not_extract.desc=not extract
-dn.extract_all_but.desc=extract all but
-dn.extract_all.desc=extract all
-dn.not_place.desc=not place
-dn.place_all_but.desc=place all but
-dn.place_all.desc=place all
-dn.right_click_with.desc=Right-click with
-dn.empty_hand_open.desc=empty hand to open GUI
-dn.docked.desc=Docked
-dn.chisel_varient.desc=Variant
-dn.lock.desc=Lock
-dn.unlock.desc=Unlock
-dn.items_per_slot.desc=items per slot
-dn.number_of_slots.desc=Number of slots
+##### Items #####
 
-// HUD Editing
-dankVoid.hudEditor.entry=Reposition HUD
-dankVoid.hudEditor.entry.tooltip=Drag the HUD around to reposition it.
-dankVoid.hudEditor.title=HUD Position
-dankVoid.hudEditor.help=Drag the HUD around to reposition it.
-dankVoid.hudEditor.legacy=Layout: /dank/null
-dankVoid.hudEditor.modern=Layout: /dank/void
-dankVoid.hudEditor.reset=Reset Position
+item.dankVoid.dankRedstone.name=/dank/null/Mk. I
+item.dankVoid.dankLapis.name=/dank/null/Mk. II
+item.dankVoid.dankIron.name=/dank/null/Mk. III
+item.dankVoid.dankGold.name=/dank/null/Mk. IV
+item.dankVoid.dankDiamond.name=/dank/null/Mk. V
+item.dankVoid.dankEmerald.name=/dank/null/Mk. VI
+item.dankVoid.dankCreative.name=/dank/null/Mk. XLII
+
+item.dankVoid.panelRedstone.name=Redstone /dank/null Panel
+item.dankVoid.panelLapis.name=Lapis /dank/null Panel
+item.dankVoid.panelIron.name=Iron /dank/null Panel
+item.dankVoid.panelGold.name=Gold /dank/null Panel
+item.dankVoid.panelDiamond.name=Diamond /dank/null Panel
+item.dankVoid.panelEmerald.name=Emerald /dank/null Panel
+
+item.dankVoid.panelCore.name=/dank/null Panel Core
+
+##### KeyBindings #####
+
+key.categories.dankVoid=/dank/void
+key.dankVoid.extractAction=Extract Action
+key.dankVoid.placeAction=Place Action
+key.dankVoid.oreDictAction=Ore Dictionary Action
+key.dankVoid.selectAction=Select Action
+key.dankVoid.openDank=Open Dank
+key.dankVoid.nextItem=Next Item
+key.dankVoid.previousItem=Previous Item
+key.dankVoid.toggleHud=Toggle HUD
+key.dankVoid.toggleSneakClickOpening=Toggle Sneak-Click Opening
+key.dankVoid.sort=Sort Dank
+key.dankVoid.sortAction=Sort Action
+key.dankVoid.reorder=Reorder Dank Slots
+key.dankVoid.deleteSlot=Delete Creative Slot
+
+message.dankVoid.sneakClickOpening=Sneak-Click Opening: %s
+
+##### Tiles #####
+
+tile.dankVoid.dock.name=/dank/null Docking Station
+
+##### Tooltips #####
+
+# on dank item
+tooltip.dankVoid.itemsPerSlot=Items Per Slot: %s
+tooltip.dankVoid.numberOfSlots=Slots: %s
+
+# in dank
+
+tooltip.dankVoid.header.extract=Extract: %s
+tooltip.dankVoid.header.oreDict=Ore Dictionary: %s
+tooltip.dankVoid.header.place=Place: %s
+tooltip.dankVoid.header.selected=Selected
+tooltip.dankVoid.header.notSelected=Not Selected
+tooltip.dankVoid.header.sortMode=Sort Mode: %s
+
+# %1$s is either tooltip.dankVoid.value.enabled or tooltip.dankVoid.value.disabled
+# %2$s is the sort function keybind + sort keybind (i.e. "S + Middle Click")
+tooltip.dankVoid.hint.autoSort=Auto Sort: %1$s (%2$s)
+tooltip.dankVoid.hint.changeMode.extraction=Change Extraction Mode: %s
+tooltip.dankVoid.hint.changeMode.oreDict=Toggle Ore Dictionary Mode: %s
+tooltip.dankVoid.hint.changeMode.placement=Change Placement Mode: %s
+tooltip.dankVoid.hint.changeMode.sort=Change Sort Mode: %s
+tooltip.dankVoid.hint.changeMode.plusClick=%s + Click
+tooltip.dankVoid.hint.deleteCreativeSlot=Delete Slot: %s
+tooltip.dankVoid.hint.changeMode.plusKeys=%s + %s
+tooltip.dankVoid.hint.changeMode.select=Select: %s
+tooltip.dankVoid.hint.sort=Sort: %s
+tooltip.dankVoid.hint.sort.reorder=Reorder Slots: %s
+
+tooltip.dankVoid.misc.chisel.variant=Variant: %s
+tooltip.dankVoid.misc.count=Count: %s
+tooltip.dankVoid.misc.ghost.delete=Right Click to Delete
+
+tooltip.dankVoid.mode.all=All
+tooltip.dankVoid.mode.none=None
+tooltip.dankVoid.mode.partial=All but %s
+
+tooltip.dankVoid.legacy.autoSort=Auto Sort: %s
+tooltip.dankVoid.legacy.extraction.all=Extraction Mode: Extract all
+tooltip.dankVoid.legacy.extraction.partial=Extraction Mode: Extract all but %s
+tooltip.dankVoid.legacy.extraction.none=Extraction Mode: Extract none
+tooltip.dankVoid.legacy.placement.all=Placement Mode: Place all
+tooltip.dankVoid.legacy.placement.partial=Placement Mode: Place all but %s
+tooltip.dankVoid.legacy.placement.none=Placement Mode: Place none
+tooltip.dankVoid.legacy.hint.oreDict=%s to toggle OreDict mode
+tooltip.dankVoid.legacy.hint.placement=%s to toggle Placement mode
+tooltip.dankVoid.legacy.hint.select=%s to set as selected item
+tooltip.dankVoid.legacy.hint.extraction=%s to change extraction mode
+tooltip.dankVoid.legacy.hint.sortMode=%s to change sort mode
+tooltip.dankVoid.legacy.hint.autoSort=%s to toggle auto sort
+tooltip.dankVoid.legacy.hint.reorder=%s to reorder slots
+tooltip.dankVoid.legacy.hint.plusClick=%s+Click
+tooltip.dankVoid.legacy.hint.plusKeys=%s+%s
+
+tooltip.dankVoid.oreDict.conversions=Available OreDict Conversions:
+tooltip.dankVoid.oreDict.entry=- %s
+
+tooltip.dankVoid.mode.manual=Manual
+tooltip.dankVoid.mode.mod=Mod
+tooltip.dankVoid.mode.name=Name
+tooltip.dankVoid.mode.quantity=Quantity
+
+tooltip.dankVoid.value.infinite=∞
+tooltip.dankVoid.value.enabled=On
+tooltip.dankVoid.value.disabled=Off
+tooltip.dankVoid.value.unbound=Unbound
+tooltip.dankVoid.value.drag=Drag
+
+# DEPRECATED LISTINGS
+
+item.dank_null_0.name=/dank/null/ [Deprecated]
+item.dank_null_1.name=/dank/null/MK II [Deprecated]
+item.dank_null_2.name=/dank/null/MK III [Deprecated]
+item.dank_null_3.name=/dank/null/MK IV [Deprecated]
+item.dank_null_4.name=/dank/null/MK V [Deprecated]
+item.dank_null_5.name=/dank/null/MK VI [Deprecated]
+item.dank_null_6.name=/dank/null/Creative [Deprecated]
+item.dank_null_panel.name=Redstone /dank/null Panel [Deprecated]
+item.dank_null_panel_0.name=Redstone /dank/null Panel [Deprecated]
+item.dank_null_panel_1.name=Lapis /dank/null Panel [Deprecated]
+item.dank_null_panel_2.name=Iron /dank/null Panel [Deprecated]
+item.dank_null_panel_3.name=Gold /dank/null Panel [Deprecated]
+item.dank_null_panel_4.name=Diamond /dank/null Panel [Deprecated]
+item.dank_null_panel_5.name=Emerald /dank/null Panel [Deprecated]
+
+config.dankVoid.displayName=Display Name [Deprecated]
+config.dankVoid.superShine=Super Shine [Deprecated]
+config.dankVoid.onlyCycleBlocks=Only Cycle Blocks [Deprecated]
+config.dankVoid.showHud=Show HUD [Deprecated]
+config.dankVoid.showLegacyHud=Show Legacy HUD [Deprecated]
+config.dankVoid.alwaysShowTooltips=Always Show Tooltips [Deprecated]
+config.dankVoid.defaultSortMode=Default Sort Mode [Deprecated]
+config.dankVoid.autoSort=Auto Sort [Deprecated]
+config.dankVoid.enableSneakClickingGui=Enable Sneak + Clicking GUI [Deprecated]
+
+
+dn.selected_item.desc=Selected Item [Deprecated]
+dn.count.desc=Count [Deprecated]
+dn.extract.desc=Extract [Deprecated]
+dn.place.desc=Place [Deprecated]
+dn.extract_mode.desc=Extraction Mode [Deprecated]
+dn.placement_mode.desc=Placement Mode [Deprecated]
+dn.infinite.desc=Infinite [Deprecated]
+dn.no_open_keybind.desc=No open keybind set [Deprecated]
+dn.open_with.desc=Open with [Deprecated]
+dn.ore_dictionary.desc=Ore Dictionary [Deprecated]
+dn.enabled.desc=Enabled [Deprecated]
+dn.disabled.desc=Disabled [Deprecated]
+dankVoid.sneakClickingGui.status=Sneak + Click Opening: %s [Deprecated]
+dn.not_oredicted.desc=Item not OreDicted [Deprecated]
+dn.ctrl_click_change.desc=Ctrl+Click to change extraction mode [Deprecated]
+dn.o_click_toggle.desc=O+Click to toggle OreDict mode [Deprecated]
+dn.p_click_toggle.desc=P+Click to toggle Placement mode [Deprecated]
+dn.alt_click_set.desc=Alt+Click to set as selected item [Deprecated]
+dn.selected.desc=Selected [Deprecated]
+dn.will.desc=Will [Deprecated]
+dn.from_slot.desc=from this slot [Deprecated]
+dn.do.desc=Do [Deprecated]
+dn.not_extract.desc=not extract [Deprecated]
+dn.extract_all_but.desc=extract all but [Deprecated]
+dn.extract_all.desc=extract all [Deprecated]
+dn.not_place.desc=not place [Deprecated]
+dn.place_all_but.desc=place all but [Deprecated]
+dn.place_all.desc=place all [Deprecated]
+dn.right_click_with.desc=Right-click with [Deprecated]
+dn.empty_hand_open.desc=empty hand to open GUI [Deprecated]
+dn.docked.desc=Docked [Deprecated]
+dn.chisel_varient.desc=Variant [Deprecated]
+dn.lock.desc=Lock [Deprecated]
+dn.unlock.desc=Unlock [Deprecated]
+dn.items_per_slot.desc=items per slot [Deprecated]
+dn.number_of_slots.desc=Number of slots [Deprecated]
+
+key.categories.danknull=/dank/void [Deprecated]
+key.next_item.desc=Cycle to next item in /dank/null [Deprecated]
+key.previous_item.desc=Cycle to previous item in /dank/null [Deprecated]
+key.open_danknull.desc=Open nearest /dank/null [Deprecated]
+key.togglehud.desc=Toggle HUD visibility [Deprecated]
+key.sort.desc=Sort items in the /dank/null [Deprecated]
+key.toggle_sneak_clicking_gui.desc=Toggle sneak + clicking to open a /dank/null [Deprecated]
+
+jei.danknull.desc=The /dank/null is a spiritual successor and upgraded version of the OpenBlocks /dev/null/. [Deprecated]
+jei.danknull_dock.desc=-Right-click with /dank/null in-hand to place /dank/null in docking station\n-Items can only be extracted from the /dank/null, not inserted-from bottom.\n-Speed is determined by block that is pulling from the dock. [Deprecated]
+
+dankVoid.sortMode.insertion=Insertion [Deprecated]
+dankVoid.sortMode.name=Name [Deprecated]
+dankVoid.sortMode.quantity=Quantity [Deprecated]
+dankVoid.sortMode.mod=Mod [Deprecated]
+dankVoid.sortMode.desc=Sort Mode [Deprecated]
+dankVoid.autoSort.desc=Auto Sort [Deprecated]
+dankVoid.autoSort.on=On [Deprecated]
+dankVoid.autoSort.off=Off [Deprecated]
+
+tile.danknull_dock.name=/dank/null Docking Station [Deprecated]

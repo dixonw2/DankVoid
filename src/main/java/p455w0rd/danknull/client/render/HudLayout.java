@@ -1,17 +1,10 @@
 package p455w0rd.danknull.client.render;
 
-import net.minecraftforge.common.config.Configuration;
-import net.minecraftforge.common.config.Property;
-import p455w0rd.danknull.init.ModConfig;
 
 /**
  * Saved positions are fractions of the available travel on each screen axis.
  */
 public final class HudLayout {
-    private static final String CATEGORY = Configuration.CATEGORY_CLIENT + ".hud";
-    private static RelativePosition modernPosition;
-    private static RelativePosition legacyPosition;
-
     private HudLayout() {
     }
 
@@ -68,63 +61,8 @@ public final class HudLayout {
         return relative(anchor, width, height, bounds, new RelativePosition(1D, 1D));
     }
 
-    public static RelativePosition load(final boolean legacy) {
-        if (modernPosition == null || legacyPosition == null) {
-            reload();
-        }
-        return legacy ? legacyPosition : modernPosition;
-    }
-
-    /**
-     * Refresh after configuration synchronization, never during ordinary rendering.
-     */
-    public static void reload() {
-        ModConfig.getInstance().getCategory(CATEGORY).setShowInGui(false);
-        modernPosition = readPosition(false);
-        legacyPosition = readPosition(true);
-    }
-
-    private static RelativePosition readPosition(final boolean legacy) {
-        final Configuration config = ModConfig.getInstance();
-        final String prefix = legacy ? "legacy" : "modern";
-        for (final String axis : new String[] { "X", "Y" }) {
-            final String key = prefix + axis;
-            if (config.hasKey(CATEGORY, key)
-                    && config.getCategory(CATEGORY).get(key).getType() != Property.Type.DOUBLE) {
-                config.getCategory(CATEGORY).remove(key);
-            }
-        }
-
-        // make constants
-        final Property x = config.get(CATEGORY, prefix + "X", legacy ? 1D : 0.975,
-                "Horizontal position within the available HUD travel: 0 = left, 1 = right.")
-                .setShowInGui(false);
-        final Property y = config.get(CATEGORY, prefix + "Y", 1D,
-                "Vertical position within the available HUD travel: 0 = top, 1 = bottom.")
-                .setShowInGui(false);
-        final RelativePosition position = new RelativePosition(x.getDouble(1D), y.getDouble(1D));
-        // Previous pixel offsets cannot be resolved without their original window size.
-        x.set(position.x);
-        y.set(position.y);
-        return position;
-    }
-
     private static double fraction(final double value) {
         return Double.isFinite(value) && value >= 0D && value <= 1D ? value : 1D;
-    }
-
-    public static void save(final boolean legacy, final RelativePosition position) {
-        load(legacy);
-        final Configuration config = ModConfig.getInstance();
-        final String prefix = legacy ? "legacy" : "modern";
-        config.getCategory(CATEGORY).get(prefix + "X").set(position.x);
-        config.getCategory(CATEGORY).get(prefix + "Y").set(position.y);
-        config.save();
-        if (legacy) {
-            legacyPosition = position;
-        } else {
-            modernPosition = position;
-        }
     }
 
     public static Position resolve(final RelativePosition position, final int screenWidth,

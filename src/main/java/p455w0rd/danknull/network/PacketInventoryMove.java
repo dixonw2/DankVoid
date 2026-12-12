@@ -8,7 +8,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import p455w0rd.danknull.container.ContainerDankNull;
-import p455w0rd.danknull.integration.BogoInventoryMoves;
+import p455w0rd.danknull.core.integration.BogoInventoryMoves;
 
 /**
  * The server derives the source item and destination from the open container.
@@ -57,9 +57,10 @@ public class PacketInventoryMove implements IMessage {
                         && container instanceof ContainerDankNull
                         && container.windowId == message.windowId
                         && container.canInteractWith(player)
+                        && container.getCanCraft(player)
+                        && message.slotId >= 0 && message.slotId < container.inventorySlots.size()
                         && player.inventory.getItemStack().isEmpty()) {
-                    BogoInventoryMoves.execute((ContainerDankNull) container,
-                            player, message.slotId, message.action);
+                    BogoInventoryMoves.execute((ContainerDankNull) container, player, message.slotId, message.action);
                 }
             });
             return null;
