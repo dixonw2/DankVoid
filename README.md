@@ -1,6 +1,6 @@
 # /dank/void
 
-A continuation of the mod [/dank/null](https://www.curseforge.com/minecraft/mc-mods/dank-null) by p455w0rd to fix bugs and add features.
+A continuation of the mod [/dank/null](https://www.curseforge.com/minecraft/mc-mods/dank-null) by p455w0rd to fix bugs and add features. Versions below v2.0.0 require [p455w0rd's Library](https://www.curseforge.com/minecraft/mc-mods/p455w0rds-library).
 
 <img width="1490" height="977" alt="main_screenshot" src="https://github.com/user-attachments/assets/9c009739-3366-4b32-a985-f97200c43059" />
 
@@ -56,7 +56,6 @@ A continuation of the mod [/dank/null](https://www.curseforge.com/minecraft/mc-m
 - Critical RCE vulnerability
   - Credit to [jbredwards](https://github.com/p455w0rds-MC-Mods/DankNull/pull/364)
 
-### v2.0.0
 ### v1.9.1
 
 - Vanilla logs and Bedrock have the ore dictionary tag "railBed"
@@ -65,6 +64,21 @@ A continuation of the mod [/dank/null](https://www.curseforge.com/minecraft/mc-m
   - Can bypass Ore Dictionary insertion by manually placing an item into the dank (i.e. oak wood in dank with ore dictionary enabled would normally convert all other logWood to the oak; can put another logWood into the dank by picking up the stack and clicking in an empty slot). If multiple items in the dank share the same ore dictionary name, then the dank will prioritize not-full slots.
 - [DV] Quantity tooltip does not show at exactly 10000 items
 
-## Upgrading from /dank/null
+### v2.0.0
 
-The 2.0 development build uses the replica registry IDs. Existing worlds containing original Danks or docks need a save migration before upgrading. Use a new world for this build.
+- Mod rewrite
+- Mouse Tweaks support
+
+## Upgrading from /dank/null (and /dank/void < v2.0.0)
+
+**This mod _should_ be compatible with existing worlds, but please make a backup first just in case!**
+
+If /dank/null is installed already, simply place this mod in the mods folder and remove the DankNull jar. This mod uses DankVoid.cfg, so DankNull.cfg may be deleted. If upgrading to a version of /dank/void ≥ v2.0.0 and p455w0rd's Library was installed only because of the /dank/null dependency, it may be deleted. For upgrading from a previous version to one ≥ v2.0.0, Danks will keep their inventory, but previously-customized dank settings like extraction/placement modes have been changed, so those will need to be set again, as the new default for extraction and placement is set to All now that there's a memory system for slots.
+
+If you're upgrading from a version of /dank/void below v2.0.0, I recommend deleting the existing DankVoid.cfg file and allow it to get recreated, as it has been overhauled.
+
+**Modpack developers (and players that upgrade themselves):**
+
+If the modpack previously changed the recipe of /dank/null items for versions < v2.0.0, legacyRecipes set to true should restore the custom recipes. The new recipes (and the new generic panel core) were made because I've always found that having leftover colored glass and colored glass panes you likely will never use is a bit dissatisfying.
+
+If it changed each dank's capacity for versions < v2.0.0, the capacity should be updated via the config now (and you'll likely see an error that the script can't run against the original /dank/null method to change it when you load a world). If any other bugs occur, please let me know. 

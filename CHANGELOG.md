@@ -44,6 +44,7 @@ THE CONFIG FILE HAS BEEN OVERHAULED! DELETE AND RECREATE IT.
 - The framerate of the selected item rendered while the dank is held is no longer capped at 20 FPS
 - Add Legacy settings from the original mod for elements like the HUD, tooltips, item glint, etc.
 - Add more integrations (Mouse Tweaks, Inventory Tweaks, etc.)
+- Dank actions are no longer hardcoded (but defaults have changed)
 
 ## Bug Fixes
 

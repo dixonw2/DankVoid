@@ -1,71 +1,431 @@
-//dank/null IT Italian Localizations
+# /dank/void/ - Italiano
 
-//Creative Tab
-itemGroup.danknull=/dank/null
+##### Configurazione #####
 
-//Items
-item.dank_null_0.name=/dank/null/
-item.dank_null_1.name=/dank/null/MK II
-item.dank_null_2.name=/dank/null/MK III
-item.dank_null_3.name=/dank/null/MK IV
-item.dank_null_4.name=/dank/null/MK V
-item.dank_null_5.name=/dank/null/MK VI
-item.dank_null_6.name=/dank/null/Creativa
-item.dank_null_panel.name=Pannello /dank/null di Pietrarossa
-item.dank_null_panel_0.name=Pannello /dank/null di Pietrarossa
-item.dank_null_panel_1.name=Pannello /dank/null Panel di Lapislazzuli
-item.dank_null_panel_2.name=Pannello /dank/null Panel di Ferro
-item.dank_null_panel_3.name=Pannello /dank/null Panel di Oro
-item.dank_null_panel_4.name=Pannello /dank/null Panel di Diamante
-item.dank_null_panel_5.name=Pannello /dank/null Panel di Smeraldo
+# Categorie
 
-//Blocks
-tile.danknull_dock.name=Stazione di attacco per /dank/null
+config.dankVoid.misc=Varie
+config.dankVoid.legacy=Impostazioni classiche
+config.dankVoid.legacy.tooltip=Modifica le opzioni legate alla mod originale
+config.dankVoid.hud=HUD
+config.dankVoid.hud.tooltip=Cambia la visibilità e la posizione dell'HUD
+config.dankVoid.hud.position=Regola HUD
+config.dankVoid.hud.position.tooltip=Trascina l'anteprima dell'HUD per spostarlo
+config.dankVoid.integration=Integrazioni
+config.dankVoid.integration.tooltip=Impostazioni di integrazione con altre mod
+config.dankVoid.integration.mouseTweaks=Mouse Tweaks
+config.dankVoid.integration.mouseTweaks.tooltip=Impostazioni di integrazione con Mouse Tweaks
 
-//JEI INTEGRATION
-jei.danknull.desc=La /dank/null è un successore spirituale e una versione aggiornata della /dev/null nella OpenBlocks.
-jei.danknull.desc0=\nLa §r /dank/null §4§ldi Pietrarossa (MK I) è la versione più bassa con 9 spazi e 2 pile di oggetti per ogni spazio.
-jei.danknull.desc1=\nLa §r /dank/null §9§ldi Lapislazzuli (MK II) è la seconda versione ed ha 18 spazi e 4 pile di oggetti per ogni spazio.
-jei.danknull.desc2=\nLa §r /dank/null §8§ldi Ferro (MK III) è la terza versione ed ha 27 spazi e 8 pile di oggetti per ogni spazio.
-jei.danknull.desc3=\nLa §r /dank/null §6§ld'Oro (MK IV) è la quarta versione ed ha 36 spazi e 16 pile di oggetti per ogni spazio.
-jei.danknull.desc4=\nLa §r /dank/null §b§l di Diamante (MK V) è la quinta versione ed ha 45 spazi e 32 pile di oggetti per ogni spazio.
-jei.danknull.desc5=\nLa §r /dank/null §2§ldi Smeraldo (MK VI) è la versione più alta ed ha 54 spazi e 2.14 miliardi di oggetti per ogni spazio.
-jei.danknull_dock.desc=-Tasto destro  con una /dank/null in mano per piazzarla in una stazione d'attacco\n-Gli oggetti possono solo essere estratti dalla /dank/null, non inseriti dal fondo.\n-La velocita è determinata dal blocco che sta prendendo.
+config.dankVoid.hud.show=Mostra HUD
+config.dankVoid.hud.show.tooltip=Mostra l'HUD quando tieni un Dank in mano
 
-//KeyBindings
-key.categories.danknull=/dank/null
-key.next_item.desc=Cicla all'oggetto successivo nella /dank/null
-key.previous_item.desc=Cicla all'oggetto precedente nella /dank/null
-key.open_danknull.desc=Apri la /dank/null più vicina
+config.dankVoid.integration.mouseTweaks.autoSortDelay=Ritardo ordinamento automatico (ms)
+config.dankVoid.integration.mouseTweaks.autoSortDelay.tooltip=Millisecondi di attesa dopo l'ultimo scorrimento prima di riprendere l'ordinamento automatico
 
-//Misc
-dn.selected_item.desc=Oggetto Selezionato
-dn.count.desc=Conto
-dn.extract.desc=Estrai
-dn.place.desc=Piazza
-dn.extract_mode.desc=Modalità di Estrazione
-dn.placement_mode.desc=Modalità di costruzione
-dn.infinite.desc=Infinito
-dn.no_open_keybind.desc=Nessuna scorciatoia da tastiera impostata
-dn.open_with.desc=Apri con
-dn.ore_dictionary.desc=Ore Dictionary
-dn.enabled.desc=Attivato
-dn.disabled.desc=Disattivato
-dn.not_oredicted.desc=Oggetto senza Ore Dictionary
-dn.ctrl_click_change.desc=Ctrl+Click per cambiare la modalità di Estrazione
-dn.o_click_toggle.desc=O+Click per modificare la modalità di OreDict
-dn.p_click_toggle.desc=P+Click per modificare la modalità di Costruzione
-dn.alt_click_set.desc=Alt+Click per impostare come oggetto selezionato
-dn.selected.desc=Selezionato
-dn.will.desc=è
-dn.from_slot.desc=da questo slot
-dn.do.desc=Fa
-dn.not_extract.desc=non estrarre
-dn.extract_all_but.desc=estrai tutto eccetto
-dn.extract_all.desc=estrai tutto
-dn.right_click_with.desc=Click-Destro con
-dn.empty_hand_open.desc=mano vuota per aprire la GUI
-dn.docked.desc=Ancorata
-dn.chisel_varient.desc=Variante
-dn.lock.desc=Blocco
-dn.unlock.desc=Sblocco
+config.dankVoid.tooltips=Descrizioni
+config.dankVoid.tooltips.tooltip=Personalizza le descrizioni
+config.dankVoid.tooltips.formatting=Formattazione
+config.dankVoid.tooltips.formatting.tooltip=Personalizza l'aspetto delle descrizioni
+config.dankVoid.tooltips.formatting.header=Intestazione
+config.dankVoid.tooltips.formatting.header.tooltip=Personalizza le intestazioni delle sezioni
+config.dankVoid.tooltips.formatting.hint=Suggerimento
+config.dankVoid.tooltips.formatting.hint.tooltip=Personalizza i suggerimenti nelle descrizioni
+config.dankVoid.tooltips.formatting.hintValue=Valore del suggerimento
+config.dankVoid.tooltips.formatting.hintValue.tooltip=Personalizza i valori e le scorciatoie nelle descrizioni
+config.dankVoid.tooltips.formatting.count=Quantità
+config.dankVoid.tooltips.formatting.count.tooltip=Personalizza la descrizione della quantità e il relativo valore
+config.dankVoid.tooltips.formatting.count.hint=Suggerimento
+config.dankVoid.tooltips.formatting.count.hint.tooltip=Personalizza l'etichetta della quantità
+config.dankVoid.tooltips.formatting.count.hintValue=Valore del suggerimento
+config.dankVoid.tooltips.formatting.count.hintValue.tooltip=Personalizza il valore della quantità
+config.dankVoid.tooltips.formatting.ghost=Oggetti fantasma
+config.dankVoid.tooltips.formatting.ghost.tooltip=Personalizza il nome dell'oggetto e il suggerimento per rimuoverlo
+config.dankVoid.tooltips.formatting.ghost.name=Nome dell'oggetto
+config.dankVoid.tooltips.formatting.ghost.name.tooltip=Personalizza il nome dell'oggetto fantasma
+config.dankVoid.tooltips.formatting.ghost.delete=Suggerimento
+config.dankVoid.tooltips.formatting.ghost.delete.tooltip=Personalizza il suggerimento per la rimozione
+config.dankVoid.tooltips.formatting.dyed=Tinto
+config.dankVoid.tooltips.formatting.dyed.tooltip=Personalizza l'indicazione di tintura
+
+config.dankVoid.tooltips.visibility=Visibilità
+config.dankVoid.tooltips.visibility.tooltip=Personalizza la visibilità delle descrizioni
+config.dankVoid.tooltips.visibility.misc=Varie
+config.dankVoid.tooltips.visibility.misc.tooltip=Altre impostazioni di visibilità delle descrizioni
+config.dankVoid.tooltips.visibility.count=Quantità
+config.dankVoid.tooltips.visibility.count.tooltip=Personalizza la visibilità della descrizione della quantità
+config.dankVoid.tooltips.visibility.oreDict=Dizionario dei minerali
+config.dankVoid.tooltips.visibility.oreDict.tooltip=Personalizza le descrizioni del dizionario dei minerali
+config.dankVoid.tooltips.visibility.extraction=Estrazione
+config.dankVoid.tooltips.visibility.extraction.tooltip=Personalizza le descrizioni dell'estrazione
+config.dankVoid.tooltips.visibility.placement=Piazzamento
+config.dankVoid.tooltips.visibility.placement.tooltip=Personalizza le descrizioni del piazzamento
+config.dankVoid.tooltips.visibility.sort=Ordinamento
+config.dankVoid.tooltips.visibility.sort.tooltip=Personalizza le descrizioni dell'ordinamento
+config.dankVoid.tooltips.visibility.selection=Selezione
+config.dankVoid.tooltips.visibility.selection.tooltip=Personalizza le descrizioni della selezione
+config.dankVoid.tooltips.visibility.ghost=Oggetti fantasma
+config.dankVoid.tooltips.visibility.ghost.tooltip=Personalizza le descrizioni degli oggetti fantasma
+
+
+# HUD
+
+config.dankVoid.hud.editor.title=Posizione dell'HUD
+config.dankVoid.hud.editor.help=Trascina l'anteprima dell'HUD per spostarlo.
+config.dankVoid.hud.editor.layout=Disposizione: %s
+config.dankVoid.hud.editor.layout.legacy=/dank/null
+config.dankVoid.hud.editor.layout.new=/dank/void
+config.dankVoid.hud.editor.reset=Ripristina posizione
+
+# Impostazioni classiche
+
+config.dankVoid.legacy.displayName=Nome visualizzato
+config.dankVoid.legacy.displayName.tooltip=Scegli il nome da mostrare per gli oggetti Dank
+config.dankVoid.legacy.glint=Mostra luccichio
+config.dankVoid.legacy.glint.tooltip=Mostra l'effetto di incantamento sugli oggetti Dank
+config.dankVoid.legacy.glint.slow=Luccichio lento
+config.dankVoid.legacy.glint.slow.tooltip=Rallenta l'effetto di incantamento
+config.dankVoid.legacy.superShine=Super Shine
+config.dankVoid.legacy.superShine.tooltip=Usa l'effetto Super Shine originale
+config.dankVoid.legacy.onlyCycleBlocks=Scorri solo tra i blocchi
+config.dankVoid.legacy.onlyCycleBlocks.tooltip=Salta gli oggetti che non sono blocchi quando scorri la selezione
+config.dankVoid.legacy.hud=HUD classico
+config.dankVoid.legacy.hud.tooltip=Usa la disposizione originale dell'HUD di /dank/null
+config.dankVoid.legacy.tooltips=Descrizioni classiche
+config.dankVoid.legacy.tooltips.tooltip=Usa le descrizioni nello stile originale di /dank/null
+
+# Varie
+
+config.dankVoid.misc.sneakClickOpening=Apertura con clic da accovacciati
+config.dankVoid.misc.sneakClickOpening.tooltip=Apri il Dank che hai in mano accovacciandoti e facendo clic
+
+# Descrizioni
+config.dankVoid.tooltips.formatting.bold=Grassetto
+config.dankVoid.tooltips.formatting.bold.tooltip=Mostra il testo in grassetto
+config.dankVoid.tooltips.formatting.italic=Corsivo
+config.dankVoid.tooltips.formatting.italic.tooltip=Mostra il testo in corsivo
+config.dankVoid.tooltips.formatting.underline=Sottolineato
+config.dankVoid.tooltips.formatting.underline.tooltip=Sottolinea il testo
+
+config.dankVoid.tooltips.formatting.count.hint.color=Colore
+config.dankVoid.tooltips.formatting.count.hint.color.tooltip=Colore della descrizione della quantità
+config.dankVoid.tooltips.formatting.count.hintValue.color=Colore
+config.dankVoid.tooltips.formatting.count.hintValue.color.tooltip=Colore del numero che indica la quantità
+config.dankVoid.tooltips.formatting.ghost.name.color=Colore
+config.dankVoid.tooltips.formatting.ghost.name.color.tooltip=Colore del nome dell'oggetto fantasma
+config.dankVoid.tooltips.formatting.ghost.delete.color=Colore
+config.dankVoid.tooltips.formatting.ghost.delete.color.tooltip=Colore del suggerimento per rimuovere con il tasto destro
+config.dankVoid.tooltips.formatting.dyed.color=Colore
+config.dankVoid.tooltips.formatting.dyed.color.tooltip=Colore dell'indicazione di tintura
+config.dankVoid.tooltips.formatting.header.color=Colore
+config.dankVoid.tooltips.formatting.header.color.tooltip=Colore delle intestazioni delle descrizioni
+config.dankVoid.tooltips.formatting.hint.color=Colore
+config.dankVoid.tooltips.formatting.hint.color.tooltip=Colore dei suggerimenti
+config.dankVoid.tooltips.formatting.hintValue.color=Colore
+config.dankVoid.tooltips.formatting.hintValue.color.tooltip=Colore dei valori e delle scorciatoie nei suggerimenti
+config.dankVoid.tooltips.formatting.color.tier=Livello del Dank
+config.dankVoid.tooltips.formatting.color.white=Bianco
+config.dankVoid.tooltips.formatting.color.black=Nero
+config.dankVoid.tooltips.formatting.color.dark_blue=Blu scuro
+config.dankVoid.tooltips.formatting.color.dark_green=Verde scuro
+config.dankVoid.tooltips.formatting.color.dark_aqua=Acquamarina scuro
+config.dankVoid.tooltips.formatting.color.dark_red=Rosso scuro
+config.dankVoid.tooltips.formatting.color.dark_purple=Viola scuro
+config.dankVoid.tooltips.formatting.color.gold=Oro
+config.dankVoid.tooltips.formatting.color.gray=Grigio
+config.dankVoid.tooltips.formatting.color.dark_gray=Grigio scuro
+config.dankVoid.tooltips.formatting.color.blue=Blu
+config.dankVoid.tooltips.formatting.color.green=Verde
+config.dankVoid.tooltips.formatting.color.aqua=Acquamarina
+config.dankVoid.tooltips.formatting.color.red=Rosso
+config.dankVoid.tooltips.formatting.color.light_purple=Viola chiaro
+config.dankVoid.tooltips.formatting.color.yellow=Giallo
+
+config.dankVoid.tooltips.visibility.default=Predefinito
+config.dankVoid.tooltips.visibility.alwaysDisplay=Mostra sempre
+config.dankVoid.tooltips.visibility.hide=Nascondi
+
+config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips=Mostra sempre le descrizioni
+config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips.tooltip=Mostra sempre le descrizioni, anche senza tenere premuto Maiusc
+config.dankVoid.tooltips.visibility.misc.deleteCreativeSlot=Elimina slot creativo
+config.dankVoid.tooltips.visibility.misc.deleteCreativeSlot.tooltip=Quando mostrare il suggerimento per eliminare uno slot nel Dank creativo
+config.dankVoid.tooltips.visibility.misc.dyed=Tinto
+config.dankVoid.tooltips.visibility.misc.dyed.tooltip=Quando mostrare l'indicazione di tintura
+config.dankVoid.tooltips.visibility.misc.itemsPerSlot=Oggetti per slot
+config.dankVoid.tooltips.visibility.misc.itemsPerSlot.tooltip=Quando mostrare la descrizione degli oggetti per slot
+config.dankVoid.tooltips.visibility.misc.numberOfSlots=Numero di slot
+config.dankVoid.tooltips.visibility.misc.numberOfSlots.tooltip=Quando mostrare la descrizione del numero di slot
+config.dankVoid.tooltips.visibility.misc.preview=Anteprima del contenuto del Dank
+config.dankVoid.tooltips.visibility.misc.preview.tooltip=Quando mostrare l'anteprima del contenuto
+config.dankVoid.tooltips.visibility.misc.showHiddenToolTipsOnSectionDisplay=Mostra le descrizioni nascoste della sezione
+config.dankVoid.tooltips.visibility.misc.showHiddenToolTipsOnSectionDisplay.tooltip=Mostra le descrizioni nascoste quando tieni premuto il tasto della relativa sezione
+
+config.dankVoid.tooltips.visibility.count.display=Mostra quantità
+config.dankVoid.tooltips.visibility.count.display.tooltip=Quando mostrare la descrizione della quantità al raggiungimento della soglia
+config.dankVoid.tooltips.visibility.count.threshold=Soglia della quantità
+config.dankVoid.tooltips.visibility.count.threshold.tooltip=Quantità minima per mostrare la relativa descrizione
+
+config.dankVoid.tooltips.visibility.oreDict.header=Modalità del dizionario dei minerali
+config.dankVoid.tooltips.visibility.oreDict.header.tooltip=Quando mostrare la modalità del dizionario dei minerali
+config.dankVoid.tooltips.visibility.oreDict.conversions=Conversioni
+config.dankVoid.tooltips.visibility.oreDict.conversions.tooltip=Quando mostrare l'elenco delle conversioni del dizionario dei minerali
+config.dankVoid.tooltips.visibility.oreDict.keybind=Scorciatoia del dizionario dei minerali
+config.dankVoid.tooltips.visibility.oreDict.keybind.tooltip=Quando mostrare la scorciatoia del dizionario dei minerali
+
+config.dankVoid.tooltips.visibility.ghost.delete=Suggerimento di rimozione
+config.dankVoid.tooltips.visibility.ghost.delete.tooltip=Quando mostrare il suggerimento per rimuovere con un clic
+
+config.dankVoid.tooltips.visibility.sort.autoSort=Ordinamento automatico
+config.dankVoid.tooltips.visibility.sort.autoSort.tooltip=Quando mostrare la descrizione dell'ordinamento automatico
+config.dankVoid.tooltips.visibility.sort.changeMode=Cambia modalità di ordinamento
+config.dankVoid.tooltips.visibility.sort.changeMode.tooltip=Quando mostrare la descrizione per cambiare la modalità di ordinamento
+config.dankVoid.tooltips.visibility.sort.header=Intestazione dell'ordinamento
+config.dankVoid.tooltips.visibility.sort.header.tooltip=Quando mostrare l'intestazione dell'ordinamento
+config.dankVoid.tooltips.visibility.sort.keybind=Scorciatoia di ordinamento
+config.dankVoid.tooltips.visibility.sort.keybind.tooltip=Quando mostrare la scorciatoia di ordinamento
+config.dankVoid.tooltips.visibility.sort.reorder=Riordina slot
+config.dankVoid.tooltips.visibility.sort.reorder.tooltip=Quando mostrare la descrizione per riordinare gli slot
+
+config.dankVoid.tooltips.visibility.extraction.changeMode=Cambia modalità di estrazione
+config.dankVoid.tooltips.visibility.extraction.changeMode.tooltip=Quando mostrare la descrizione per cambiare la modalità di estrazione
+config.dankVoid.tooltips.visibility.extraction.header=Intestazione dell'estrazione
+config.dankVoid.tooltips.visibility.extraction.header.tooltip=Quando mostrare l'intestazione dell'estrazione
+
+config.dankVoid.tooltips.visibility.placement.changeMode=Cambia modalità di piazzamento
+config.dankVoid.tooltips.visibility.placement.changeMode.tooltip=Quando mostrare la descrizione per cambiare la modalità di piazzamento
+config.dankVoid.tooltips.visibility.placement.header=Intestazione del piazzamento
+config.dankVoid.tooltips.visibility.placement.header.tooltip=Quando mostrare l'intestazione del piazzamento
+
+config.dankVoid.tooltips.visibility.selection.header=Intestazione della selezione
+config.dankVoid.tooltips.visibility.selection.header.tooltip=Quando indicare se l'oggetto è selezionato
+config.dankVoid.tooltips.visibility.selection.keybind=Scorciatoia di selezione
+config.dankVoid.tooltips.visibility.selection.keybind.tooltip=Quando mostrare la scorciatoia di selezione
+
+##### Scheda Creativa #####
+
+itemGroup.danknull=/dank/void
+
+##### GUI #####
+
+gui.config.dankVoid.title=Configurazione di /dank/void
+gui.dankVoid.title=/dank/null
+
+##### HUD #####
+
+hud.dankVoid.legacy.selectedItem=Oggetto selezionato: %s
+hud.dankVoid.legacy.count=Quantità: %s
+hud.dankVoid.legacy.infinite=∞
+hud.dankVoid.legacy.placement.all=Piazza: tutto
+hud.dankVoid.legacy.placement.partial=Piazza: tutto tranne %s
+hud.dankVoid.legacy.placement.none=Piazza: niente
+hud.dankVoid.legacy.extraction.all=Estrai: tutto
+hud.dankVoid.legacy.extraction.partial=Estrai: tutto tranne %s
+hud.dankVoid.legacy.extraction.none=Estrai: niente
+hud.dankVoid.legacy.open=Apri con %s
+hud.dankVoid.legacy.openUnbound=Nessuna scorciatoia di apertura assegnata
+hud.dankVoid.legacy.oreDictEnabled=Dizionario dei minerali: attivo
+hud.dankVoid.legacy.oreDictDisabled=Dizionario dei minerali: inattivo
+hud.dankVoid.legacy.oreDictUnavailable=Oggetto assente dal dizionario dei minerali
+
+##### Integrazioni #####
+
+dankVoid.integration.jei.dank.desc=/dank/null è il successore spirituale e una versione migliorata del /dev/null/ di OpenBlocks.
+dankVoid.integration.jei.dock.desc=La stazione di ancoraggio consente di collocare un /dank/null nel mondo.
+dankVoid.integration.top.docked=Ancorato
+
+##### Oggetti #####
+
+item.dankVoid.dankRedstone.name=/dank/null/Mk. I
+item.dankVoid.dankLapis.name=/dank/null/Mk. II
+item.dankVoid.dankIron.name=/dank/null/Mk. III
+item.dankVoid.dankGold.name=/dank/null/Mk. IV
+item.dankVoid.dankDiamond.name=/dank/null/Mk. V
+item.dankVoid.dankEmerald.name=/dank/null/Mk. VI
+item.dankVoid.dankCreative.name=/dank/null/Mk. XLII
+
+item.dankVoid.panelRedstone.name=Pannello /dank/null di redstone
+item.dankVoid.panelLapis.name=Pannello /dank/null di lapislazzuli
+item.dankVoid.panelIron.name=Pannello /dank/null di ferro
+item.dankVoid.panelGold.name=Pannello /dank/null d'oro
+item.dankVoid.panelDiamond.name=Pannello /dank/null di diamante
+item.dankVoid.panelEmerald.name=Pannello /dank/null di smeraldo
+
+item.dankVoid.panelCore.name=Nucleo del pannello /dank/null
+
+##### Comandi #####
+
+key.categories.dankVoid=/dank/void
+key.dankVoid.extractAction=Comando di estrazione
+key.dankVoid.placeAction=Comando di piazzamento
+key.dankVoid.oreDictAction=Comando del dizionario dei minerali
+key.dankVoid.selectAction=Comando di selezione
+key.dankVoid.openDank=Apri Dank
+key.dankVoid.pickBlock=Seleziona il blocco nel Dank
+key.dankVoid.nextItem=Oggetto successivo
+key.dankVoid.previousItem=Oggetto precedente
+key.dankVoid.toggleHud=Mostra o nascondi HUD
+key.dankVoid.toggleSneakClickOpening=Attiva o disattiva l'apertura con clic da accovacciati
+key.dankVoid.sort=Ordina il Dank
+key.dankVoid.sortAction=Comando di ordinamento
+key.dankVoid.reorder=Riordina gli slot del Dank
+key.dankVoid.deleteSlot=Elimina slot creativo
+
+message.dankVoid.sneakClickOpening=Apertura con clic da accovacciati: %s
+
+##### Blocchi #####
+
+tile.dankVoid.dock.name=Stazione di ancoraggio per /dank/null
+
+##### Descrizioni #####
+
+# Sull'oggetto Dank
+tooltip.dankVoid.itemsPerSlot=Oggetti per slot: %s
+tooltip.dankVoid.numberOfSlots=Slot: %s
+
+# All'interno del Dank
+
+tooltip.dankVoid.header.extract=Estrai: %s
+tooltip.dankVoid.header.oreDict=Dizionario dei minerali: %s
+tooltip.dankVoid.header.place=Piazza: %s
+tooltip.dankVoid.header.selected=Selezionato
+tooltip.dankVoid.header.notSelected=Non selezionato
+tooltip.dankVoid.header.sortMode=Modalità di ordinamento: %s
+
+# %1$s è tooltip.dankVoid.value.enabled o tooltip.dankVoid.value.disabled
+# %2$s è il tasto della funzione di ordinamento + il tasto di ordinamento (es. "S + clic centrale")
+tooltip.dankVoid.hint.autoSort=Ordinamento automatico: %1$s (%2$s)
+tooltip.dankVoid.hint.changeMode.extraction=Cambia modalità di estrazione: %s
+tooltip.dankVoid.hint.changeMode.oreDict=Attiva o disattiva il dizionario dei minerali: %s
+tooltip.dankVoid.hint.changeMode.placement=Cambia modalità di piazzamento: %s
+tooltip.dankVoid.hint.changeMode.sort=Cambia modalità di ordinamento: %s
+tooltip.dankVoid.hint.changeMode.plusClick=%s + clic
+tooltip.dankVoid.hint.deleteCreativeSlot=Elimina slot: %s
+tooltip.dankVoid.hint.changeMode.plusKeys=%s + %s
+tooltip.dankVoid.hint.changeMode.select=Seleziona: %s
+tooltip.dankVoid.hint.sort=Ordina: %s
+tooltip.dankVoid.hint.sort.reorder=Riordina slot: %s
+
+tooltip.dankVoid.misc.chisel.variant=Variante: %s
+tooltip.dankVoid.misc.count=Quantità: %s
+tooltip.dankVoid.misc.ghost.delete=Tasto destro per rimuovere
+
+tooltip.dankVoid.mode.all=Tutto
+tooltip.dankVoid.mode.none=Niente
+tooltip.dankVoid.mode.partial=Tutto tranne %s
+
+tooltip.dankVoid.legacy.autoSort=Ordinamento automatico: %s
+tooltip.dankVoid.legacy.extraction.all=Modalità di estrazione: estrai tutto
+tooltip.dankVoid.legacy.extraction.partial=Modalità di estrazione: estrai tutto tranne %s
+tooltip.dankVoid.legacy.extraction.none=Modalità di estrazione: non estrarre nulla
+tooltip.dankVoid.legacy.placement.all=Modalità di piazzamento: piazza tutto
+tooltip.dankVoid.legacy.placement.partial=Modalità di piazzamento: piazza tutto tranne %s
+tooltip.dankVoid.legacy.placement.none=Modalità di piazzamento: non piazzare nulla
+tooltip.dankVoid.legacy.hint.oreDict=%s per attivare o disattivare il dizionario dei minerali
+tooltip.dankVoid.legacy.hint.placement=%s per cambiare la modalità di piazzamento
+tooltip.dankVoid.legacy.hint.select=%s per selezionare l'oggetto
+tooltip.dankVoid.legacy.hint.extraction=%s per cambiare la modalità di estrazione
+tooltip.dankVoid.legacy.hint.sortMode=%s per cambiare la modalità di ordinamento
+tooltip.dankVoid.legacy.hint.autoSort=%s per attivare o disattivare l'ordinamento automatico
+tooltip.dankVoid.legacy.hint.reorder=%s per riordinare gli slot
+tooltip.dankVoid.legacy.hint.plusClick=%s+clic
+tooltip.dankVoid.legacy.hint.plusKeys=%s+%s
+
+tooltip.dankVoid.oreDict.conversions=Conversioni disponibili nel dizionario dei minerali:
+tooltip.dankVoid.oreDict.entry=- %s
+
+tooltip.dankVoid.mode.manual=Manuale
+tooltip.dankVoid.mode.mod=Mod
+tooltip.dankVoid.mode.name=Nome
+tooltip.dankVoid.mode.quantity=Quantità
+
+tooltip.dankVoid.value.infinite=∞
+tooltip.dankVoid.value.enabled=Attivo
+tooltip.dankVoid.value.disabled=Inattivo
+tooltip.dankVoid.value.unbound=Non assegnato
+tooltip.dankVoid.value.drag=Trascina
+
+# CHIAVI OBSOLETE
+
+item.dank_null_0.name=/dank/null/ [Obsoleto]
+item.dank_null_1.name=/dank/null/MK II [Obsoleto]
+item.dank_null_2.name=/dank/null/MK III [Obsoleto]
+item.dank_null_3.name=/dank/null/MK IV [Obsoleto]
+item.dank_null_4.name=/dank/null/MK V [Obsoleto]
+item.dank_null_5.name=/dank/null/MK VI [Obsoleto]
+item.dank_null_6.name=/dank/null/Creativo [Obsoleto]
+item.dank_null_panel.name=Pannello /dank/null di redstone [Obsoleto]
+item.dank_null_panel_0.name=Pannello /dank/null di redstone [Obsoleto]
+item.dank_null_panel_1.name=Pannello /dank/null di lapislazzuli [Obsoleto]
+item.dank_null_panel_2.name=Pannello /dank/null di ferro [Obsoleto]
+item.dank_null_panel_3.name=Pannello /dank/null d'oro [Obsoleto]
+item.dank_null_panel_4.name=Pannello /dank/null di diamante [Obsoleto]
+item.dank_null_panel_5.name=Pannello /dank/null di smeraldo [Obsoleto]
+
+config.dankVoid.displayName=Nome visualizzato [Obsoleto]
+config.dankVoid.superShine=Super Shine [Obsoleto]
+config.dankVoid.onlyCycleBlocks=Scorri solo tra i blocchi [Obsoleto]
+config.dankVoid.showHud=Mostra HUD [Obsoleto]
+config.dankVoid.showLegacyHud=HUD classico [Obsoleto]
+config.dankVoid.alwaysShowTooltips=Mostra sempre le descrizioni [Obsoleto]
+config.dankVoid.defaultSortMode=Modalità di ordinamento predefinita [Obsoleto]
+config.dankVoid.autoSort=Ordinamento automatico [Obsoleto]
+config.dankVoid.enableSneakClickingGui=Apertura con clic da accovacciati [Obsoleto]
+
+
+dn.selected_item.desc=Oggetto Selezionato [Obsoleto]
+dn.count.desc=Quantità [Obsoleto]
+dn.extract.desc=Estrai [Obsoleto]
+dn.place.desc=Piazza [Obsoleto]
+dn.extract_mode.desc=Modalità di Estrazione [Obsoleto]
+dn.placement_mode.desc=Modalità di costruzione [Obsoleto]
+dn.infinite.desc=Infinito [Obsoleto]
+dn.no_open_keybind.desc=Nessuna scorciatoia di apertura assegnata [Obsoleto]
+dn.open_with.desc=Apri con [Obsoleto]
+dn.ore_dictionary.desc=Dizionario dei minerali [Obsoleto]
+dn.enabled.desc=Attivato [Obsoleto]
+dn.disabled.desc=Disattivato [Obsoleto]
+dankVoid.sneakClickingGui.status=Apertura con clic da accovacciati: %s [Obsoleto]
+dn.not_oredicted.desc=Oggetto assente dal dizionario dei minerali [Obsoleto]
+dn.ctrl_click_change.desc=Ctrl+Click per cambiare la modalità di Estrazione [Obsoleto]
+dn.o_click_toggle.desc=O+Click per modificare la modalità di OreDict [Obsoleto]
+dn.p_click_toggle.desc=P+Click per modificare la modalità di Costruzione [Obsoleto]
+dn.alt_click_set.desc=Alt+Click per impostare come oggetto selezionato [Obsoleto]
+dn.selected.desc=Selezionato [Obsoleto]
+dn.will.desc=Farà [Obsoleto]
+dn.from_slot.desc=da questo slot [Obsoleto]
+dn.do.desc=Fai [Obsoleto]
+dn.not_extract.desc=non estrarre [Obsoleto]
+dn.extract_all_but.desc=estrai tutto eccetto [Obsoleto]
+dn.extract_all.desc=estrai tutto [Obsoleto]
+dn.not_place.desc=non piazzare [Obsoleto]
+dn.place_all_but.desc=piazza tutto tranne [Obsoleto]
+dn.place_all.desc=piazza tutto [Obsoleto]
+dn.right_click_with.desc=Fai clic destro con [Obsoleto]
+dn.empty_hand_open.desc=mano vuota per aprire la GUI [Obsoleto]
+dn.docked.desc=Ancorato [Obsoleto]
+dn.chisel_varient.desc=Variante [Obsoleto]
+dn.lock.desc=Blocco [Obsoleto]
+dn.unlock.desc=Sblocco [Obsoleto]
+dn.items_per_slot.desc=Oggetti per slot [Obsoleto]
+dn.number_of_slots.desc=Numero di slot [Obsoleto]
+
+key.categories.danknull=/dank/void [Obsoleto]
+key.next_item.desc=Cicla all'oggetto successivo nella /dank/null [Obsoleto]
+key.previous_item.desc=Cicla all'oggetto precedente nella /dank/null [Obsoleto]
+key.open_danknull.desc=Apri la /dank/null più vicina [Obsoleto]
+key.togglehud.desc=Mostra o nascondi HUD [Obsoleto]
+key.sort.desc=Ordina il Dank [Obsoleto]
+key.toggle_sneak_clicking_gui.desc=Attiva o disattiva l'apertura con clic da accovacciati [Obsoleto]
+
+jei.danknull.desc=/dank/null è il successore spirituale e una versione migliorata del /dev/null/ di OpenBlocks. [Obsoleto]
+jei.danknull_dock.desc=-Tasto destro  con una /dank/null in mano per piazzarla in una stazione d'attacco\n-Gli oggetti possono solo essere estratti dalla /dank/null, non inseriti dal fondo.\n-La velocita è determinata dal blocco che sta prendendo. [Obsoleto]
+
+dankVoid.sortMode.insertion=Ordine di inserimento [Obsoleto]
+dankVoid.sortMode.name=Nome [Obsoleto]
+dankVoid.sortMode.quantity=Quantità [Obsoleto]
+dankVoid.sortMode.mod=Mod [Obsoleto]
+dankVoid.sortMode.desc=Modalità di ordinamento [Obsoleto]
+dankVoid.autoSort.desc=Ordinamento automatico [Obsoleto]
+dankVoid.autoSort.on=Attivo [Obsoleto]
+dankVoid.autoSort.off=Inattivo [Obsoleto]
+
+tile.danknull_dock.name=Stazione di ancoraggio per /dank/null [Obsoleto]

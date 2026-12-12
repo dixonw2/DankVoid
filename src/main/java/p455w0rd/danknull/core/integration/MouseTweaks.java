@@ -15,7 +15,6 @@ import p455w0rd.danknull.network.PacketHandler;
 import yalter.mousetweaks.Config;
 import yalter.mousetweaks.Main;
 import yalter.mousetweaks.MTConfig;
-import yalter.mousetweaks.MTConfig.ScrollHandling;
 import yalter.mousetweaks.MTConfig.WheelSearchOrder;
 import yalter.mousetweaks.MouseState;
 import yalter.mousetweaks.forge.ForgeMouseState;
@@ -109,7 +108,6 @@ public final class MouseTweaks {
             if (config == null || !config.wheelTweak) {
                 return null;
             }
-            this.state.simpleScrolling = config.scrollHandling == yalter.mousetweaks.ScrollHandling.SIMPLE;
             this.state.update();
             return new Scroll(this.state.consumeScrollAmount(), config.wheelScrollDirection.isInverted(),
                     config.wheelScrollDirection.isPositionAware(), overDankSlot,
@@ -130,7 +128,6 @@ public final class MouseTweaks {
             if (!MTConfig.wheelTweak) {
                 return null;
             }
-            this.state.simpleScrolling = MTConfig.scrollHandling == ScrollHandling.SIMPLE;
             this.state.update();
             return new Scroll(this.state.consumeScrollAmount(), MTConfig.wheelScrollDirection.isInverted(),
                     MTConfig.wheelScrollDirection.isPositionAware(), overDankSlot,

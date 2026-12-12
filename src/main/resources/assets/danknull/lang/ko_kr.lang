@@ -1,72 +1,431 @@
-//dank/null KR Korean Localizations
+# /dank/void/ - 한국어
 
-//Creative Tab
-itemGroup.danknull=/dank/null
+##### 설정 #####
 
-//Items
-item.dank_null_0.name=/dank/null/
-item.dank_null_1.name=/dank/null/MK II
-item.dank_null_2.name=/dank/null/MK III
-item.dank_null_3.name=/dank/null/MK IV
-item.dank_null_4.name=/dank/null/MK V
-item.dank_null_5.name=/dank/null/MK VI
-item.dank_null_6.name=/dank/null/Creative
-item.dank_null_panel.name=레드스톤 /dank/null 패널
-item.dank_null_panel_0.name=레드스톤 /dank/null 패널
-item.dank_null_panel_1.name=라피스 /dank/null 패널
-item.dank_null_panel_2.name=철 /dank/null 패널
-item.dank_null_panel_3.name=금 /dank/null 패널
-item.dank_null_panel_4.name=다이아몬드 /dank/null 패널
-item.dank_null_panel_5.name=에메랄드 /dank/null 패널
+# 분류
 
-//Blocks
-tile.danknull_dock.name=/dank/null 도킹 스테이션
+config.dankVoid.misc=기타
+config.dankVoid.legacy=기존 방식
+config.dankVoid.legacy.tooltip=원본 모드와 관련된 옵션을 변경합니다
+config.dankVoid.hud=HUD
+config.dankVoid.hud.tooltip=HUD의 표시 여부와 위치를 변경합니다
+config.dankVoid.hud.position=HUD 조정
+config.dankVoid.hud.position.tooltip=HUD 미리보기를 끌어 위치를 변경합니다
+config.dankVoid.integration=연동
+config.dankVoid.integration.tooltip=다른 모드와의 연동 설정입니다
+config.dankVoid.integration.mouseTweaks=Mouse Tweaks
+config.dankVoid.integration.mouseTweaks.tooltip=Mouse Tweaks 연동 설정입니다
 
-//JEI INTEGRATION
-jei.danknull.desc=/dank/null은 OpenBlocks 모드의 /dev/null/의 정신적인 계승작이며, 업그레이드된 버전이다.
-jei.danknull.desc0=\n§4§l레드스톤§r /dank/null (MK I)은 제일 낮은 티어로 9 슬롯이 있고, 각 슬롯당 2 스택을 가진다.
-jei.danknull.desc1=\n§9§l라피스§r /dank/null (MK II)은 두번째 티어로 18 슬롯이 있고, 각 슬롯당 최대 4 스택을 가진다.
-jei.danknull.desc2=\n§8§l철§r /dank/null (MK III)은 세번째 티어로 27 슬롯이 있고, 각 슬롯 당 8 스택을 가진다.
-jei.danknull.desc3=\n§6§l금§r /dank/null (MK IV)은 네번째 티어로 36 슬롯이 있고, 각 슬롯당 16 스택을 가진다.
-jei.danknull.desc4=\n§b§l다이아몬드§r /dank/null (MK IV)은 다섯번째 티어로 45 슬롯이 있고, 각 슬롯당 32 스택을 가진다.
-jei.danknull.desc5=§2§l에메랄드§r /dank/null (MK VI)은 최종 티어로 54 슬롯이 있고, 각 슬롯당 21억 4천만개의 아이템을 저장할 수 있다.
-jei.danknull_dock.desc=-/dank/null을 우클릭하여 도킹 스테이션에 /dank/null 배치\n-아이템은 /dank/null에서만 꺼낼 수 있으며, 바닥에 있는 것을 넣을 수 없다.\n-독에서 당기는 블록에 의해 속도가 결정된다.
+config.dankVoid.hud.show=HUD 표시
+config.dankVoid.hud.show.tooltip=Dank을 손에 들고 있을 때 HUD를 표시합니다
 
-//KeyBindings
-key.categories.danknull=/dank/null
-key.next_item.desc=/dank/null의 다음 아이템으로 순환
-key.previous_item.desc=/dank/null의 이전 아이템으로 순환
-key.open_danknull.desc=가장 가까운 /dank/null 열기
-key.togglehud.desc=HUD 표시 토글
+config.dankVoid.integration.mouseTweaks.autoSortDelay=자동 정렬 지연 시간(ms)
+config.dankVoid.integration.mouseTweaks.autoSortDelay.tooltip=마지막 휠 스크롤 후 자동 정렬을 재개하기까지 기다리는 시간(밀리초)입니다
 
-//Misc
-dn.selected_item.desc=선택된 아이템
-dn.count.desc=갯수
-dn.extract.desc=꺼내기
-dn.place.desc=놓기
-dn.extract_mode.desc=추출 모드
-dn.placement_mode.desc=배치 모드
-dn.infinite.desc=무한
-dn.no_open_keybind.desc=키 설정이 열리지 않음
-dn.open_with.desc=Open with
-dn.ore_dictionary.desc=광물 사전(Ore Dictionary)
-dn.enabled.desc=활성화
-dn.disabled.desc=비활성화
-dn.not_oredicted.desc=광물 사전에 없는 아이템
-dn.ctrl_click_change.desc=Ctrl+Click 하여 추출 모드 변경
-dn.o_click_toggle.desc=O+Click 하여 광물 사전 모드 변경
-dn.p_click_toggle.desc=P+Click 하여 배치 모드 변경
-dn.alt_click_set.desc=Alt+Click 하여 선택된 아이템 설정
-dn.selected.desc=선택됨
-dn.will.desc=Will
-dn.from_slot.desc=from this slot
-dn.do.desc=Do
-dn.not_extract.desc=추출하지 않음
-dn.extract_all_but.desc=제외하고 모두 추출
-dn.extract_all.desc=모두 추출
-dn.right_click_with.desc=Right-click with
-dn.empty_hand_open.desc=GUI를 열기 위해 손을 비우세요
-dn.docked.desc=도킹됨
-dn.chisel_varient.desc=변종
-dn.lock.desc=잠금
-dn.unlock.desc=잠금 풀림
+config.dankVoid.tooltips=툴팁
+config.dankVoid.tooltips.tooltip=툴팁을 꾸밉니다
+config.dankVoid.tooltips.formatting=서식
+config.dankVoid.tooltips.formatting.tooltip=툴팁의 모양을 꾸밉니다
+config.dankVoid.tooltips.formatting.header=제목
+config.dankVoid.tooltips.formatting.header.tooltip=섹션 제목을 꾸밉니다
+config.dankVoid.tooltips.formatting.hint=안내
+config.dankVoid.tooltips.formatting.hint.tooltip=툴팁의 안내 문구를 꾸밉니다
+config.dankVoid.tooltips.formatting.hintValue=안내 값
+config.dankVoid.tooltips.formatting.hintValue.tooltip=툴팁의 값과 단축키를 꾸밉니다
+config.dankVoid.tooltips.formatting.count=수량
+config.dankVoid.tooltips.formatting.count.tooltip=수량 툴팁과 숫자 값을 꾸밉니다
+config.dankVoid.tooltips.formatting.count.hint=안내
+config.dankVoid.tooltips.formatting.count.hint.tooltip=수량 안내 문구를 꾸밉니다
+config.dankVoid.tooltips.formatting.count.hintValue=안내 값
+config.dankVoid.tooltips.formatting.count.hintValue.tooltip=수량 값을 꾸밉니다
+config.dankVoid.tooltips.formatting.ghost=고스트 아이템
+config.dankVoid.tooltips.formatting.ghost.tooltip=아이템 이름과 삭제 안내를 꾸밉니다
+config.dankVoid.tooltips.formatting.ghost.name=아이템 이름
+config.dankVoid.tooltips.formatting.ghost.name.tooltip=고스트 아이템의 이름을 꾸밉니다
+config.dankVoid.tooltips.formatting.ghost.delete=안내
+config.dankVoid.tooltips.formatting.ghost.delete.tooltip=삭제 안내 문구를 꾸밉니다
+config.dankVoid.tooltips.formatting.dyed=염색됨
+config.dankVoid.tooltips.formatting.dyed.tooltip=염색 안내 문구를 꾸밉니다
+
+config.dankVoid.tooltips.visibility=표시 여부
+config.dankVoid.tooltips.visibility.tooltip=툴팁이 표시되는 조건을 설정합니다
+config.dankVoid.tooltips.visibility.misc=기타
+config.dankVoid.tooltips.visibility.misc.tooltip=기타 툴팁 표시 설정입니다
+config.dankVoid.tooltips.visibility.count=수량
+config.dankVoid.tooltips.visibility.count.tooltip=수량 툴팁이 표시되는 조건을 설정합니다
+config.dankVoid.tooltips.visibility.oreDict=광물 사전
+config.dankVoid.tooltips.visibility.oreDict.tooltip=광물 사전 툴팁을 설정합니다
+config.dankVoid.tooltips.visibility.extraction=추출
+config.dankVoid.tooltips.visibility.extraction.tooltip=추출 툴팁을 설정합니다
+config.dankVoid.tooltips.visibility.placement=배치
+config.dankVoid.tooltips.visibility.placement.tooltip=배치 툴팁을 설정합니다
+config.dankVoid.tooltips.visibility.sort=정렬
+config.dankVoid.tooltips.visibility.sort.tooltip=정렬 툴팁을 설정합니다
+config.dankVoid.tooltips.visibility.selection=선택
+config.dankVoid.tooltips.visibility.selection.tooltip=선택 툴팁을 설정합니다
+config.dankVoid.tooltips.visibility.ghost=고스트 아이템
+config.dankVoid.tooltips.visibility.ghost.tooltip=고스트 아이템 툴팁을 설정합니다
+
+
+# HUD
+
+config.dankVoid.hud.editor.title=HUD 위치
+config.dankVoid.hud.editor.help=HUD 미리보기를 끌어서 옮길 수 있습니다.
+config.dankVoid.hud.editor.layout=레이아웃: %s
+config.dankVoid.hud.editor.layout.legacy=/dank/null
+config.dankVoid.hud.editor.layout.new=/dank/void
+config.dankVoid.hud.editor.reset=위치 초기화
+
+# 기존 방식
+
+config.dankVoid.legacy.displayName=표시 이름
+config.dankVoid.legacy.displayName.tooltip=Dank 아이템에 표시할 이름을 선택합니다
+config.dankVoid.legacy.glint=광택 표시
+config.dankVoid.legacy.glint.tooltip=Dank 아이템에 마법 부여 광택을 표시합니다
+config.dankVoid.legacy.glint.slow=느린 광택
+config.dankVoid.legacy.glint.slow.tooltip=마법 부여 광택의 속도를 늦춥니다
+config.dankVoid.legacy.superShine=슈퍼 광택
+config.dankVoid.legacy.superShine.tooltip=원본의 슈퍼 광택 효과를 사용합니다
+config.dankVoid.legacy.onlyCycleBlocks=블록만 순환
+config.dankVoid.legacy.onlyCycleBlocks.tooltip=선택 항목을 순환할 때 블록이 아닌 아이템은 건너뜁니다
+config.dankVoid.legacy.hud=기존 HUD
+config.dankVoid.legacy.hud.tooltip=원본 /dank/null의 HUD 레이아웃을 사용합니다
+config.dankVoid.legacy.tooltips=기존 툴팁
+config.dankVoid.legacy.tooltips.tooltip=원본 /dank/null 스타일의 툴팁을 사용합니다
+
+# 기타
+
+config.dankVoid.misc.sneakClickOpening=웅크리고 클릭하여 열기
+config.dankVoid.misc.sneakClickOpening.tooltip=Dank을 손에 든 채 웅크리고 클릭하면 엽니다
+
+# 툴팁
+config.dankVoid.tooltips.formatting.bold=굵게
+config.dankVoid.tooltips.formatting.bold.tooltip=텍스트를 굵게 표시합니다
+config.dankVoid.tooltips.formatting.italic=기울임꼴
+config.dankVoid.tooltips.formatting.italic.tooltip=텍스트를 기울임꼴로 표시합니다
+config.dankVoid.tooltips.formatting.underline=밑줄
+config.dankVoid.tooltips.formatting.underline.tooltip=텍스트에 밑줄을 긋습니다
+
+config.dankVoid.tooltips.formatting.count.hint.color=색상
+config.dankVoid.tooltips.formatting.count.hint.color.tooltip=수량 툴팁의 색상입니다
+config.dankVoid.tooltips.formatting.count.hintValue.color=색상
+config.dankVoid.tooltips.formatting.count.hintValue.color.tooltip=수량 숫자의 색상입니다
+config.dankVoid.tooltips.formatting.ghost.name.color=색상
+config.dankVoid.tooltips.formatting.ghost.name.color.tooltip=고스트 아이템 이름의 색상입니다
+config.dankVoid.tooltips.formatting.ghost.delete.color=색상
+config.dankVoid.tooltips.formatting.ghost.delete.color.tooltip=우클릭 삭제 안내의 색상입니다
+config.dankVoid.tooltips.formatting.dyed.color=색상
+config.dankVoid.tooltips.formatting.dyed.color.tooltip=염색 툴팁의 색상입니다
+config.dankVoid.tooltips.formatting.header.color=색상
+config.dankVoid.tooltips.formatting.header.color.tooltip=툴팁 섹션 제목의 색상입니다
+config.dankVoid.tooltips.formatting.hint.color=색상
+config.dankVoid.tooltips.formatting.hint.color.tooltip=안내 문구의 색상입니다
+config.dankVoid.tooltips.formatting.hintValue.color=색상
+config.dankVoid.tooltips.formatting.hintValue.color.tooltip=안내에 표시되는 값과 단축키의 색상입니다
+config.dankVoid.tooltips.formatting.color.tier=Dank 등급
+config.dankVoid.tooltips.formatting.color.white=흰색
+config.dankVoid.tooltips.formatting.color.black=검은색
+config.dankVoid.tooltips.formatting.color.dark_blue=짙은 파란색
+config.dankVoid.tooltips.formatting.color.dark_green=짙은 초록색
+config.dankVoid.tooltips.formatting.color.dark_aqua=짙은 청록색
+config.dankVoid.tooltips.formatting.color.dark_red=짙은 빨간색
+config.dankVoid.tooltips.formatting.color.dark_purple=짙은 보라색
+config.dankVoid.tooltips.formatting.color.gold=금색
+config.dankVoid.tooltips.formatting.color.gray=회색
+config.dankVoid.tooltips.formatting.color.dark_gray=짙은 회색
+config.dankVoid.tooltips.formatting.color.blue=파란색
+config.dankVoid.tooltips.formatting.color.green=초록색
+config.dankVoid.tooltips.formatting.color.aqua=청록색
+config.dankVoid.tooltips.formatting.color.red=빨간색
+config.dankVoid.tooltips.formatting.color.light_purple=연보라색
+config.dankVoid.tooltips.formatting.color.yellow=노란색
+
+config.dankVoid.tooltips.visibility.default=기본값
+config.dankVoid.tooltips.visibility.alwaysDisplay=항상 표시
+config.dankVoid.tooltips.visibility.hide=숨기기
+
+config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips=항상 툴팁 표시
+config.dankVoid.tooltips.visibility.misc.alwaysDisplayTooltips.tooltip=Shift 키를 누르지 않아도 항상 툴팁을 표시합니다
+config.dankVoid.tooltips.visibility.misc.deleteCreativeSlot=크리에이티브 슬롯 삭제
+config.dankVoid.tooltips.visibility.misc.deleteCreativeSlot.tooltip=크리에이티브 Dank의 슬롯 삭제 안내를 표시할 조건입니다
+config.dankVoid.tooltips.visibility.misc.dyed=염색됨
+config.dankVoid.tooltips.visibility.misc.dyed.tooltip=염색 툴팁을 표시할 조건입니다
+config.dankVoid.tooltips.visibility.misc.itemsPerSlot=슬롯당 아이템 수
+config.dankVoid.tooltips.visibility.misc.itemsPerSlot.tooltip=슬롯당 아이템 수 툴팁을 표시할 조건입니다
+config.dankVoid.tooltips.visibility.misc.numberOfSlots=슬롯 수
+config.dankVoid.tooltips.visibility.misc.numberOfSlots.tooltip=슬롯 수 툴팁을 표시할 조건입니다
+config.dankVoid.tooltips.visibility.misc.preview=Dank 내용물 미리보기
+config.dankVoid.tooltips.visibility.misc.preview.tooltip=내용물 미리보기를 표시할 조건입니다
+config.dankVoid.tooltips.visibility.misc.showHiddenToolTipsOnSectionDisplay=섹션의 숨겨진 툴팁 표시
+config.dankVoid.tooltips.visibility.misc.showHiddenToolTipsOnSectionDisplay.tooltip=섹션 단축키를 누르고 있으면 해당 섹션의 숨겨진 툴팁을 표시합니다
+
+config.dankVoid.tooltips.visibility.count.display=수량 표시
+config.dankVoid.tooltips.visibility.count.display.tooltip=설정한 기준에 도달했을 때 수량 툴팁을 표시할 조건입니다
+config.dankVoid.tooltips.visibility.count.threshold=수량 표시 기준
+config.dankVoid.tooltips.visibility.count.threshold.tooltip=수량 툴팁을 표시하는 최소 수량입니다
+
+config.dankVoid.tooltips.visibility.oreDict.header=광물 사전 모드
+config.dankVoid.tooltips.visibility.oreDict.header.tooltip=광물 사전 모드를 표시할 조건입니다
+config.dankVoid.tooltips.visibility.oreDict.conversions=변환
+config.dankVoid.tooltips.visibility.oreDict.conversions.tooltip=광물 사전 변환 목록을 표시할 조건입니다
+config.dankVoid.tooltips.visibility.oreDict.keybind=광물 사전 단축키
+config.dankVoid.tooltips.visibility.oreDict.keybind.tooltip=광물 사전 단축키 안내를 표시할 조건입니다
+
+config.dankVoid.tooltips.visibility.ghost.delete=삭제 안내
+config.dankVoid.tooltips.visibility.ghost.delete.tooltip=클릭 삭제 안내를 표시할 조건입니다
+
+config.dankVoid.tooltips.visibility.sort.autoSort=자동 정렬
+config.dankVoid.tooltips.visibility.sort.autoSort.tooltip=자동 정렬 툴팁을 표시할 조건입니다
+config.dankVoid.tooltips.visibility.sort.changeMode=정렬 모드 변경
+config.dankVoid.tooltips.visibility.sort.changeMode.tooltip=정렬 모드 변경 안내를 표시할 조건입니다
+config.dankVoid.tooltips.visibility.sort.header=정렬 제목
+config.dankVoid.tooltips.visibility.sort.header.tooltip=정렬 제목을 표시할 조건입니다
+config.dankVoid.tooltips.visibility.sort.keybind=정렬 단축키
+config.dankVoid.tooltips.visibility.sort.keybind.tooltip=정렬 단축키 안내를 표시할 조건입니다
+config.dankVoid.tooltips.visibility.sort.reorder=슬롯 순서 변경
+config.dankVoid.tooltips.visibility.sort.reorder.tooltip=슬롯 순서 변경 안내를 표시할 조건입니다
+
+config.dankVoid.tooltips.visibility.extraction.changeMode=추출 모드 변경
+config.dankVoid.tooltips.visibility.extraction.changeMode.tooltip=추출 모드 변경 안내를 표시할 조건입니다
+config.dankVoid.tooltips.visibility.extraction.header=추출 제목
+config.dankVoid.tooltips.visibility.extraction.header.tooltip=추출 제목을 표시할 조건입니다
+
+config.dankVoid.tooltips.visibility.placement.changeMode=배치 모드 변경
+config.dankVoid.tooltips.visibility.placement.changeMode.tooltip=배치 모드 변경 안내를 표시할 조건입니다
+config.dankVoid.tooltips.visibility.placement.header=배치 제목
+config.dankVoid.tooltips.visibility.placement.header.tooltip=배치 제목을 표시할 조건입니다
+
+config.dankVoid.tooltips.visibility.selection.header=선택 제목
+config.dankVoid.tooltips.visibility.selection.header.tooltip=선택 여부 툴팁을 표시할 조건입니다
+config.dankVoid.tooltips.visibility.selection.keybind=선택 단축키
+config.dankVoid.tooltips.visibility.selection.keybind.tooltip=선택 단축키 안내를 표시할 조건입니다
+
+##### 크리에이티브 탭 #####
+
+itemGroup.danknull=/dank/void
+
+##### GUI #####
+
+gui.config.dankVoid.title=/dank/void 설정
+gui.dankVoid.title=/dank/null
+
+##### HUD #####
+
+hud.dankVoid.legacy.selectedItem=선택한 아이템: %s
+hud.dankVoid.legacy.count=수량: %s
+hud.dankVoid.legacy.infinite=∞
+hud.dankVoid.legacy.placement.all=배치: 모두 배치
+hud.dankVoid.legacy.placement.partial=배치: %s개를 남기고 모두 배치
+hud.dankVoid.legacy.placement.none=배치: 배치하지 않음
+hud.dankVoid.legacy.extraction.all=추출: 모두 추출
+hud.dankVoid.legacy.extraction.partial=추출: %s개를 남기고 모두 추출
+hud.dankVoid.legacy.extraction.none=추출: 추출하지 않음
+hud.dankVoid.legacy.open=%s 키로 열기
+hud.dankVoid.legacy.openUnbound=열기 단축키 미지정
+hud.dankVoid.legacy.oreDictEnabled=광물 사전: 활성화
+hud.dankVoid.legacy.oreDictDisabled=광물 사전: 비활성화
+hud.dankVoid.legacy.oreDictUnavailable=광물 사전에 없는 아이템
+
+##### 연동 #####
+
+dankVoid.integration.jei.dank.desc=/dank/null은 OpenBlocks의 /dev/null/을 계승하고 개선한 아이템입니다.
+dankVoid.integration.jei.dock.desc=도킹 스테이션을 사용해 /dank/null을 월드에 배치할 수 있습니다.
+dankVoid.integration.top.docked=도킹됨
+
+##### 아이템 #####
+
+item.dankVoid.dankRedstone.name=/dank/null/Mk. I
+item.dankVoid.dankLapis.name=/dank/null/Mk. II
+item.dankVoid.dankIron.name=/dank/null/Mk. III
+item.dankVoid.dankGold.name=/dank/null/Mk. IV
+item.dankVoid.dankDiamond.name=/dank/null/Mk. V
+item.dankVoid.dankEmerald.name=/dank/null/Mk. VI
+item.dankVoid.dankCreative.name=/dank/null/Mk. XLII
+
+item.dankVoid.panelRedstone.name=레드스톤 /dank/null 패널
+item.dankVoid.panelLapis.name=청금석 /dank/null 패널
+item.dankVoid.panelIron.name=철 /dank/null 패널
+item.dankVoid.panelGold.name=금 /dank/null 패널
+item.dankVoid.panelDiamond.name=다이아몬드 /dank/null 패널
+item.dankVoid.panelEmerald.name=에메랄드 /dank/null 패널
+
+item.dankVoid.panelCore.name=/dank/null 패널 코어
+
+##### 단축키 #####
+
+key.categories.dankVoid=/dank/void
+key.dankVoid.extractAction=추출 동작
+key.dankVoid.placeAction=배치 동작
+key.dankVoid.oreDictAction=광물 사전 동작
+key.dankVoid.selectAction=선택 동작
+key.dankVoid.openDank=Dank 열기
+key.dankVoid.pickBlock=Dank에서 블록 선택
+key.dankVoid.nextItem=다음 아이템
+key.dankVoid.previousItem=이전 아이템
+key.dankVoid.toggleHud=HUD 표시 전환
+key.dankVoid.toggleSneakClickOpening=웅크리고 클릭하여 열기 전환
+key.dankVoid.sort=Dank 정렬
+key.dankVoid.sortAction=정렬 동작
+key.dankVoid.reorder=Dank 슬롯 순서 변경
+key.dankVoid.deleteSlot=크리에이티브 슬롯 삭제
+
+message.dankVoid.sneakClickOpening=웅크리고 클릭하여 열기: %s
+
+##### 블록 #####
+
+tile.dankVoid.dock.name=/dank/null 도킹 스테이션
+
+##### 툴팁 #####
+
+# Dank 아이템
+tooltip.dankVoid.itemsPerSlot=슬롯당 아이템 수: %s
+tooltip.dankVoid.numberOfSlots=슬롯 수: %s
+
+# Dank 내부
+
+tooltip.dankVoid.header.extract=추출: %s
+tooltip.dankVoid.header.oreDict=광물 사전: %s
+tooltip.dankVoid.header.place=배치: %s
+tooltip.dankVoid.header.selected=선택됨
+tooltip.dankVoid.header.notSelected=선택되지 않음
+tooltip.dankVoid.header.sortMode=정렬 모드: %s
+
+# %1$s는 tooltip.dankVoid.value.enabled 또는 tooltip.dankVoid.value.disabled입니다
+# %2$s는 정렬 동작 단축키 + 정렬 단축키입니다(예: "S + 가운데 클릭")
+tooltip.dankVoid.hint.autoSort=자동 정렬: %1$s (%2$s)
+tooltip.dankVoid.hint.changeMode.extraction=추출 모드 변경: %s
+tooltip.dankVoid.hint.changeMode.oreDict=광물 사전 모드 전환: %s
+tooltip.dankVoid.hint.changeMode.placement=배치 모드 변경: %s
+tooltip.dankVoid.hint.changeMode.sort=정렬 모드 변경: %s
+tooltip.dankVoid.hint.changeMode.plusClick=%s + 클릭
+tooltip.dankVoid.hint.deleteCreativeSlot=슬롯 삭제: %s
+tooltip.dankVoid.hint.changeMode.plusKeys=%s + %s
+tooltip.dankVoid.hint.changeMode.select=선택: %s
+tooltip.dankVoid.hint.sort=정렬: %s
+tooltip.dankVoid.hint.sort.reorder=슬롯 순서 변경: %s
+
+tooltip.dankVoid.misc.chisel.variant=변형: %s
+tooltip.dankVoid.misc.count=수량: %s
+tooltip.dankVoid.misc.ghost.delete=우클릭으로 삭제
+
+tooltip.dankVoid.mode.all=모두
+tooltip.dankVoid.mode.none=없음
+tooltip.dankVoid.mode.partial=%s개 남기기
+
+tooltip.dankVoid.legacy.autoSort=자동 정렬: %s
+tooltip.dankVoid.legacy.extraction.all=추출 모드: 모두 추출
+tooltip.dankVoid.legacy.extraction.partial=추출 모드: %s개를 남기고 모두 추출
+tooltip.dankVoid.legacy.extraction.none=추출 모드: 추출하지 않음
+tooltip.dankVoid.legacy.placement.all=배치 모드: 모두 배치
+tooltip.dankVoid.legacy.placement.partial=배치 모드: %s개를 남기고 모두 배치
+tooltip.dankVoid.legacy.placement.none=배치 모드: 배치하지 않음
+tooltip.dankVoid.legacy.hint.oreDict=%s: 광물 사전 모드 전환
+tooltip.dankVoid.legacy.hint.placement=%s: 배치 모드 전환
+tooltip.dankVoid.legacy.hint.select=%s: 아이템 선택
+tooltip.dankVoid.legacy.hint.extraction=%s: 추출 모드 변경
+tooltip.dankVoid.legacy.hint.sortMode=%s: 정렬 모드 변경
+tooltip.dankVoid.legacy.hint.autoSort=%s: 자동 정렬 전환
+tooltip.dankVoid.legacy.hint.reorder=%s: 슬롯 순서 변경
+tooltip.dankVoid.legacy.hint.plusClick=%s+클릭
+tooltip.dankVoid.legacy.hint.plusKeys=%s+%s
+
+tooltip.dankVoid.oreDict.conversions=사용 가능한 광물 사전 변환:
+tooltip.dankVoid.oreDict.entry=- %s
+
+tooltip.dankVoid.mode.manual=수동
+tooltip.dankVoid.mode.mod=모드
+tooltip.dankVoid.mode.name=이름
+tooltip.dankVoid.mode.quantity=수량
+
+tooltip.dankVoid.value.infinite=∞
+tooltip.dankVoid.value.enabled=켜짐
+tooltip.dankVoid.value.disabled=꺼짐
+tooltip.dankVoid.value.unbound=미지정
+tooltip.dankVoid.value.drag=끌기
+
+# 사용 중단된 키
+
+item.dank_null_0.name=/dank/null/ [사용 중단]
+item.dank_null_1.name=/dank/null/MK II [사용 중단]
+item.dank_null_2.name=/dank/null/MK III [사용 중단]
+item.dank_null_3.name=/dank/null/MK IV [사용 중단]
+item.dank_null_4.name=/dank/null/MK V [사용 중단]
+item.dank_null_5.name=/dank/null/MK VI [사용 중단]
+item.dank_null_6.name=/dank/null/크리에이티브 [사용 중단]
+item.dank_null_panel.name=레드스톤 /dank/null 패널 [사용 중단]
+item.dank_null_panel_0.name=레드스톤 /dank/null 패널 [사용 중단]
+item.dank_null_panel_1.name=청금석 /dank/null 패널 [사용 중단]
+item.dank_null_panel_2.name=철 /dank/null 패널 [사용 중단]
+item.dank_null_panel_3.name=금 /dank/null 패널 [사용 중단]
+item.dank_null_panel_4.name=다이아몬드 /dank/null 패널 [사용 중단]
+item.dank_null_panel_5.name=에메랄드 /dank/null 패널 [사용 중단]
+
+config.dankVoid.displayName=표시 이름 [사용 중단]
+config.dankVoid.superShine=슈퍼 광택 [사용 중단]
+config.dankVoid.onlyCycleBlocks=블록만 순환 [사용 중단]
+config.dankVoid.showHud=HUD 표시 [사용 중단]
+config.dankVoid.showLegacyHud=기존 HUD [사용 중단]
+config.dankVoid.alwaysShowTooltips=항상 툴팁 표시 [사용 중단]
+config.dankVoid.defaultSortMode=기본 정렬 모드 [사용 중단]
+config.dankVoid.autoSort=자동 정렬 [사용 중단]
+config.dankVoid.enableSneakClickingGui=웅크리고 클릭하여 열기 [사용 중단]
+
+
+dn.selected_item.desc=선택된 아이템 [사용 중단]
+dn.count.desc=수량 [사용 중단]
+dn.extract.desc=꺼내기 [사용 중단]
+dn.place.desc=놓기 [사용 중단]
+dn.extract_mode.desc=추출 모드 [사용 중단]
+dn.placement_mode.desc=배치 모드 [사용 중단]
+dn.infinite.desc=무한 [사용 중단]
+dn.no_open_keybind.desc=열기 단축키 미지정 [사용 중단]
+dn.open_with.desc=열기 단축키 [사용 중단]
+dn.ore_dictionary.desc=광물 사전 [사용 중단]
+dn.enabled.desc=활성화 [사용 중단]
+dn.disabled.desc=비활성화 [사용 중단]
+dankVoid.sneakClickingGui.status=웅크리고 클릭하여 열기: %s [사용 중단]
+dn.not_oredicted.desc=광물 사전에 없는 아이템 [사용 중단]
+dn.ctrl_click_change.desc=Ctrl+Click 하여 추출 모드 변경 [사용 중단]
+dn.o_click_toggle.desc=O+Click 하여 광물 사전 모드 변경 [사용 중단]
+dn.p_click_toggle.desc=P+Click 하여 배치 모드 변경 [사용 중단]
+dn.alt_click_set.desc=Alt+Click 하여 선택된 아이템 설정 [사용 중단]
+dn.selected.desc=선택됨 [사용 중단]
+dn.will.desc=수행함 [사용 중단]
+dn.from_slot.desc=이 슬롯에서 [사용 중단]
+dn.do.desc=실행 [사용 중단]
+dn.not_extract.desc=추출하지 않음 [사용 중단]
+dn.extract_all_but.desc=제외하고 모두 추출 [사용 중단]
+dn.extract_all.desc=모두 추출 [사용 중단]
+dn.not_place.desc=배치하지 않음 [사용 중단]
+dn.place_all_but.desc=제외하고 모두 배치 [사용 중단]
+dn.place_all.desc=모두 배치 [사용 중단]
+dn.right_click_with.desc=우클릭 [사용 중단]
+dn.empty_hand_open.desc=GUI를 열기 위해 손을 비우세요 [사용 중단]
+dn.docked.desc=도킹됨 [사용 중단]
+dn.chisel_varient.desc=변형 [사용 중단]
+dn.lock.desc=잠금 [사용 중단]
+dn.unlock.desc=잠금 풀림 [사용 중단]
+dn.items_per_slot.desc=슬롯당 아이템 수 [사용 중단]
+dn.number_of_slots.desc=슬롯 수 [사용 중단]
+
+key.categories.danknull=/dank/void [사용 중단]
+key.next_item.desc=/dank/null의 다음 아이템으로 순환 [사용 중단]
+key.previous_item.desc=/dank/null의 이전 아이템으로 순환 [사용 중단]
+key.open_danknull.desc=가장 가까운 /dank/null 열기 [사용 중단]
+key.togglehud.desc=HUD 표시 전환 [사용 중단]
+key.sort.desc=Dank 정렬 [사용 중단]
+key.toggle_sneak_clicking_gui.desc=웅크리고 클릭하여 열기 전환 [사용 중단]
+
+jei.danknull.desc=/dank/null은 OpenBlocks의 /dev/null/을 계승하고 개선한 아이템입니다. [사용 중단]
+jei.danknull_dock.desc=-/dank/null을 우클릭하여 도킹 스테이션에 /dank/null 배치\n-아이템은 /dank/null에서만 꺼낼 수 있으며, 바닥에 있는 것을 넣을 수 없다.\n-독에서 당기는 블록에 의해 속도가 결정된다. [사용 중단]
+
+dankVoid.sortMode.insertion=삽입 순서 [사용 중단]
+dankVoid.sortMode.name=이름 [사용 중단]
+dankVoid.sortMode.quantity=수량 [사용 중단]
+dankVoid.sortMode.mod=모드 [사용 중단]
+dankVoid.sortMode.desc=정렬 모드 [사용 중단]
+dankVoid.autoSort.desc=자동 정렬 [사용 중단]
+dankVoid.autoSort.on=켜짐 [사용 중단]
+dankVoid.autoSort.off=꺼짐 [사용 중단]
+
+tile.danknull_dock.name=/dank/null 도킹 스테이션 [사용 중단]

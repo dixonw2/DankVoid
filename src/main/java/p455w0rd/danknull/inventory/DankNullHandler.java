@@ -221,7 +221,8 @@ public class DankNullHandler extends ItemStackHandler {
     public static FluidStack getBucketFluid(final ItemStack stack) {
         final Item item = stack.getItem();
         return item == Items.WATER_BUCKET || item == Items.LAVA_BUCKET || item instanceof UniversalBucket
-                ? FluidUtil.getFluidContained(stack) : null;
+                ? FluidUtil.getFluidContained(stack)
+                : null;
     }
 
     public void cycleExtractionMode(final ItemStack stack, final boolean forward) {
@@ -463,8 +464,10 @@ public class DankNullHandler extends ItemStackHandler {
     public void loadInventory() {
         final NBTTagCompound root = this.dank.getTagCompound();
         final NBTTagCompound data = root != null && root.hasKey(Tags.DATA_TAG, Constants.NBT.TAG_COMPOUND)
-                ? root.getCompoundTag(Tags.DATA_TAG) : null;
-        // Forge can replace a stack's NBT after the placement event accepts or cancels a block.
+                ? root.getCompoundTag(Tags.DATA_TAG)
+                : null;
+        // Forge can replace a stack's NBT after the placement event accepts or cancels
+        // a block.
         if (data != this.loadedData) {
             this.loadedData = data;
             this.deserializeNBT(data == null ? new NBTTagCompound() : data);
@@ -761,10 +764,12 @@ public class DankNullHandler extends ItemStackHandler {
                     final ItemStack stack = new ItemStack(item);
                     final int count = item.getInteger("Count");
                     stack.setCount(this.tier.isCreative() && slots == this.stacks && count > 0
-                            ? Integer.MAX_VALUE : count);
+                            ? Integer.MAX_VALUE
+                            : count);
                     slots.set(slot, stack);
                     final int order = item.hasKey(Tags.MANUAL_ORDER, Constants.NBT.TAG_INT)
-                            ? item.getInteger(Tags.MANUAL_ORDER) : NO_MANUAL_ORDER;
+                            ? item.getInteger(Tags.MANUAL_ORDER)
+                            : NO_MANUAL_ORDER;
                     this.manualOrder[slot] = order >= 0 && order < Integer.MAX_VALUE ? order : slot;
                     this.nextManualOrder = Math.max(this.nextManualOrder, this.manualOrder[slot] + 1);
                 } else {
@@ -962,7 +967,6 @@ public class DankNullHandler extends ItemStackHandler {
         final NBTTagCompound root = this.dank.getTagCompound();
         final NBTTagCompound data = root.getCompoundTag(Tags.DATA_TAG).copy();
 
-        // Replace the handler's data while preserving other settings.
         data.removeTag(Tags.DANK_NULL_INVENTORY);
         data.removeTag(Tags.GHOST_ITEMS);
         data.removeTag(Tags.EXTRACTION_MODES);
@@ -970,6 +974,13 @@ public class DankNullHandler extends ItemStackHandler {
         data.removeTag(Tags.ORE_DICT_ENABLED_ITEMS);
         data.removeTag(Tags.SORT_MODE);
         this.syncState = this.serializeNBT();
+
+        // remove old data from previous versions
+        data.removeTag("selectedIndex");
+        data.removeTag("InsertionOrder");
+        data.removeTag("SortModeInitialized");
+        data.removeTag("AutoSortDefault");
+
         data.merge(this.syncState);
 
         root.setTag(Tags.DATA_TAG, data);
