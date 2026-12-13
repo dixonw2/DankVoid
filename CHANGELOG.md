@@ -22,7 +22,7 @@
   - Higher tiers now require the previous tier to craft
   - Also to hopefully prevent so many leftover crafting items
   - Add config setting that restores the old recipes
-    - If a modpack changed the recipes, this should be set to true
+    - If a modpack changed the recipes, setting this to true will restore those recipes as well
 - Danks' frames can be dyed
   - Similar to Leather armor; undye in a cauldron with water
   - Intended to make danks easier to differentiate at a glance in the inventory
