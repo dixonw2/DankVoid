@@ -492,7 +492,10 @@ public class GuiDankNull extends GuiContainer
         if (!repeated && !KeyBindings.isSelectionHeld() && !KeyBindings.isExtractionHeld()
                 && !KeyBindings.isPlacementHeld() && !KeyBindings.isOreDictHeld()) {
             final Action action = KeyBindings.isSorttActionHeld() ? Action.TOGGLE_AUTO_SORT : Action.SORT;
-            this.sendDankAction(new PacketDankAction(this.inventorySlots.windowId, action));
+            final ContainerDankNull container = (ContainerDankNull) this.inventorySlots;
+            if (action == Action.TOGGLE_AUTO_SORT || !container.getHandler().getAutoSort()) {
+                this.sendDankAction(new PacketDankAction(this.inventorySlots.windowId, action));
+            }
         }
         return true;
     }
