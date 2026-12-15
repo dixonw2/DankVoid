@@ -66,9 +66,10 @@ config.dankVoid.tooltips.visibility.sort=Ordinamento
 config.dankVoid.tooltips.visibility.sort.tooltip=Personalizza le descrizioni dell'ordinamento
 config.dankVoid.tooltips.visibility.selection=Selezione
 config.dankVoid.tooltips.visibility.selection.tooltip=Personalizza le descrizioni della selezione
+config.dankVoid.tooltips.visibility.chisel=Chisel
+config.dankVoid.tooltips.visibility.chisel.tooltip=Personalizza le descrizioni di Chisel
 config.dankVoid.tooltips.visibility.ghost=Oggetti fantasma
 config.dankVoid.tooltips.visibility.ghost.tooltip=Personalizza le descrizioni degli oggetti fantasma
-
 
 # HUD
 
@@ -174,6 +175,8 @@ config.dankVoid.tooltips.visibility.oreDict.conversions.tooltip=Quando mostrare 
 config.dankVoid.tooltips.visibility.oreDict.keybind=Scorciatoia del dizionario dei minerali
 config.dankVoid.tooltips.visibility.oreDict.keybind.tooltip=Quando mostrare la scorciatoia del dizionario dei minerali
 
+config.dankVoid.tooltips.visibility.chisel.variant=Variante
+config.dankVoid.tooltips.visibility.chisel.variant.tooltip=Quando mostrare la descrizione della variante di Chisel
 config.dankVoid.tooltips.visibility.ghost.delete=Suggerimento di rimozione
 config.dankVoid.tooltips.visibility.ghost.delete.tooltip=Quando mostrare il suggerimento per rimuovere con il tasto destro
 

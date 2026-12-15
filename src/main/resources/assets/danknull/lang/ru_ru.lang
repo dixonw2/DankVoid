@@ -66,6 +66,8 @@ config.dankVoid.tooltips.visibility.sort=Сортировка
 config.dankVoid.tooltips.visibility.sort.tooltip=Настроить подсказки о сортировке
 config.dankVoid.tooltips.visibility.selection=Выбор
 config.dankVoid.tooltips.visibility.selection.tooltip=Настроить подсказки о выборе
+config.dankVoid.tooltips.visibility.chisel=Chisel
+config.dankVoid.tooltips.visibility.chisel.tooltip=Настроить подсказки Chisel
 config.dankVoid.tooltips.visibility.ghost=Призрачные предметы
 config.dankVoid.tooltips.visibility.ghost.tooltip=Настроить подсказки призрачных предметов
 
@@ -174,6 +176,8 @@ config.dankVoid.tooltips.visibility.oreDict.conversions.tooltip=Когда по�
 config.dankVoid.tooltips.visibility.oreDict.keybind=Клавиша словаря руд
 config.dankVoid.tooltips.visibility.oreDict.keybind.tooltip=Когда показывать сочетание клавиш для словаря руд
 
+config.dankVoid.tooltips.visibility.chisel.variant=Вариант
+config.dankVoid.tooltips.visibility.chisel.variant.tooltip=Когда показывать подсказку о варианте блока Chisel
 config.dankVoid.tooltips.visibility.ghost.delete=Указание об удалении
 config.dankVoid.tooltips.visibility.ghost.delete.tooltip=Когда показывать указание об удалении правой кнопкой мыши
 

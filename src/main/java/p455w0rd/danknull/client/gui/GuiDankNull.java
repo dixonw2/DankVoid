@@ -701,6 +701,11 @@ public class GuiDankNull extends GuiContainer
             for (int i = tooltipIndex; !variant.isEmpty() && i < tooltip.size(); i++) {
                 if (variant.equals(TextFormatting.getTextWithoutFormattingCodes(tooltip.get(i)))) {
                     tooltip.remove(i);
+                    
+                    if (!DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.Chisel.variant)) {
+                        break;
+                    }
+
                     if (legacy) {
                         tooltip.add(tooltipIndex++, I18n.format("tooltip.dankVoid.misc.chisel.variant",
                                 TextFormatting.GRAY.toString() + TextFormatting.ITALIC + variant));

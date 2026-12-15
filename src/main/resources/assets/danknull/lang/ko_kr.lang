@@ -66,6 +66,8 @@ config.dankVoid.tooltips.visibility.sort=정렬
 config.dankVoid.tooltips.visibility.sort.tooltip=정렬 툴팁을 설정합니다
 config.dankVoid.tooltips.visibility.selection=선택
 config.dankVoid.tooltips.visibility.selection.tooltip=선택 툴팁을 설정합니다
+config.dankVoid.tooltips.visibility.chisel=Chisel
+config.dankVoid.tooltips.visibility.chisel.tooltip=Chisel 툴팁을 설정합니다
 config.dankVoid.tooltips.visibility.ghost=고스트 아이템
 config.dankVoid.tooltips.visibility.ghost.tooltip=고스트 아이템 툴팁을 설정합니다
 
@@ -174,6 +176,8 @@ config.dankVoid.tooltips.visibility.oreDict.conversions.tooltip=광물 사전 �
 config.dankVoid.tooltips.visibility.oreDict.keybind=광물 사전 단축키
 config.dankVoid.tooltips.visibility.oreDict.keybind.tooltip=광물 사전 단축키 안내를 표시할 조건입니다
 
+config.dankVoid.tooltips.visibility.chisel.variant=변형
+config.dankVoid.tooltips.visibility.chisel.variant.tooltip=Chisel 변형 툴팁을 표시할 조건입니다
 config.dankVoid.tooltips.visibility.ghost.delete=삭제 안내
 config.dankVoid.tooltips.visibility.ghost.delete.tooltip=우클릭 삭제 안내를 표시할 조건입니다
 

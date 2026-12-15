@@ -56,6 +56,7 @@ public final class DankNullRenderer extends TileEntityItemStackRenderer {
     private static final int UNDYED_FRAME_COLOR = 0x333333;
     private static final FloatBuffer MODEL_VIEW = BufferUtils.createFloatBuffer(16);
     private static final String GLASS_TEXTURE_PREFIX = DankNull.MOD_ID + ":items/danknull/glass_";
+    private static float angle;
 
     private final IBakedModel model;
     private final DankNullTier tier;
@@ -312,7 +313,9 @@ public final class DankNullRenderer extends TileEntityItemStackRenderer {
         final float scale = block ? 0.4F : 0.5F;
         final float height = perspective == TransformType.NONE || usesDisplayPosition(perspective) ? (block ? 0.64F : 0.72F)
                 : block ? (firstPerson ? 0.8F : 0.56F) : (firstPerson ? 1.0F : 0.7F);
-        final float angle = 360.0F * (Minecraft.getSystemTime() % ROTATION_PERIOD_MILLIS) / ROTATION_PERIOD_MILLIS;
+        if (!mc.isGamePaused()) {
+            angle = 360.0F * (Minecraft.getSystemTime() % ROTATION_PERIOD_MILLIS) / ROTATION_PERIOD_MILLIS;
+        }
         GlStateManager.pushMatrix();
         try {
             GlStateManager.translate(0.5F, height, 0.5F);

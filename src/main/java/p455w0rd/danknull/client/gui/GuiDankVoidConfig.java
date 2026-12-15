@@ -68,7 +68,7 @@ public class GuiDankVoidConfig extends GuiConfig {
                 new ConfigElement(config.getCategory(Formatting.Dyed.CATEGORY)),
                 new ConfigElement(config.getCategory(Formatting.Ghost.CATEGORY)),
                 new ConfigElement(config.getCategory(Formatting.GENERIC_CATEGORY)));
-        final IConfigElement visibility = orderedCategory(config.getCategory(Visibility.CATEGORY),
+        final List<IConfigElement> visibilityChildren = new ArrayList<>(Arrays.asList(
                 new ConfigElement(config.getCategory(Visibility.Misc.CATEGORY)),
                 new ConfigElement(config.getCategory(Visibility.Count.CATEGORY)),
                 new ConfigElement(config.getCategory(Visibility.Extraction.CATEGORY)),
@@ -76,7 +76,15 @@ public class GuiDankVoidConfig extends GuiConfig {
                 new ConfigElement(config.getCategory(Visibility.OreDict.CATEGORY)),
                 new ConfigElement(config.getCategory(Visibility.Selection.CATEGORY)),
                 new ConfigElement(config.getCategory(Visibility.Sort.CATEGORY)),
-                new ConfigElement(config.getCategory(Visibility.Ghost.CATEGORY)));
+                new ConfigElement(config.getCategory(Visibility.Ghost.CATEGORY))));
+
+        if (Loader.isModLoaded("chisel")) {
+            visibilityChildren.add(new ConfigElement(config.getCategory(Visibility.Chisel.CATEGORY)));
+        }
+        
+        final ConfigCategory visibilityCategory = config.getCategory(Visibility.CATEGORY);
+        final IConfigElement visibility = new DummyCategoryElement(visibilityCategory.getName(),
+                visibilityCategory.getLanguagekey(), visibilityChildren);
         return orderedCategory(config.getCategory(ToolTips.CATEGORY), formatting, visibility);
     }
 

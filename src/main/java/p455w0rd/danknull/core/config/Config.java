@@ -404,6 +404,13 @@ public final class Config {
 
                 public static String delete;
             }
+
+            public static final class Chisel {
+                public static final String CATEGORY = Visibility.CATEGORY
+                        + Configuration.CATEGORY_SPLITTER + "chisel";
+
+                public static String variant;
+            }
         }
     }
 
@@ -499,6 +506,8 @@ public final class Config {
                 "config.dankVoid.tooltips.visibility.selection");
         config.setCategoryLanguageKey(ToolTips.Visibility.Ghost.CATEGORY,
                 "config.dankVoid.tooltips.visibility.ghost");
+        config.setCategoryLanguageKey(ToolTips.Visibility.Chisel.CATEGORY,
+                "config.dankVoid.tooltips.visibility.chisel");
         sync();
     }
 
@@ -688,6 +697,10 @@ public final class Config {
         ToolTips.Visibility.Count.threshold = config.getInt("threshold", ToolTips.Visibility.Count.CATEGORY,
                 10000, 0, Integer.MAX_VALUE, "The minimum value for the Count tooltip to display",
                 "config.dankVoid.tooltips.visibility.count.threshold");
+
+        ToolTips.Visibility.Chisel.variant = config.getString("variant", ToolTips.Visibility.Chisel.CATEGORY,
+                ToolTips.Visibility.ALWAYS_DISPLAY, "When the Chisel Variant tooltip is displayed",
+                options, optionTranslationKeys, "config.dankVoid.tooltips.visibility.chisel.variant");
 
         ToolTips.Visibility.OreDict.header = config.getString("header", ToolTips.Visibility.OreDict.CATEGORY,
                 ToolTips.Visibility.DEFAULT, "When the Ore Dictionary mode is displayed",

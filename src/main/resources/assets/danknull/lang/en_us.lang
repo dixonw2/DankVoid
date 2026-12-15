@@ -66,6 +66,8 @@ config.dankVoid.tooltips.visibility.sort=Sort
 config.dankVoid.tooltips.visibility.sort.tooltip=Customize Sort tooltips
 config.dankVoid.tooltips.visibility.selection=Selection
 config.dankVoid.tooltips.visibility.selection.tooltip=Customize Selection tooltips
+config.dankVoid.tooltips.visibility.chisel=Chisel
+config.dankVoid.tooltips.visibility.chisel.tooltip=Customize Chisel tooltips
 config.dankVoid.tooltips.visibility.ghost=Ghost Items
 config.dankVoid.tooltips.visibility.ghost.tooltip=Customize Ghost Item tooltips
 
@@ -174,6 +176,8 @@ config.dankVoid.tooltips.visibility.oreDict.conversions.tooltip=When the list of
 config.dankVoid.tooltips.visibility.oreDict.keybind=Ore Dictionary Keybind
 config.dankVoid.tooltips.visibility.oreDict.keybind.tooltip=When the Ore Dictionary shortcut is displayed
 
+config.dankVoid.tooltips.visibility.chisel.variant=Variant
+config.dankVoid.tooltips.visibility.chisel.variant.tooltip=When the Chisel variant tooltip is displayed
 config.dankVoid.tooltips.visibility.ghost.delete=Delete Hint
 config.dankVoid.tooltips.visibility.ghost.delete.tooltip=When the Right Click to Delete hint is displayed
 
