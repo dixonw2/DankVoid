@@ -71,7 +71,6 @@ config.dankVoid.tooltips.visibility.chisel.tooltip=Customize Chisel tooltips
 config.dankVoid.tooltips.visibility.ghost=Ghost Items
 config.dankVoid.tooltips.visibility.ghost.tooltip=Customize Ghost Item tooltips
 
-
 # HUD
 
 config.dankVoid.hud.editor.title=HUD Position

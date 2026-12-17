@@ -15,6 +15,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.NetworkManager;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.relauncher.Side;
@@ -34,9 +35,14 @@ public final class Config {
         public static boolean allowDockInsertion;
         private static OreDict oreDict = new OreDict(false, OreDict.DEFAULT_BLACKLIST,
                 OreDict.DEFAULT_WHITELIST);
+        private static ItemFilter itemFilter = new ItemFilter(ItemFilter.DEFAULT_BLACKLIST, new String[0]);
 
         public static OreDict getOreDict() {
             return oreDict;
+        }
+
+        public static ItemFilter getItemFilter() {
+            return itemFilter;
         }
 
         public static final class Capacity {
@@ -69,20 +75,8 @@ public final class Config {
 
         public OreDict(final boolean disabled, final String[] blacklist, final String[] whitelist) {
             this.disabled = disabled;
-            this.blacklist = toOreNameSet(blacklist);
-            this.whitelist = toOreNameSet(whitelist);
-        }
-
-        private static Set<String> toOreNameSet(final String[] entries) {
-            final Set<String> names = new HashSet<>();
-            for (final String entry : entries) {
-                final String name = entry.trim();
-                if (!name.isEmpty()) {
-                    names.add(name);
-                }
-            }
-
-            return names;
+            this.blacklist = toNameSet(blacklist);
+            this.whitelist = toNameSet(whitelist);
         }
 
         public List<String> getNames(final ItemStack stack) {
@@ -101,11 +95,51 @@ public final class Config {
         }
     }
 
+    public static final class ItemFilter {
+        private static final String[] DEFAULT_BLACKLIST = Arrays.stream(DankNullTier.VALUES)
+                .map(tier -> tier.getDankNullRegistryName().toString())
+                .toArray(String[]::new);
+        private static final String[] DEFAULT_WHITELIST = {};
+
+        public final Set<String> blacklist;
+        public final Set<String> whitelist;
+
+        public ItemFilter(final String[] blacklist, final String[] whitelist) {
+            this.blacklist = toNameSet(blacklist);
+            this.whitelist = toNameSet(whitelist);
+        }
+
+        public boolean allows(final ItemStack stack) {
+            final ResourceLocation registryName = stack.getItem().getRegistryName();
+            if (registryName == null) {
+                return false;
+            }
+
+            final String name = registryName.toString();
+            final boolean useWhitelist = !this.whitelist.isEmpty();
+            final Set<String> filter = useWhitelist ? this.whitelist : this.blacklist;
+            final boolean matches = filter.contains(name) || filter.contains(name + ":" + stack.getMetadata());
+            return useWhitelist ? matches : !matches;
+        }
+    }
+
+    private static Set<String> toNameSet(final String[] entries) {
+        final Set<String> names = new HashSet<>();
+        for (final String entry : entries) {
+            final String name = entry.trim();
+            if (!name.isEmpty()) {
+                names.add(name);
+            }
+        }
+        return names;
+    }
+
     @SideOnly(Side.CLIENT)
     public static final class Client {
         private static NetworkManager serverConnection;
         private static int[] serverMaxStackSizes;
         private static OreDict serverOreDict;
+        private static ItemFilter serverItemFilter;
         private static boolean serverDisableBucketInteractions;
 
         public static int getCapacity(final DankNullTier tier) {
@@ -117,15 +151,20 @@ public final class Config {
             return serverOreDict == null ? General.getOreDict() : serverOreDict;
         }
 
+        public static ItemFilter getItemFilter() {
+            return serverItemFilter == null ? General.getItemFilter() : serverItemFilter;
+        }
+
         public static boolean areBucketInteractionsDisabled() {
             return serverConnection == null ? General.disableBucketInteractions : serverDisableBucketInteractions;
         }
 
         public static void setServerSettings(final NetworkManager connection, final int[] maxStackSizes,
-                final OreDict oreDict, final boolean disableBucketInteractions) {
+                final OreDict oreDict, final boolean disableBucketInteractions, final ItemFilter itemFilter) {
             serverConnection = connection;
             serverMaxStackSizes = maxStackSizes;
             serverOreDict = oreDict;
+            serverItemFilter = itemFilter;
             serverDisableBucketInteractions = disableBucketInteractions;
         }
 
@@ -134,6 +173,7 @@ public final class Config {
                 serverConnection = null;
                 serverMaxStackSizes = null;
                 serverOreDict = null;
+                serverItemFilter = null;
                 serverDisableBucketInteractions = false;
             }
         }
@@ -446,6 +486,13 @@ public final class Config {
                         "Blacklisted Ore Dictionary conversions"),
                 config.getStringList("oreDictWhitelist", General.CATEGORY, OreDict.DEFAULT_WHITELIST,
                         "Whitelisted Ore Dictionary conversions. A non-empty whitelist overrides the blacklist"));
+        General.itemFilter = new ItemFilter(
+                config.getStringList("itemBlacklist", General.CATEGORY, ItemFilter.DEFAULT_BLACKLIST,
+                        "Items that cannot be inserted into a Dank. Accepts namespace:item for all items of that type or "
+                                + "namespace:item:metadata for an individual item type (i.e. minecraft:dirt:1 for coarse dirt)"),
+                config.getStringList("itemWhitelist", General.CATEGORY, ItemFilter.DEFAULT_WHITELIST,
+                        "Items that can be inserted into a Dank. Use namespace:item for all items or "
+                                + "namespace:item:metadata for one variant (i.e. minecraft:dirt:1 for coarse dirt). A non-empty whitelist overrides the blacklist"));
         for (final DankNullTier tier : DankNullTier.VALUES) {
             if (!tier.isCreative()) {
                 final String key = tier.name().toLowerCase(Locale.ROOT);

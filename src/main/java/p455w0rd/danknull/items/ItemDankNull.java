@@ -27,6 +27,7 @@ import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.SoundCategory;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
@@ -135,7 +136,7 @@ public class ItemDankNull extends Item {
             final Item item = selected.getItem();
             final boolean emptyBucket = item == Items.BUCKET && !areBucketInteractionsDisabled(world);
             final boolean angelBlock = !player.isSneaking() && Loader.isModLoaded("extrautils2") && isAngelBlock(item);
-            if ((emptyBucket || angelBlock) && this.canPlaceSelected(player, handler, selected)) {
+            if ((emptyBucket || angelBlock) && this.canPlaceSelected(player, handler, slot, selected)) {
                 final ItemStack offered = ItemHandlerHelper.copyStackWithSize(selected, 1);
                 final ActionResult<ItemStack> result;
                 final int heldSlot = getHeldSlot(player, hand);
@@ -185,7 +186,7 @@ public class ItemDankNull extends Item {
             return;
         }
 
-        if (!player.capabilities.isFlying && getBlockUnderPlayer(player) == Blocks.AIR) {
+        if (!player.capabilities.isFlying && !hasCollisionUnderPlayer(player)) {
             final boolean tryingToMove = mc.gameSettings.keyBindForward.isKeyDown()
                     || mc.gameSettings.keyBindBack.isKeyDown()
                     || mc.gameSettings.keyBindLeft.isKeyDown()
@@ -202,9 +203,11 @@ public class ItemDankNull extends Item {
         return hand == EnumHand.MAIN_HAND ? player.inventory.currentItem : OFFHAND_SLOT;
     }
 
-    private static Block getBlockUnderPlayer(final EntityPlayer player) {
-        final BlockPos below = new BlockPos(player.posX, player.getEntityBoundingBox().minY - 0.5D, player.posZ);
-        return player.world.getBlockState(below).getBlock();
+    private static boolean hasCollisionUnderPlayer(final EntityPlayer player) {
+        final double feetY = player.getEntityBoundingBox().minY;
+        final AxisAlignedBB below = new AxisAlignedBB(player.posX, feetY - player.stepHeight, player.posZ,
+                player.posX, feetY, player.posZ).grow(0.001D, 0D, 0.001D);
+        return !player.world.getCollisionBoxes(player, below).isEmpty();
     }
 
     public static boolean canOpenInWorld(final EntityPlayer player) {
@@ -264,7 +267,8 @@ public class ItemDankNull extends Item {
             return EnumActionResult.PASS;
         }
         final TileEntity tile = world.getTileEntity(pos);
-        final IFluidHandler tank = tile == null ? null : tile.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, side);
+        final IFluidHandler tank = tile == null ? null
+                : tile.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, side);
         final DankNullHandler handler = getHandler(dank);
         if (tank == null || handler == null) {
             return EnumActionResult.PASS;
@@ -272,7 +276,7 @@ public class ItemDankNull extends Item {
 
         final int slot = handler.getSelected();
         final ItemStack selected = getSelectedStack(handler, slot);
-        if (!this.canPlaceSelected(player, handler, selected)
+        if (!this.canPlaceSelected(player, handler, slot, selected)
                 || !world.isBlockModifiable(player, pos) || !player.canPlayerEdit(pos, side, selected)) {
             return EnumActionResult.PASS;
         }
@@ -280,7 +284,7 @@ public class ItemDankNull extends Item {
             return EnumActionResult.PASS;
         }
         if (!world.isRemote) {
-            // Some tanks expose their storage without notifying the world when it changes.
+            // Some tanks expose their storage without notifying the world when it changes
             tile.markDirty();
             world.markAndNotifyBlock(pos, world.getChunk(pos), state, world.getBlockState(pos), 3);
         }
@@ -346,7 +350,7 @@ public class ItemDankNull extends Item {
         if (fluid == null && !emptyBucket && !(selected.getItem() instanceof ItemBlock)) {
             return EnumActionResult.PASS;
         }
-        if (!this.canPlaceSelected(player, handler, selected)) {
+        if (!this.canPlaceSelected(player, handler, slot, selected)) {
             return EnumActionResult.PASS;
         }
         final ItemStack offered = ItemHandlerHelper.copyStackWithSize(selected, 1);
@@ -361,7 +365,8 @@ public class ItemDankNull extends Item {
                 final int heldSlot = getHeldSlot(player, hand);
                 player.inventory.setInventorySlotContents(heldSlot, offered);
                 try {
-                    activated = state.getBlock().onBlockActivated(world, pos, state, player, hand, side, hitX, hitY, hitZ);
+                    activated = state.getBlock().onBlockActivated(world, pos, state, player, hand, side, hitX, hitY,
+                            hitZ);
                     result = player.getHeldItem(hand);
                 } finally {
                     player.inventory.setInventorySlotContents(heldSlot, dank);
@@ -402,7 +407,8 @@ public class ItemDankNull extends Item {
         } finally {
             player.inventory.setInventorySlotContents(heldSlot, dank);
         }
-        if (!world.isRemote && result == EnumActionResult.SUCCESS && !player.capabilities.isCreativeMode && !this.tier.isCreative()
+        if (!world.isRemote && result == EnumActionResult.SUCCESS && !player.capabilities.isCreativeMode
+                && !this.tier.isCreative()
                 && offered.isEmpty()) {
             handler.consumePlacedItem(slot);
         }
@@ -419,7 +425,11 @@ public class ItemDankNull extends Item {
     }
 
     private boolean canPlaceSelected(final EntityPlayer player, final DankNullHandler handler,
-            final ItemStack selected) {
+            final int slot, final ItemStack selected) {
+        if (!handler.isItemValid(slot, selected)) {
+            return false;
+        }
+
         final ItemMode mode = handler.getPlacementMode(selected);
         return player.capabilities.isCreativeMode || (mode != ItemMode.NONE
                 && (this.tier.isCreative() || selected.getCount() > mode.getKeepCount()));

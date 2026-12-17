@@ -40,8 +40,8 @@ import net.minecraftforge.common.util.Constants;
 import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.blocks.BlockDankNullDock;
 import p455w0rd.danknull.blocks.tiles.TileDankNullDock;
+import p455w0rd.danknull.core.Tags;
 import p455w0rd.danknull.items.DankItems;
-import p455w0rd.danknull.util.Tags;
 
 @Mod.EventBusSubscriber(modid = DankNull.MOD_ID, value = Side.CLIENT)
 public class TESRDankNullDock extends TileEntitySpecialRenderer<TileDankNullDock> {
