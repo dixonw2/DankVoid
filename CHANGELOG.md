@@ -1,4 +1,25 @@
-# v2.0.0
+# v2.0.0 - Beta
+
+## Changes
+
+### General
+
+- Add whitelist/blacklist for items that can be inserted into the dank
+  - Defaults to blacklisting other danks
+- Can now hold the drop keybind over a slot to continuously drop items like vanilla
+
+### Client
+
+- Add Chisel variant tooltip config options
+- Remove extra The One Probe slot information while crouching
+
+### Bug Fixes
+
+- Opening the dank while near an edge now checks step height like regular crouching instead of if there's air underneath the player
+  - Fixes issues where the player could fall through if there's a block that's not air doesn't have a collision box and the player tries to open the dank
+- Release autosorting hold players may have if they log out/the server stops before they do
+
+# v2.0.0 - Alpha
 
 ## Changes
 

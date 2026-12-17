@@ -399,7 +399,8 @@ public class ContainerDankNull extends Container {
                     return ItemStack.EMPTY;
                 }
 
-                final ItemStack stored = this.handler.getStackInSlot(slotId);
+                final Slot slot = this.getSlot(slotId);
+                final ItemStack stored = slot.getStack();
                 final int available = Math.min(
                         stored.getCount(), stored.getMaxStackSize());
                 // if right click, half stack
@@ -407,8 +408,7 @@ public class ContainerDankNull extends Container {
                         ? (available + 1) / 2
                         : available;
 
-                player.inventory.setItemStack(
-                        this.handler.extractItem(slotId, amount, false));
+                player.inventory.setItemStack(slot.decrStackSize(amount));
 
                 return ItemStack.EMPTY;
             }
@@ -449,14 +449,12 @@ public class ContainerDankNull extends Container {
             try {
                 for (int i = slots - 1; i >= 0
                         && cursor.getCount() < cursor.getMaxStackSize(); i--) {
-                    final ItemStack stored = this.handler.getStackInSlot(i);
-
-                    if (!ItemHandlerHelper.canItemStacksStack(cursor, stored)) {
+                    final Slot slot = this.getSlot(i);
+                    if (!ItemHandlerHelper.canItemStacksStack(cursor, slot.getStack())) {
                         continue;
                     }
 
-                    final ItemStack extracted = this.handler.extractItem(
-                            i, cursor.getMaxStackSize() - cursor.getCount(), false);
+                    final ItemStack extracted = slot.decrStackSize(cursor.getMaxStackSize() - cursor.getCount());
                     cursor.grow(extracted.getCount());
                 }
             } finally {
@@ -596,7 +594,7 @@ public class ContainerDankNull extends Container {
             this.mergeItemStack(offered, first, end, false);
         }
 
-        return this.handler.extractItemForTransfer(source, count - offered.getCount());
+        return this.getSlot(source).decrStackSize(count - offered.getCount());
     }
 
     private void mergeWheelStack(final ItemStack stack, final int first, final int end) {

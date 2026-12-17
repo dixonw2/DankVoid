@@ -29,6 +29,7 @@ import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.client.shader.Framebuffer;
 import net.minecraft.init.SoundEvents;
@@ -111,6 +112,7 @@ public class GuiDankNull extends GuiContainer
     @Override
     public void initGui() {
         super.initGui();
+        Keyboard.enableRepeatEvents(true);
         this.ghostIconSize = ITEM_SIZE * new ScaledResolution(this.mc).getScaleFactor();
         if (this.openingHand != null) {
             this.mc.getItemRenderer().resetEquippedProgress(this.openingHand);
@@ -130,6 +132,7 @@ public class GuiDankNull extends GuiContainer
 
     @Override
     public void onGuiClosed() {
+        Keyboard.enableRepeatEvents(false);
         if (this.ghostIcon != null) {
             final int previousFramebuffer = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
             this.ghostIcon.deleteFramebuffer();
@@ -501,7 +504,9 @@ public class GuiDankNull extends GuiContainer
     }
 
     private void updateAutoSortPause() {
-        final boolean paused = isShiftKeyDown() || this.inventoryMoveHeld
+        final boolean dropping = this.getSlotUnderMouse() instanceof SlotDankNull
+                && GameSettings.isKeyDown(this.mc.gameSettings.keyBindDrop);
+        final boolean paused = isShiftKeyDown() || this.inventoryMoveHeld || dropping
                 || Minecraft.getSystemTime() < this.wheelAutoSortResumeTime;
         if (this.autoSortPaused != paused) {
             this.autoSortPaused = paused;
@@ -556,6 +561,9 @@ public class GuiDankNull extends GuiContainer
 
     @Override
     protected void keyTyped(final char typedChar, final int keyCode) throws IOException {
+        if (this.isReordering() && this.mc.gameSettings.keyBindDrop.isActiveAndMatches(keyCode)) {
+            return;
+        }
         if (!this.handleSortShortcut(keyCode, Keyboard.isRepeatEvent())) {
             super.keyTyped(typedChar, keyCode);
         }

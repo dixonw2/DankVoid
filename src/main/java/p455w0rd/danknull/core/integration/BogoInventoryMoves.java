@@ -122,8 +122,7 @@ public final class BogoInventoryMoves {
                         }
 
                         final int amount = single ? 1 : space;
-                        final ItemStack extracted = ((SlotDankNull) source).getItemHandler()
-                                .extractItemForTransfer(source.getSlotIndex(), amount);
+                        final ItemStack extracted = source.decrStackSize(amount);
                         if (extracted.isEmpty()) {
                             sourceIndex++;
                             continue;
