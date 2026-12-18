@@ -284,6 +284,7 @@ tile.dankVoid.dock.name=/dank/null 도킹 스테이션
 ##### 툴팁 #####
 
 # Dank 아이템
+tooltip.dankVoid.creative=크리에이티브
 tooltip.dankVoid.itemsPerSlot=슬롯당 아이템 수: %s
 tooltip.dankVoid.numberOfSlots=슬롯 수: %s
 

@@ -6,12 +6,13 @@
 
 - Add whitelist/blacklist for items that can be inserted into the dank
   - Defaults to blacklisting other danks
-- Can now hold the drop keybind over a slot to continuously drop items like vanilla
 
 ### Client
 
 - Add Chisel variant tooltip config options
 - Remove extra The One Probe slot information while crouching
+- Can now hold the drop keybind over a slot to continuously drop items from the dank like vanilla
+- Change billion abbreviation to G to be more congruent with other mods
 
 ### Bug Fixes
 

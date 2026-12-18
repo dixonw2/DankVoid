@@ -283,6 +283,7 @@ tile.dankVoid.dock.name=/dank/null Docking Station
 ##### Tooltips #####
 
 # on dank item
+tooltip.dankVoid.creative=Creative
 tooltip.dankVoid.itemsPerSlot=Items Per Slot: %s
 tooltip.dankVoid.numberOfSlots=Slots: %s
 

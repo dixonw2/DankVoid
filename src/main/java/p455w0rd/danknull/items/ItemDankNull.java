@@ -107,6 +107,10 @@ public class ItemDankNull extends Item {
         final TextFormatting hintColor = configuredHintColor == null ? tierColor : configuredHintColor;
         final TextFormatting valueColor = configuredValueColor == null ? tierColor : configuredValueColor;
 
+        if (this.tier.isCreative()) {
+            tooltip.add(TextFormatting.DARK_PURPLE + I18n.format("tooltip.dankVoid.creative"));
+        }
+
         if (DankNullToolTip.displayToolTip(Config.ToolTips.Visibility.Misc.numberOfSlots)) {
             final String slots = DankNullToolTip.formatHintValue(
                     Integer.toString(this.tier.getNumSlots()), valueColor, hintColor);

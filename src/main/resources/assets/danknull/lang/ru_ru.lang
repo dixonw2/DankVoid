@@ -284,6 +284,7 @@ tile.dankVoid.dock.name=Док-станция /dank/null
 ##### Подсказки #####
 
 # На предмете Dank
+tooltip.dankVoid.creative=Творческий
 tooltip.dankVoid.itemsPerSlot=Предметов на слот: %s
 tooltip.dankVoid.numberOfSlots=Слотов: %s
 

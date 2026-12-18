@@ -283,6 +283,7 @@ tile.dankVoid.dock.name=Stazione di ancoraggio per /dank/null
 ##### Descrizioni #####
 
 # Sull'oggetto Dank
+tooltip.dankVoid.creative=Creativo
 tooltip.dankVoid.itemsPerSlot=Oggetti per slot: %s
 tooltip.dankVoid.numberOfSlots=Slot: %s
 
