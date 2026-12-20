@@ -17,6 +17,11 @@ public class SlotDankNull extends SlotItemHandler {
     }
 
     @Override
+    public ItemStack decrStackSize(final int amount) {
+        return this.getItemHandler().extractItemForTransfer(this.getSlotIndex(), amount);
+    }
+
+    @Override
     public boolean isItemValid(final ItemStack stack) {
         return this.getItemHandler().canInsertIntoSlot(this.getSlotIndex(), stack);
     }

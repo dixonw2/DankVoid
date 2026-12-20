@@ -32,10 +32,10 @@ import p455w0rd.danknull.DankNull;
 import p455w0rd.danknull.blocks.tiles.TileDankNullDock;
 import p455w0rd.danknull.core.CreativeTab;
 import p455w0rd.danknull.core.GuiHandler;
+import p455w0rd.danknull.core.Tags;
 import p455w0rd.danknull.core.GuiHandler.GUIType;
 import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.items.ItemDankNull;
-import p455w0rd.danknull.util.Tags;
 
 public class BlockDankNullDock extends BlockContainer {
 

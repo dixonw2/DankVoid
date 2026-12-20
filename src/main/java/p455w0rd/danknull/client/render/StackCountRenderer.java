@@ -49,7 +49,7 @@ public final class StackCountRenderer {
 
         // format 1,000,001 as 1.0M, 12,500,000 as 12.5M, Int.MAX as 2.14B, etc
         final int whole = count / divisor;
-        final char suffix = "KMB".charAt(unit);
+        final char suffix = "KMG".charAt(unit);
 
         if (whole >= 100) {
             return Integer.toString(whole) + suffix;

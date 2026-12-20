@@ -104,7 +104,11 @@ public class Events {
 
     @SubscribeEvent
     public static void onPlayerLoggedOut(final PlayerLoggedOutEvent event) {
-        final Container container = event.player.openContainer;
+        resumeAutoSort(event.player);
+    }
+
+    public static void resumeAutoSort(final EntityPlayer player) {
+        final Container container = player.openContainer;
         if (container instanceof ContainerDankNull) {
             ((ContainerDankNull) container).setAutoSortPaused(false);
         }

@@ -66,6 +66,8 @@ config.dankVoid.tooltips.visibility.sort=Сортировка
 config.dankVoid.tooltips.visibility.sort.tooltip=Настроить подсказки о сортировке
 config.dankVoid.tooltips.visibility.selection=Выбор
 config.dankVoid.tooltips.visibility.selection.tooltip=Настроить подсказки о выборе
+config.dankVoid.tooltips.visibility.chisel=Chisel
+config.dankVoid.tooltips.visibility.chisel.tooltip=Настроить подсказки Chisel
 config.dankVoid.tooltips.visibility.ghost=Призрачные предметы
 config.dankVoid.tooltips.visibility.ghost.tooltip=Настроить подсказки призрачных предметов
 
@@ -174,6 +176,8 @@ config.dankVoid.tooltips.visibility.oreDict.conversions.tooltip=Когда по�
 config.dankVoid.tooltips.visibility.oreDict.keybind=Клавиша словаря руд
 config.dankVoid.tooltips.visibility.oreDict.keybind.tooltip=Когда показывать сочетание клавиш для словаря руд
 
+config.dankVoid.tooltips.visibility.chisel.variant=Вариант
+config.dankVoid.tooltips.visibility.chisel.variant.tooltip=Когда показывать подсказку о варианте блока Chisel
 config.dankVoid.tooltips.visibility.ghost.delete=Указание об удалении
 config.dankVoid.tooltips.visibility.ghost.delete.tooltip=Когда показывать указание об удалении правой кнопкой мыши
 
@@ -280,6 +284,7 @@ tile.dankVoid.dock.name=Док-станция /dank/null
 ##### Подсказки #####
 
 # На предмете Dank
+tooltip.dankVoid.creative=Творческий
 tooltip.dankVoid.itemsPerSlot=Предметов на слот: %s
 tooltip.dankVoid.numberOfSlots=Слотов: %s
 
@@ -344,90 +349,3 @@ tooltip.dankVoid.value.enabled=Вкл.
 tooltip.dankVoid.value.disabled=Выкл.
 tooltip.dankVoid.value.unbound=Не назначено
 tooltip.dankVoid.value.drag=Перетащить
-
-# УСТАРЕВШИЕ КЛЮЧИ
-
-item.dank_null_0.name=/dank/null/ [Устарело]
-item.dank_null_1.name=/dank/null/MK II [Устарело]
-item.dank_null_2.name=/dank/null/MK III [Устарело]
-item.dank_null_3.name=/dank/null/MK IV [Устарело]
-item.dank_null_4.name=/dank/null/MK V [Устарело]
-item.dank_null_5.name=/dank/null/MK VI [Устарело]
-item.dank_null_6.name=/dank/null/Творческий [Устарело]
-item.dank_null_panel.name=Редстоуновая панель /dank/null [Устарело]
-item.dank_null_panel_0.name=Редстоуновая панель /dank/null [Устарело]
-item.dank_null_panel_1.name=Лазуритовая панель /dank/null [Устарело]
-item.dank_null_panel_2.name=Железная панель /dank/null [Устарело]
-item.dank_null_panel_3.name=Золотая панель /dank/null [Устарело]
-item.dank_null_panel_4.name=Алмазная панель /dank/null [Устарело]
-item.dank_null_panel_5.name=Изумрудная панель /dank/null [Устарело]
-
-config.dankVoid.displayName=Отображаемое имя [Устарело]
-config.dankVoid.superShine=Усиленный блеск [Устарело]
-config.dankVoid.onlyCycleBlocks=Перебирать только блоки [Устарело]
-config.dankVoid.showHud=Показывать HUD [Устарело]
-config.dankVoid.showLegacyHud=Классический HUD [Устарело]
-config.dankVoid.alwaysShowTooltips=Всегда показывать подсказки [Устарело]
-config.dankVoid.defaultSortMode=Режим сортировки по умолчанию [Устарело]
-config.dankVoid.autoSort=Автосортировка [Устарело]
-config.dankVoid.enableSneakClickingGui=Открытие щелчком вприсядку [Устарело]
-
-
-dn.selected_item.desc=Выбранный предмет [Устарело]
-dn.count.desc=Количество [Устарело]
-dn.extract.desc=Извлечь [Устарело]
-dn.place.desc=Разместить [Устарело]
-dn.extract_mode.desc=Режим извлечения [Устарело]
-dn.placement_mode.desc=Режим размещения [Устарело]
-dn.infinite.desc=Бесконечный [Устарело]
-dn.no_open_keybind.desc=Клавиша открытия не назначена [Устарело]
-dn.open_with.desc=Открыть клавишей [Устарело]
-dn.ore_dictionary.desc=Словарь руд [Устарело]
-dn.enabled.desc=Включено [Устарело]
-dn.disabled.desc=Отключено [Устарело]
-dankVoid.sneakClickingGui.status=Открытие щелчком вприсядку: %s [Устарело]
-dn.not_oredicted.desc=Предмет отсутствует в словаре руд [Устарело]
-dn.ctrl_click_change.desc=Ctrl+Click, чтобы изменить режим извлечения [Устарело]
-dn.o_click_toggle.desc=O+Click, чтобы переключить режим словаря руды [Устарело]
-dn.p_click_toggle.desc=P+Click, чтобы изменить режим размещения [Устарело]
-dn.alt_click_set.desc=Alt+Click, чтобы установить как выбранный предмет [Устарело]
-dn.selected.desc=Выбранный [Устарело]
-dn.will.desc=Будет [Устарело]
-dn.from_slot.desc=из этого слота [Устарело]
-dn.do.desc=Выполнить [Устарело]
-dn.not_extract.desc=не извлекать [Устарело]
-dn.extract_all_but.desc=извлекать все, кроме [Устарело]
-dn.extract_all.desc=извлекать все [Устарело]
-dn.not_place.desc=не размещать [Устарело]
-dn.place_all_but.desc=разместить всё, кроме [Устарело]
-dn.place_all.desc=разместить всё [Устарело]
-dn.right_click_with.desc=Щёлкните правой кнопкой мыши с [Устарело]
-dn.empty_hand_open.desc=пустая рука, чтобы открыть GUI [Устарело]
-dn.docked.desc=Установлен в док-станцию [Устарело]
-dn.chisel_varient.desc=Вариант [Устарело]
-dn.lock.desc=Блокировка [Устарело]
-dn.unlock.desc=разблокировка [Устарело]
-dn.items_per_slot.desc=Предметов на слот [Устарело]
-dn.number_of_slots.desc=Число слотов [Устарело]
-
-key.categories.danknull=/dank/void [Устарело]
-key.next_item.desc=Цикл к след. предмету в /dank/null [Устарело]
-key.previous_item.desc=Цикл к пред. предмету в /dank/null [Устарело]
-key.open_danknull.desc=Открыть ближайший /dank/null [Устарело]
-key.togglehud.desc=Переключить HUD [Устарело]
-key.sort.desc=Отсортировать Dank [Устарело]
-key.toggle_sneak_clicking_gui.desc=Переключить открытие щелчком вприсядку [Устарело]
-
-jei.danknull.desc=/dank/null — идейный наследник и улучшенная версия /dev/null/ из OpenBlocks. [Устарело]
-jei.danknull_dock.desc=-ПКМ с /dank/null в руке, чтобы разместить /dank/null в док-станции\n-Предметы могут быть извлечены только из /dank/null, а не вставлены-снизу.\n-Скорость определяется блоком, который тянет из дока. [Устарело]
-
-dankVoid.sortMode.insertion=Порядок добавления [Устарело]
-dankVoid.sortMode.name=Название [Устарело]
-dankVoid.sortMode.quantity=Количество [Устарело]
-dankVoid.sortMode.mod=Мод [Устарело]
-dankVoid.sortMode.desc=Режим сортировки [Устарело]
-dankVoid.autoSort.desc=Автосортировка [Устарело]
-dankVoid.autoSort.on=Вкл. [Устарело]
-dankVoid.autoSort.off=Выкл. [Устарело]
-
-tile.danknull_dock.name=Док-станция /dank/null [Устарело]

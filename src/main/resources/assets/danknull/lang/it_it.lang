@@ -66,9 +66,10 @@ config.dankVoid.tooltips.visibility.sort=Ordinamento
 config.dankVoid.tooltips.visibility.sort.tooltip=Personalizza le descrizioni dell'ordinamento
 config.dankVoid.tooltips.visibility.selection=Selezione
 config.dankVoid.tooltips.visibility.selection.tooltip=Personalizza le descrizioni della selezione
+config.dankVoid.tooltips.visibility.chisel=Chisel
+config.dankVoid.tooltips.visibility.chisel.tooltip=Personalizza le descrizioni di Chisel
 config.dankVoid.tooltips.visibility.ghost=Oggetti fantasma
 config.dankVoid.tooltips.visibility.ghost.tooltip=Personalizza le descrizioni degli oggetti fantasma
-
 
 # HUD
 
@@ -174,6 +175,8 @@ config.dankVoid.tooltips.visibility.oreDict.conversions.tooltip=Quando mostrare 
 config.dankVoid.tooltips.visibility.oreDict.keybind=Scorciatoia del dizionario dei minerali
 config.dankVoid.tooltips.visibility.oreDict.keybind.tooltip=Quando mostrare la scorciatoia del dizionario dei minerali
 
+config.dankVoid.tooltips.visibility.chisel.variant=Variante
+config.dankVoid.tooltips.visibility.chisel.variant.tooltip=Quando mostrare la descrizione della variante di Chisel
 config.dankVoid.tooltips.visibility.ghost.delete=Suggerimento di rimozione
 config.dankVoid.tooltips.visibility.ghost.delete.tooltip=Quando mostrare il suggerimento per rimuovere con il tasto destro
 
@@ -280,6 +283,7 @@ tile.dankVoid.dock.name=Stazione di ancoraggio per /dank/null
 ##### Descrizioni #####
 
 # Sull'oggetto Dank
+tooltip.dankVoid.creative=Creativo
 tooltip.dankVoid.itemsPerSlot=Oggetti per slot: %s
 tooltip.dankVoid.numberOfSlots=Slot: %s
 
@@ -344,90 +348,3 @@ tooltip.dankVoid.value.enabled=Attivo
 tooltip.dankVoid.value.disabled=Inattivo
 tooltip.dankVoid.value.unbound=Non assegnato
 tooltip.dankVoid.value.drag=Trascina
-
-# CHIAVI OBSOLETE
-
-item.dank_null_0.name=/dank/null/ [Obsoleto]
-item.dank_null_1.name=/dank/null/MK II [Obsoleto]
-item.dank_null_2.name=/dank/null/MK III [Obsoleto]
-item.dank_null_3.name=/dank/null/MK IV [Obsoleto]
-item.dank_null_4.name=/dank/null/MK V [Obsoleto]
-item.dank_null_5.name=/dank/null/MK VI [Obsoleto]
-item.dank_null_6.name=/dank/null/Creativo [Obsoleto]
-item.dank_null_panel.name=Pannello /dank/null di redstone [Obsoleto]
-item.dank_null_panel_0.name=Pannello /dank/null di redstone [Obsoleto]
-item.dank_null_panel_1.name=Pannello /dank/null di lapislazzuli [Obsoleto]
-item.dank_null_panel_2.name=Pannello /dank/null di ferro [Obsoleto]
-item.dank_null_panel_3.name=Pannello /dank/null d'oro [Obsoleto]
-item.dank_null_panel_4.name=Pannello /dank/null di diamante [Obsoleto]
-item.dank_null_panel_5.name=Pannello /dank/null di smeraldo [Obsoleto]
-
-config.dankVoid.displayName=Nome visualizzato [Obsoleto]
-config.dankVoid.superShine=Super Shine [Obsoleto]
-config.dankVoid.onlyCycleBlocks=Scorri solo tra i blocchi [Obsoleto]
-config.dankVoid.showHud=Mostra HUD [Obsoleto]
-config.dankVoid.showLegacyHud=HUD classico [Obsoleto]
-config.dankVoid.alwaysShowTooltips=Mostra sempre le descrizioni [Obsoleto]
-config.dankVoid.defaultSortMode=Modalità di ordinamento predefinita [Obsoleto]
-config.dankVoid.autoSort=Ordinamento automatico [Obsoleto]
-config.dankVoid.enableSneakClickingGui=Apertura con clic da accovacciati [Obsoleto]
-
-
-dn.selected_item.desc=Oggetto Selezionato [Obsoleto]
-dn.count.desc=Quantità [Obsoleto]
-dn.extract.desc=Estrai [Obsoleto]
-dn.place.desc=Piazza [Obsoleto]
-dn.extract_mode.desc=Modalità di Estrazione [Obsoleto]
-dn.placement_mode.desc=Modalità di costruzione [Obsoleto]
-dn.infinite.desc=Infinito [Obsoleto]
-dn.no_open_keybind.desc=Nessuna scorciatoia di apertura assegnata [Obsoleto]
-dn.open_with.desc=Apri con [Obsoleto]
-dn.ore_dictionary.desc=Dizionario dei minerali [Obsoleto]
-dn.enabled.desc=Attivato [Obsoleto]
-dn.disabled.desc=Disattivato [Obsoleto]
-dankVoid.sneakClickingGui.status=Apertura con clic da accovacciati: %s [Obsoleto]
-dn.not_oredicted.desc=Oggetto assente dal dizionario dei minerali [Obsoleto]
-dn.ctrl_click_change.desc=Ctrl+Click per cambiare la modalità di Estrazione [Obsoleto]
-dn.o_click_toggle.desc=O+Click per modificare la modalità di OreDict [Obsoleto]
-dn.p_click_toggle.desc=P+Click per modificare la modalità di Costruzione [Obsoleto]
-dn.alt_click_set.desc=Alt+Click per impostare come oggetto selezionato [Obsoleto]
-dn.selected.desc=Selezionato [Obsoleto]
-dn.will.desc=Farà [Obsoleto]
-dn.from_slot.desc=da questo slot [Obsoleto]
-dn.do.desc=Fai [Obsoleto]
-dn.not_extract.desc=non estrarre [Obsoleto]
-dn.extract_all_but.desc=estrai tutto eccetto [Obsoleto]
-dn.extract_all.desc=estrai tutto [Obsoleto]
-dn.not_place.desc=non piazzare [Obsoleto]
-dn.place_all_but.desc=piazza tutto tranne [Obsoleto]
-dn.place_all.desc=piazza tutto [Obsoleto]
-dn.right_click_with.desc=Fai clic destro con [Obsoleto]
-dn.empty_hand_open.desc=mano vuota per aprire la GUI [Obsoleto]
-dn.docked.desc=Ancorato [Obsoleto]
-dn.chisel_varient.desc=Variante [Obsoleto]
-dn.lock.desc=Blocco [Obsoleto]
-dn.unlock.desc=Sblocco [Obsoleto]
-dn.items_per_slot.desc=Oggetti per slot [Obsoleto]
-dn.number_of_slots.desc=Numero di slot [Obsoleto]
-
-key.categories.danknull=/dank/void [Obsoleto]
-key.next_item.desc=Cicla all'oggetto successivo nella /dank/null [Obsoleto]
-key.previous_item.desc=Cicla all'oggetto precedente nella /dank/null [Obsoleto]
-key.open_danknull.desc=Apri la /dank/null più vicina [Obsoleto]
-key.togglehud.desc=Mostra o nascondi HUD [Obsoleto]
-key.sort.desc=Ordina il Dank [Obsoleto]
-key.toggle_sneak_clicking_gui.desc=Attiva o disattiva l'apertura con clic da accovacciati [Obsoleto]
-
-jei.danknull.desc=/dank/null è il successore spirituale e una versione migliorata del /dev/null/ di OpenBlocks. [Obsoleto]
-jei.danknull_dock.desc=-Tasto destro  con una /dank/null in mano per piazzarla in una stazione d'attacco\n-Gli oggetti possono solo essere estratti dalla /dank/null, non inseriti dal fondo.\n-La velocita è determinata dal blocco che sta prendendo. [Obsoleto]
-
-dankVoid.sortMode.insertion=Ordine di inserimento [Obsoleto]
-dankVoid.sortMode.name=Nome [Obsoleto]
-dankVoid.sortMode.quantity=Quantità [Obsoleto]
-dankVoid.sortMode.mod=Mod [Obsoleto]
-dankVoid.sortMode.desc=Modalità di ordinamento [Obsoleto]
-dankVoid.autoSort.desc=Ordinamento automatico [Obsoleto]
-dankVoid.autoSort.on=Attivo [Obsoleto]
-dankVoid.autoSort.off=Inattivo [Obsoleto]
-
-tile.danknull_dock.name=Stazione di ancoraggio per /dank/null [Obsoleto]

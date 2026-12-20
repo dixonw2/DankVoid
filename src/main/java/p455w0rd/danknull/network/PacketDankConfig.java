@@ -19,15 +19,17 @@ public class PacketDankConfig implements IMessage {
     private int[] maxStacks;
     private Config.OreDict oreDict;
     private boolean disableBucketInteractions;
+    private Config.ItemFilter itemFilter;
 
     public PacketDankConfig() {
     }
 
     public PacketDankConfig(final int[] maxStacks, final Config.OreDict oreDict,
-            final boolean disableBucketInteractions) {
+            final boolean disableBucketInteractions, final Config.ItemFilter itemFilter) {
         this.maxStacks = maxStacks;
         this.oreDict = oreDict;
         this.disableBucketInteractions = disableBucketInteractions;
+        this.itemFilter = itemFilter;
     }
 
     @Override
@@ -39,8 +41,9 @@ public class PacketDankConfig implements IMessage {
             }
         }
         final PacketBuffer packet = new PacketBuffer(buf);
-        this.oreDict = new Config.OreDict(packet.readBoolean(), readOreNames(packet), readOreNames(packet));
+        this.oreDict = new Config.OreDict(packet.readBoolean(), readNames(packet), readNames(packet));
         this.disableBucketInteractions = packet.readBoolean();
+        this.itemFilter = new Config.ItemFilter(readNames(packet), readNames(packet));
     }
 
     @Override
@@ -52,15 +55,17 @@ public class PacketDankConfig implements IMessage {
         }
         buf.writeBoolean(this.oreDict.disabled);
         final PacketBuffer packet = new PacketBuffer(buf);
-        writeOreNames(packet, this.oreDict.blacklist);
-        writeOreNames(packet, this.oreDict.whitelist);
+        writeNames(packet, this.oreDict.blacklist);
+        writeNames(packet, this.oreDict.whitelist);
         packet.writeBoolean(this.disableBucketInteractions);
+        writeNames(packet, this.itemFilter.blacklist);
+        writeNames(packet, this.itemFilter.whitelist);
     }
 
-    private static String[] readOreNames(final PacketBuffer packet) {
+    private static String[] readNames(final PacketBuffer packet) {
         final int count = packet.readVarInt();
         if (count < 0 || count > packet.readableBytes()) {
-            throw new DecoderException("Invalid Ore Dictionary entry count: " + count);
+            throw new DecoderException("Invalid config list size: " + count);
         }
 
         final String[] names = new String[count];
@@ -70,7 +75,7 @@ public class PacketDankConfig implements IMessage {
         return names;
     }
 
-    private static void writeOreNames(final PacketBuffer packet, final Set<String> names) {
+    private static void writeNames(final PacketBuffer packet, final Set<String> names) {
         packet.writeVarInt(names.size());
         for (final String name : names) {
             packet.writeString(name);
@@ -86,7 +91,7 @@ public class PacketDankConfig implements IMessage {
                 if (Minecraft.getMinecraft().getConnection() == ctx.netHandler
                         && connection.isChannelOpen()) {
                     Config.Client.setServerSettings(connection, message.maxStacks, message.oreDict,
-                            message.disableBucketInteractions);
+                            message.disableBucketInteractions, message.itemFilter);
                 }
             });
             return null;

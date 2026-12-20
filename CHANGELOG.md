@@ -4,6 +4,28 @@
 
 ### General
 
+- Add whitelist/blacklist for items that can be inserted into the dank
+  - Defaults to blacklisting other danks
+
+### Client
+
+- Add Chisel variant tooltip config options
+- Remove extra The One Probe slot information while crouching
+- Can now hold the drop keybind over a slot to continuously drop items from the dank like vanilla
+- Change billion abbreviation to G to be more congruent with other mods
+
+### Bug Fixes
+
+- Opening the dank while near an edge now checks step height like regular crouching instead of if there's air underneath the player
+  - Fixes issues where the player could fall through if there's a block that's not air doesn't have a collision box and the player tries to open the dank
+- Release autosorting hold players may have if they log out/the server stops before they do
+
+# v2.0.0 - Alpha
+
+## Changes
+
+### General
+
 - No longer requires p455w0rd's Library
 - Change stack sizes for each tier
   - Redstone: 128 -> 512

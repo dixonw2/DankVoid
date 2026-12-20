@@ -19,10 +19,10 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
+import p455w0rd.danknull.core.Tags;
 import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.inventory.DankNullHandler;
 import p455w0rd.danknull.items.ItemDankNull;
-import p455w0rd.danknull.util.Tags;
 
 public class TileDankNullDock extends TileEntity {
 

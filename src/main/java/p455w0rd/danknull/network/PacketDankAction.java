@@ -182,7 +182,9 @@ public class PacketDankAction implements IMessage {
                         dank.setAutoSortPaused(message.autoSortPaused);
                         break;
                     case SORT:
-                        handler.sortContents();
+                        if (!handler.getAutoSort()) {
+                            handler.sortContents();
+                        }
                         break;
                     case TOGGLE_ORE_DICT:
                         handler.toggleOreDict(stack);

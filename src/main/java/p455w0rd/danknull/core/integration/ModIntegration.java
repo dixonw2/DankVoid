@@ -5,9 +5,6 @@ import p455w0rd.danknull.DankNull;
 import net.minecraftforge.fml.common.event.FMLInterModComms;
 import p455w0rd.danknull.inventory.slot.SlotDankNull;
 
-/**
- * @author p455w0rd
- */
 public class ModIntegration {
 
     public static void preInit() {

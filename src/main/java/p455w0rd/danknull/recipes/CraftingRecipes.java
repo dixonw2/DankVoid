@@ -18,9 +18,6 @@ import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.items.DankItems;
 import p455w0rd.danknull.items.ItemDankNullPanel;
 
-/**
- * @author p455w0rd
- */
 @EventBusSubscriber(modid = DankNull.MOD_ID)
 public class CraftingRecipes {
 

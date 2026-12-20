@@ -1,6 +1,5 @@
-package p455w0rd.danknull.util;
+package p455w0rd.danknull.core;
 
-// TODO: Move to core instead of util?
 public final class Tags {
     public static final String DATA_TAG = "DankNullCap";
 

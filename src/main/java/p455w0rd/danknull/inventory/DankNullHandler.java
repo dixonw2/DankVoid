@@ -29,10 +29,9 @@ import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
+import p455w0rd.danknull.core.Tags;
 import p455w0rd.danknull.core.config.Config;
 import p455w0rd.danknull.items.DankNullTier;
-import p455w0rd.danknull.items.ItemDankNull;
-import p455w0rd.danknull.util.Tags;
 
 public class DankNullHandler extends ItemStackHandler {
     private static final int NO_MANUAL_ORDER = -1;
@@ -390,7 +389,7 @@ public class DankNullHandler extends ItemStackHandler {
     }
 
     private boolean canConvertOre(final ItemStack stored, final List<String> incomingOreNames) {
-        if (!incomingOreNames.isEmpty() && this.isOreDictEnabled(stored)) {
+        if (!incomingOreNames.isEmpty() && this.isOreDictEnabled(stored) && this.isItemValid(0, stored)) {
             for (final String oreName : Config.General.getOreDict().getNames(stored)) {
                 if (incomingOreNames.contains(oreName)) {
                     return true;
@@ -617,8 +616,13 @@ public class DankNullHandler extends ItemStackHandler {
 
     @Override
     public boolean isItemValid(final int slot, final ItemStack stack) {
-        return !stack.isEmpty()
-                && !ItemDankNull.isItemDankNull(stack);
+        if (stack.isEmpty() || stack == this.dank) {
+            return false;
+        }
+        final Config.ItemFilter filter = FMLCommonHandler.instance().getEffectiveSide().isClient()
+                ? Config.Client.getItemFilter()
+                : Config.General.getItemFilter();
+        return filter.allows(stack);
     }
 
     private boolean isOccupiedOrFirstEmpty(final int slot) {

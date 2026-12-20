@@ -1,15 +1,18 @@
 package p455w0rd.danknull;
 
+import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
+import net.minecraftforge.fml.common.event.FMLServerStoppingEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import p455w0rd.danknull.core.CommonProxy;
+import p455w0rd.danknull.core.Events;
 
 @Mod(modid = DankNull.MOD_ID, name = DankNull.NAME, version = DankNull.VERSION, dependencies = DankNull.DEPENDENCIES, guiFactory = DankNull.GUI_FACTORY, acceptedMinecraftVersions = "[1.12.2]", certificateFingerprint = "@FINGERPRINT@")
 public class DankNull {
@@ -49,5 +52,12 @@ public class DankNull {
     @Mod.EventHandler
     public void serverStarting(final FMLServerStartingEvent event) {
         proxy.serverStarting(event);
+    }
+
+    @Mod.EventHandler
+    public void serverStopping(final FMLServerStoppingEvent event) {
+        // release the auto sort pause a player could be holding
+        FMLCommonHandler.instance().getMinecraftServerInstance().getPlayerList().getPlayers()
+                .forEach(Events::resumeAutoSort);
     }
 }
