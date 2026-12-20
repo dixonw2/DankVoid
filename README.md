@@ -2,7 +2,7 @@
 
 A continuation of the mod [/dank/null](https://www.curseforge.com/minecraft/mc-mods/dank-null) by p455w0rd to fix bugs and add features. Versions below v2.0.0 require [p455w0rd's Library](https://www.curseforge.com/minecraft/mc-mods/p455w0rds-library).
 
-<img width="1490" height="977" alt="main_screenshot" src="https://github.com/user-attachments/assets/9c009739-3366-4b32-a985-f97200c43059" />
+<img width="2560" height="1441" alt="general" src="https://github.com/user-attachments/assets/416499c7-f7f7-4fd3-bf12-a4948e52f382" />
 
 ## Changes
 
