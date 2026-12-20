@@ -16,9 +16,6 @@ import net.minecraftforge.client.model.pipeline.LightUtil;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-/**
- * @author p455w0rd
- */
 public class RenderModel {
 
     public static void render(final IBakedModel model, @Nonnull final ItemStack stack) {
@@ -40,7 +37,8 @@ public class RenderModel {
         tessellator.draw();
     }
 
-    public static void renderQuads(final BufferBuilder renderer, final List<BakedQuad> quads, final int color, final ItemStack stack) {
+    public static void renderQuads(final BufferBuilder renderer, final List<BakedQuad> quads, final int color,
+            final ItemStack stack) {
         final boolean flag = color == -1 && !stack.isEmpty();
         int i = 0;
         for (final int j = quads.size(); i < j; i++) {
@@ -60,9 +58,14 @@ public class RenderModel {
 
     // =========
 
-	/*private static void render(final ModelPlayer model, final int color, final EntityPlayer player, final float partialTicks, final boolean multiPass) {
-		Minecraft.getMinecraft().getRenderManager().renderEntityStatic(player, partialTicks, false);
-		//rm.doRenderEntity(player, player.posX, player.posY, player.posZ, player.cameraYaw, partialTicks, multiPass);
-	}*/
+    /*
+     * private static void render(final ModelPlayer model, final int color, final
+     * EntityPlayer player, final float partialTicks, final boolean multiPass) {
+     * Minecraft.getMinecraft().getRenderManager().renderEntityStatic(player,
+     * partialTicks, false);
+     * //rm.doRenderEntity(player, player.posX, player.posY, player.posZ,
+     * player.cameraYaw, partialTicks, multiPass);
+     * }
+     */
 
 }

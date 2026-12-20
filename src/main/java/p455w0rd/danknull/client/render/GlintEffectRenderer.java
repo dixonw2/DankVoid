@@ -8,23 +8,21 @@ import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.util.ResourceLocation;
 
-/**
- * @author p455w0rd
- */
 public class GlintEffectRenderer {
 
-    public static void apply(final IBakedModel model, final int damage) {
+    public static void apply(final IBakedModel model, final int damage, final long periodMs) {
         GlStateManager.enableAlpha();
         GlStateManager.enableBlend();
         GlStateManager.depthMask(false);
         GlStateManager.depthFunc(514);
         GlStateManager.disableLighting();
         GlStateManager.blendFunc(SourceFactor.SRC_COLOR, DestFactor.ONE);
-        Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation("minecraft", "textures/misc/enchanted_item_glint.png"));
+        Minecraft.getMinecraft().getTextureManager()
+                .bindTexture(new ResourceLocation("minecraft", "textures/misc/enchanted_item_glint.png"));
         GlStateManager.matrixMode(5890);
         GlStateManager.pushMatrix();
         GlStateManager.scale(8.0F, 8.0F, 8.0F);
-        final float f = Minecraft.getSystemTime() % 3000L / 3000.0F / 8.0F;
+        final float f = Minecraft.getSystemTime() % periodMs / (float) periodMs / 8.0F;
         GlStateManager.translate(f, 0.0F, 0.0F);
         GlStateManager.rotate(-50.0F, 0.0F, 0.0F, 1.0F);
         switch (damage) {
@@ -62,22 +60,24 @@ public class GlintEffectRenderer {
         GlStateManager.enableLighting();
         GlStateManager.depthFunc(515);
         GlStateManager.depthMask(true);
-        Minecraft.getMinecraft().getTextureManager().getTexture(TextureMap.LOCATION_BLOCKS_TEXTURE).setBlurMipmap(false, true);
+        Minecraft.getMinecraft().getTextureManager().getTexture(TextureMap.LOCATION_BLOCKS_TEXTURE).setBlurMipmap(false,
+                true);
         Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
     }
 
-    public static void apply2(final IBakedModel model, final int color) {
+    public static void applySuperShine(final IBakedModel model, final int color, final long periodMs) {
         GlStateManager.enableAlpha();
         GlStateManager.enableBlend();
         GlStateManager.depthMask(false);
         GlStateManager.depthFunc(514);
         GlStateManager.disableLighting();
         GlStateManager.blendFunc(SourceFactor.SRC_COLOR, DestFactor.ONE);
-        Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation("minecraft", "textures/misc/enchanted_item_glint.png"));
+        Minecraft.getMinecraft().getTextureManager()
+                .bindTexture(new ResourceLocation("minecraft", "textures/misc/enchanted_item_glint.png"));
         GlStateManager.matrixMode(5890);
         GlStateManager.pushMatrix();
         GlStateManager.scale(8.0F, 8.0F, 8.0F);
-        final float f = Minecraft.getSystemTime() % 3000L / 3000.0F / 8.0F;
+        final float f = Minecraft.getSystemTime() % periodMs / (float) periodMs / 8.0F;
         GlStateManager.translate(f, 0.0F, 0.0F);
         GlStateManager.rotate(-50.0F, 0.0F, 0.0F, 1.0F);
         RenderModel.render(model, color);

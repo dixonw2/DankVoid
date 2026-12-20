@@ -1,17 +1,20 @@
 {
   "type": "forge:ore_shaped",
   "pattern": [
-    " a ",
-    "aaa",
-    " a "
+    "aba",
+    "b b",
+    "aba"
   ],
   "key": {
     "a": {
+      "type": "forge:ore_dict",
+      "ore": "obsidian"
+    },
+    "b": {
       "item": "danknull:dank_null_panel_0"
     }
   },
   "result": {
-    "item": "danknull:dank_null_0",
-    "data": 0
+    "item": "danknull:dank_null_0"
   }
 }

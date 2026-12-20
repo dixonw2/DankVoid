@@ -16,6 +16,8 @@ Steps to reproduce:
 2.
 3.
 
-Was this tested on singleplayer, a server, or both?
+Was this tested on singleplayer or a server (or both)?
 
-If possible, please submit images (or ideally a video) of the issue.
+Was this tested with just Dank Void installed? If not, are you playing using a public modpack? Which one? If no, please list every mod.
+
+If possible, please submit images (or ideally a video) of the issue. Even better if it's how to reproduce the bug. 

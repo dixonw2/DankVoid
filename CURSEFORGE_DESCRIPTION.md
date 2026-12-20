@@ -2,57 +2,79 @@
 
 A continuation of the mod [/dank/null](https://www.curseforge.com/minecraft/mc-mods/dank-null) by p455w0rd to fix bugs and add features.
 
-This mod requires [p455w0rd's Library](https://www.curseforge.com/minecraft/mc-mods/p455w0rds-library).
+Versions ≥ 2.0.0 **_do not_** require [p455w0rd's Library](https://www.curseforge.com/minecraft/mc-mods/p455w0rds-library). Versions below 2.0.0 still do.
 
-![main_screenshot](https://github.com/user-attachments/assets/9c009739-3366-4b32-a985-f97200c43059)
+~~![main_screenshot](https://github.com/user-attachments/assets/9c009739-3366-4b32-a985-f97200c43059)~~
 
 ---
 
+Have a problem, an idea, or just want to provide general feedback? Please let me know [here](https://github.com/dixonw2/DankVoid/issues)!
+
 ## Changes
 
-- Added the ability to manually move as many items as possible to the player by holding an item and Shift + double-clicking a slot
-- Emptying a slot will move the other items forward
-- Added manual and automatic sorting
-  - Auto-sorting is enabled by default
-  - Sort mode is insertion order by default
-  - Four modes: insertion, mod, name, quantity
-- Overhauled the HUD to remove superfluous information (enabled by default)
-  - Legacy HUD config option added for the original
-  - Credit to [Bank Storage](https://www.curseforge.com/minecraft/mc-mods/bank-storage) for inspiration
-- The HUD (both new and legacy) can be moved using the config screen
-- Added the ability to always show tooltips (disabled by default)
-  - The original /dank/null mod always displayed them
-  - Holding Shift now shows all tooltips
-  - Holding a key (Ctrl, Alt, etc.) shows the relevant action tooltip
-- Inventory Bogo Sorter compatibility
-  - Show locked slots while in the GUI
-  - Sort the player's inventory while the dank is open
-  - Move all to the dank
-  - Move similar to and from the dank
-  - Move single to the dank
-  - **Note:** For now, LCtrl and LMenu (LAlt) are still hardcoded dank actions. With Bogo Sorter's default keybinds, moving similar _from_ the dank requires the slot to be selected first, and moving a single item _from_ the dank isn't possible. Binding these Bogo Sorter actions to keys that aren't used by hardcoded dank actions allows them to work.
-- Added the ability to toggle Shift + clicking to open the GUI
-  - Enabled by default
+### General
 
-## Bug Fixes
+- Expanded mod integration
+  - Mouse/Inventory Tweaks, Inventory BOGO Sorter
+- Added sorting
+  - Manual, mod, name, quantity
+  - Can move slots around in manual
+- Danks are dyeable
+  - Similar to leather armor; wash off in a cauldron
+- Slots now remember their items
+  - Right click deletes the ghost item
+  - Because of this, extraction/placement modes default to All now
+- Dank slot sizes are configurable with new defaults
+  - Redstone: 128 → 512
+  - Lapis: 512 → 4,096
+  - Iron: 1,152 → 32,768
+  - Gold: 2,048 → 262,144
+  - Diamond: 3,200 → 2,097,152
+  - Emerald: 2,147,483,647 (Unchanged)
+- Updated recipes
+  - More expensive to match the new defaults
+  - Also made them so that there aren't so many leftover crafting items (notably colored glass/glass panes)
+  - Legacy recipes can be enabled via config
+    - If a modpack changed the recipes, enabling legacy recipes should restore them
+- Added a whitelist/blacklist for items that can be inserted into the dank
+- The Ore Dictionary functionality works consistently now
+  - If Ore Dictionary is enabled for an item, then anything that is picked up/inserted into the dank that has that ore dictionary tag will auto convert to that item
+  - Can add an item to the dank that shares the ore dictionary tag by manually putting it into the dank
+  - Will attempt to insert the item into an existing slot first, then try converting for ore dictionary
+- Emptying/filling a bucket will move the emptied/filled bucket to another dank slot automatically if it's already in the dank
+
+### Client
+
+- The dank GUI functions more similarly to a traditional inventory GUI
+  - Double clicking to pick up similar items, Shift Double Clicking to extract multiple of the same type, etc. 
+- Overhauled tooltips/HUD
+  - Tooltip visibility and formatting can be customized
+  - Legacy options available via config
+  - Credit to [Bank Storage](https://www.curseforge.com/minecraft/mc-mods/bank-storage) for inspiration for the HUD
+- HUD can be repositioned via config screen
+- Opening the dank by sneak + clicking can be toggled
+- Opening the dank by sneak + clicking only works when the player isn't looking at a block
+  - If the player is near an edge where they could fall off if the GUI opens, the player must not be trying to move
+- Dank action keys (change placement mode, select, etc.) can be rebound
+  - Defaults have changed
+- Added a contents preview to the tooltip for the dank
+- Emerald dank selected item color changed to be more colorblind friendly
+- Selected item that rotates in the dank is no longer capped to 20 FPS
+
+### Bug Fixes
 
 - The dank begins to flicker after a while
 - Integer overflow deletes a slot's item
 - Config screen won't save values after opening it once
-- Full slots won't accept and void items using the interface
+- Full slots won't accept and void items using the GUI
 - Count tooltip shows for slots with at least 1000 items instead of 10000
-- Opening the dank by sneak + clicking is finicky
-  - Sneak clicking now only opens the dank if the player isn't looking at a block
-  - If the player isn't looking at a block but is close to an edge where they could fall, it only opens if the player isn't moving
 - Critical RCE vulnerability
   - Credit to [jbredwards](https://github.com/p455w0rds-MC-Mods/DankNull/pull/364)
-- Vanilla logs and Bedrock have the ore dictionary tag "railBed"
-  - My best guess is that this was leftover from debugging
-- Ore Dictionary mode enabled for an item won't automatically pick up and convert items nor allow them to be inserted into existing slots
-  - Can bypass Ore Dictionary insertion by manually placing an item into the dank (i.e. oak wood in dank with ore dictionary enabled would normally convert all other logWood inserted into oak; can put another logWood into the dank by picking up the stack and clicking in an empty slot). If multiple items in the dank share the same ore dictionary name and have ore dictionary enabled, then the dank will prioritize not-full slots.
+- Glass panes Z-fight with the frame while in third person
+- Preventing the GUI from opening while a player is near an edge only checks if the block beneath the player is air; could still allow players to open the GUI and fall if it's any other block and that block doesn't have a full collision box
 
 ## Upgrading from /dank/null
 
 **This mod is compatible with existing worlds and modpacks that use /dank/null, but please make a backup just in case!**
 
-If /dank/null is already installed, place this mod in the mods folder and remove the DankNull jar. If a DankNull.cfg file exists, this mod will transfer the config options to the new DankVoid.cfg file. DankNull.cfg can then be deleted.
+If /dank/null is already installed, place this mod in the mods folder and remove the DankNull jar. If /dank/null was the only mod that used p455w0rd's Library, it may be removed. If anything was changed in DankNull.cfg, those changes will need to be added again to DankVoid.cfg. As noted above, the danks now default to All for extraction/placement modes, and existing danks _will_ need to have their modes changed again if All isn't preferred. 
