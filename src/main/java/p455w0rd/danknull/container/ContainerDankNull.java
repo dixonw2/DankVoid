@@ -381,7 +381,6 @@ public class ContainerDankNull extends Container {
         final int slots = this.handler.getSlots();
         final boolean dankSlot = slotId >= 0 && slotId < slots;
 
-        // Dank transfers use authoritative updates for both the Dank and the cursor.
         if (player.world.isRemote && (clickType == ClickType.QUICK_MOVE || clickType == ClickType.PICKUP_ALL
                 || dankSlot && (clickType == ClickType.PICKUP || clickType == ClickType.THROW))) {
             return ItemStack.EMPTY;

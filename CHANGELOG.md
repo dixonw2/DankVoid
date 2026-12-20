@@ -1,4 +1,4 @@
-# v2.0.0 - Beta
+# v2.0.0
 
 ## Changes
 

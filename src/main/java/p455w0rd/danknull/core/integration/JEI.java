@@ -11,9 +11,6 @@ import p455w0rd.danknull.items.DankItems;
 import javax.annotation.Nonnull;
 import java.util.Arrays;
 
-/**
- * @author p455w0rd
- */
 @JEIPlugin
 public class JEI implements IModPlugin {
 

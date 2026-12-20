@@ -18,9 +18,6 @@ import p455w0rd.danknull.items.ItemDankNull;
 
 import java.util.List;
 
-/**
- * @author p455w0rd
- */
 public class WAILADankNullDockProvider implements IWailaDataProvider {
 
     @Override
