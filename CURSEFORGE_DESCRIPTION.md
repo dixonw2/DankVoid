@@ -4,7 +4,7 @@ A continuation of the mod [/dank/null](https://www.curseforge.com/minecraft/mc-m
 
 Versions ≥ 2.0.0 **_do not_** require [p455w0rd's Library](https://www.curseforge.com/minecraft/mc-mods/p455w0rds-library). Versions below 2.0.0 still do.
 
-~~![main_screenshot](https://github.com/user-attachments/assets/9c009739-3366-4b32-a985-f97200c43059)~~
+![main_screenshot](https://github.com/user-attachments/assets/416499c7-f7f7-4fd3-bf12-a4948e52f382)
 
 ---
 
