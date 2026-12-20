@@ -32,7 +32,7 @@ Have a problem, an idea, or just want to provide general feedback? Please let me
   - Diamond: 3,200 → 2,097,152
   - Emerald: 2,147,483,647 (Unchanged)
 - Updated recipes
-  - More expensive to match the new defaults
+  - More expensive to account for the new stack size defaults
   - Also made them so that there aren't so many leftover crafting items (notably colored glass/glass panes)
   - Legacy recipes can be enabled via config
     - If a modpack changed the recipes, enabling legacy recipes should restore them
@@ -46,7 +46,7 @@ Have a problem, an idea, or just want to provide general feedback? Please let me
 ### Client
 
 - The dank GUI functions more similarly to a traditional inventory GUI
-  - Double clicking to pick up similar items, Shift Double Clicking to extract multiple of the same type, etc. 
+  - Double clicking to pick up similar items, Shift Double Clicking to extract multiple of the same type, etc.
 - Overhauled tooltips/HUD
   - Tooltip visibility and formatting can be customized
   - Legacy options available via config
@@ -77,4 +77,4 @@ Have a problem, an idea, or just want to provide general feedback? Please let me
 
 **This mod is compatible with existing worlds and modpacks that use /dank/null, but please make a backup just in case!**
 
-If /dank/null is already installed, place this mod in the mods folder and remove the DankNull jar. If /dank/null was the only mod that used p455w0rd's Library, it may be removed. If anything was changed in DankNull.cfg, those changes will need to be added again to DankVoid.cfg. As noted above, the danks now default to All for extraction/placement modes, and existing danks _will_ need to have their modes changed again if All isn't preferred. 
+If /dank/null is already installed, place this mod in the mods folder and remove the DankNull jar. If /dank/null was the only mod that used p455w0rd's Library, it may be removed. If anything was changed in DankNull.cfg, those changes will need to be added again to DankVoid.cfg. As noted above, the danks now default to All for extraction/placement modes, and existing danks _will_ need to have their modes changed again if All isn't preferred.
