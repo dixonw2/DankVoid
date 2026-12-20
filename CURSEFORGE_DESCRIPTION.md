@@ -8,6 +8,8 @@ Versions ≥ 2.0.0 **_do not_** require [p455w0rd's Library](https://www.cursefo
 
 ---
 
+Have a problem, an idea, or just want to provide general feedback? Please let me know [here](https://github.com/dixonw2/DankVoid/issues)!
+
 ## Changes
 
 ### General
